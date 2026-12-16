@@ -398,10 +398,11 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 .emptyc{display:flex;align-items:center;gap:12px}
 .emptyc .o{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(165,138,216,.13);color:var(--lav);flex:none}
 .emptyc .btn{margin:0;min-height:38px;width:auto;padding:0 14px;font-size:14px;flex:none}
-.daystrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px 4px;scroll-padding:0 16px}
+.daystrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px -6px;padding:12px 16px 18px;scroll-padding:0 16px}
 .daystrip::-webkit-scrollbar{display:none}
 .daystrip .dayc{flex:0 0 calc((100% - 28px) / 5);scroll-snap-align:start}
 .dayplan .btn{margin-top:10px}
+.toast{pointer-events:none}.toast button,.toast a{pointer-events:auto}
 #view.swl{animation:swl .22s ease-out}#view.swr{animation:swr .22s ease-out}
 @keyframes swl{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes swr{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
@@ -418,7 +419,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3411ebb621';
+const VERSION = '39a149619e';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1879,8 +1880,9 @@ if ('serviceWorker' in navigator) {
 }
 // iOS lifts fixed elements above the keyboard: hide the menu while something is being typed
 const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit'].includes(a.type))); };
-document.addEventListener('focusin', () => document.body.classList.toggle('typing', typingNow()));
-document.addEventListener('focusout', () => setTimeout(() => document.body.classList.toggle('typing', typingNow()), 60));
+document.addEventListener('focusin', () => { if (typingNow()) document.body.classList.add('typing'); });
+// the menu comes back a moment later: popping up mid-tap it would land under the finger and eat the tap on «Сохранить»
+document.addEventListener('focusout', () => setTimeout(() => document.body.classList.toggle('typing', typingNow()), 350));
 // iPhone feel: swipe ← → between the five tabs, swipe → on an inner page = back.
 // Not inside fields, charts, the day strip, chips, switches, the shift calendar, the TV remote or anything that scrolls sideways.
 const MAIN_TABS = NAV.map(n => n[0]);
