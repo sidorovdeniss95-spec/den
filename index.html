@@ -258,7 +258,7 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 .dayc{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:18px;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:12.5px;position:relative}
 .dayc b{font-size:19px;color:var(--text);font-weight:600}
 .dayc i{width:5px;height:5px;border-radius:50%;background:var(--lav);margin-top:3px;opacity:0}
-.dayc.work i{opacity:1}
+.dayc.work i,.dayc.has i{opacity:1}
 .dayc.on{background:linear-gradient(180deg,rgba(132,129,249,.32),rgba(119,116,248,.1));border-color:rgba(165,138,216,.5);color:#D9D0F7;box-shadow:0 0 18px rgba(119,116,248,.28)}
 .ringrow{display:flex;align-items:center;gap:18px}
 .ring{position:relative;width:118px;height:118px;flex:none}
@@ -398,6 +398,10 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 .emptyc{display:flex;align-items:center;gap:12px}
 .emptyc .o{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(165,138,216,.13);color:var(--lav);flex:none}
 .emptyc .btn{margin:0;min-height:38px;width:auto;padding:0 14px;font-size:14px;flex:none}
+.daystrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px 4px;scroll-padding:0 16px}
+.daystrip::-webkit-scrollbar{display:none}
+.daystrip .dayc{flex:0 0 calc((100% - 28px) / 5);scroll-snap-align:start}
+.dayplan .btn{margin-top:10px}
 #view.swl{animation:swl .22s ease-out}#view.swr{animation:swr .22s ease-out}
 @keyframes swl{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes swr{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
@@ -414,7 +418,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '65de27b2e9';
+const VERSION = '3411ebb621';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -729,10 +733,12 @@ function render() {
   v.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => { if (el.type !== 'radio') keep[el.id] = el.value; });
   const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
   const radio = v.querySelector('input[type=radio]:checked');
+  const strip = $('#daystrip'), stripX = strip ? strip.scrollLeft : 0;
   v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewSoon, shop: viewSoon, proj: viewSoon, acc: viewAcc}[tab] || viewToday)();
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
+  if (stripX && $('#daystrip')) $('#daystrip').scrollLeft = stripX;
   renderBanners();
   renderQueueBadge();
 }
@@ -848,8 +854,13 @@ function viewToday() {
     <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>Задача</button>
     <button class="qa" id="qa-note"><span class="o">${ic('note')}</span>Заметка</button></div>`;
   // below the fold: the next 5 days and the picked day's plan
-  html += `<h2>План</h2><div class="daystrip">${[0, 1, 2, 3, 4].map(i => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' ? ' work' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
-  if (!isToday) html += dayRing(day, false);
+  html += `<h2>План</h2><div class="daystrip" id="daystrip">${[...Array(14)].map((_, i) => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' || planItems(o).length ? ' has' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
+  // the picked day right under the strip: what is planned + add to it (a meeting, anything — a sum is optional)
+  const dname = isToday ? 'Сегодня' : day.date === isoAdd(iso, 1) ? 'Завтра' : esc(day.title);
+  html += `<div class="card dayplan"><div class="head2"><b>${dname}</b><span class="muted small">${isToday || day.date === isoAdd(iso, 1) ? esc(day.title.replace(/^(\S+),/, (m, w) => w.slice(0, 2) + ',')) : ''}</span></div>`
+    + (plans.length ? plans.map(it => itemRow(day, it)).join('') : `<div class="empty">${isToday ? 'На сегодня' : 'На этот день'} пока ничего нет.</div>`)
+    + (planOpen ? '' : `<button class="btn ghost" id="plan-new" data-plan-new="${day.date}">${ic('plus')}Добавить в план</button>`) + `</div>`;
+  if (planOpen) html += planForm(planOpen);
   const p = payNext();
   html += '<div class="tiles">';
   if (p) html += `<button class="tile wide" data-goto="work"><span class="k">${ic('coin')}Зарплата ${p.pd === iso ? 'сегодня' : dmy(p.pd)}</span><span class="v">${p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p.n ? `${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : 'отметьте смены'}</span></button>`;
@@ -857,8 +868,6 @@ function viewToday() {
   if (day.note || spend) html += `<div class="card">${day.note ? `<div class="note" style="margin:0">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline"${day.note ? '' : ' style="margin:0"'}>Траты по плану: ${spend}</div>` : ''}</div>`;
   if (isToday) html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
-  html += `<div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : `<div class="empty">${isToday ? 'На сегодня' : 'На этот день'} ничего. Нажмите «＋ План», чтобы добавить.</div>`}</div>`;
-  html += planOpen ? planForm(planOpen) : `<button class="btn ghost" id="plan-new"${isToday ? '' : ` data-plan-new="${day.date}"`}>${ic('plus')}План</button>`;
   if (data.money && data.money.cats) {
     const ms = moneyState(), last = ms.spends.slice().sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3);
     if (last.length) html += `<h2>Последние траты</h2><div class="card">${last.map(s => { const cat = ms.cats[s.cat] || s.cat; return `<div class="row"><span>${esc(cat.split(' ')[0])} ${esc(s.note || cat.split(' ').slice(1).join(' '))}<br><small class="muted">${s.day === iso ? 'сегодня' : dmy(s.day)}${s.pending ? ' · ⏳' : ''}</small></span><span class="amt">${money(s.amount)} ${esc(s.cur)}</span></div>`; }).join('')}<button class="linkbtn" data-goto="money">Все траты →</button></div>`;
@@ -924,7 +933,7 @@ function plural(n, a, b, c) { n = Math.abs(n) % 100; const n1 = n % 10; return n
 function pending() { const got = new Set(data.got || []); return readJSON(LS.queue, []).filter(q => q.p && !got.has(q.id)).map(q => q.p); }
 
 /* ---------- Plans typed in the app: they work offline (queued), the Mac gets them later ---------- */
-let planOpen = null, planCur = 'лей', planDelArmed = null;
+let planOpen = null, planCur = 'лей', planDelArmed = null, planMoney = false;
 function planItems(day) {
   const pend = pending();
   const gone = new Set(pend.filter(p => p.a === 'plan_del').map(p => p.ref));
@@ -940,12 +949,12 @@ function planItems(day) {
   return items.sort((a, b) => (a.allday ? 0 : 1) - (b.allday ? 0 : 1) || String(a.time || '').localeCompare(String(b.time || '')) || a.title.localeCompare(b.title));
 }
 function planForm(iso) {
-  return `<div class="card" id="plan-card"><b>＋ Новый план</b>
-    <label class="lbl">Что</label><input type="text" id="pl-title" maxlength="120" placeholder="Например: Купить подарок 🎁" autocomplete="off">
+  return `<div class="card" id="plan-card"><b>Новый план</b>
+    <label class="lbl">Что</label><input type="text" id="pl-title" maxlength="120" placeholder="Например: встреча с Костей, врач, позвонить маме" autocomplete="off">
     <label class="lbl">Когда</label><input type="date" id="pl-day" value="${esc(iso)}">
-    <div class="two"><div><label class="lbl">Начало (можно пусто)</label><input type="time" id="pl-s"></div><div><label class="lbl">Конец (можно пусто)</label><input type="time" id="pl-e"></div></div>
-    <label class="lbl">Трата по плану (можно пусто)</label>
-    <div class="amountrow"><input type="text" inputmode="decimal" id="pl-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-pcur="${c}" class="${planCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="two"><div><label class="lbl">Во сколько (можно пусто)</label><input type="time" id="pl-s"></div><div><label class="lbl">До (можно пусто)</label><input type="time" id="pl-e"></div></div>
+    ${planMoney ? `<label class="lbl">Сумма, если это трата</label>
+    <div class="amountrow"><input type="text" inputmode="decimal" id="pl-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-pcur="${c}" class="${planCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>` : `<button class="linkbtn" id="pl-money">＋ Это трата — указать сумму</button>`}
     <div class="muted small" style="margin-top:8px">Работает и без интернета: план сразу появится здесь, а на компьютер уйдёт, когда будет связь. Напоминание придёт, только когда компьютер его получит.</div>
     <button class="btn" id="plan-save">Сохранить</button><button class="btn ghost" id="plan-cancel">Отмена</button></div>`;
 }
@@ -1386,7 +1395,7 @@ function viewNews() {
 }
 
 /* ---------- Дом: Samsung TV remote ---------- */
-const TV_MSG = {woke: '📺 Включаю телевизор… Через 5–10 секунд он проснётся.', 'fail:off': '📺 Телевизор не отвечает: он выключен из розетки или не в Wi-Fi.', 'fail:not_paired': '📺 Телевизор ещё не подключён — нужна настройка дома (один раз).'};
+const TV_MSG = {woke: '📺 Включаю телевизор… Через 5–10 секунд он проснётся.', 'fail:off': '📺 Mac не достучался до телевизора. Выключен — нажмите кнопку включения. Включён — на Mac нужна одна галочка «Локальная сеть» (Claude подскажет).', 'fail:not_paired': '📺 Телевизор ещё не подключён — нужна настройка дома (один раз).'};
 async function sendNow(payload) {
   if (!data || !data.topic) return false;
   const m = {id: rid(), ts: Date.now(), ...payload};
@@ -1700,10 +1709,11 @@ document.addEventListener('click', e => {
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'bell': if (pushState() === 'off') { enablePush(); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
     case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
-    case 'plan-new': planOpen = todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
-    case 'plan-cancel': planOpen = null; render(); break;
+    case 'plan-new': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
+    case 'plan-cancel': planOpen = null; planMoney = false; render(); break;
+    case 'pl-money': planMoney = true; render(); { const f = $('#pl-amount'); if (f) f.focus(); } break;
     case 'plan-save': {
-      const title = $('#pl-title').value.trim(), day = $('#pl-day').value, ps = $('#pl-s').value, pe = $('#pl-e').value, raw = $('#pl-amount').value.trim();
+      const title = $('#pl-title').value.trim(), day = $('#pl-day').value, ps = $('#pl-s').value, pe = $('#pl-e').value, raw = $('#pl-amount') ? $('#pl-amount').value.trim() : '';
       if (!title) { toast('Напишите, что за план.'); return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < isoAdd(todayISO(), -7) || day > isoAdd(todayISO(), 400)) { toast('Выберите дату: от недели назад до года вперёд.'); return; }
       if (pe && !ps) { toast('Есть конец — укажите и начало.'); return; }
@@ -1711,7 +1721,8 @@ document.addEventListener('click', e => {
       if (ps) p.s = ps.slice(0, 5);
       if (pe) p.e = pe.slice(0, 5);
       if (raw) { const v = num(raw); if (!(v > 0 && v <= 1e6)) { toast('Сумма — просто число, например 150.'); return; } p.amount = v; p.cur = planCur; }
-      planOpen = null;
+      planOpen = null; planMoney = false;
+      if (day !== todayISO() && dayObj(day)) homeDay = day;  // show the day it went to
       sendMark(p).then(() => { render(); toast(navigator.onLine ? '✅ План сохранён' : '⏳ План сохранён. Уйдёт на компьютер, когда появится связь.'); });
       break;
     }
