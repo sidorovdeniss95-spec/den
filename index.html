@@ -322,6 +322,14 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 .pills::-webkit-scrollbar{display:none}
 .pills button{flex:none;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);padding:8px 15px;font-size:14px;font-weight:500}
 .pills button.on{color:#fff;background:linear-gradient(180deg,rgba(132,129,249,.38),rgba(119,116,248,.18));border-color:rgba(165,138,216,.45)}
+body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
+.avatar{width:44px;height:44px;border-radius:50%;border:1px solid rgba(165,138,216,.45);background:radial-gradient(circle at 30% 25%,#9C86E8,#3B2F7A);color:#fff;font-weight:650;font-size:17px;display:grid;place-items:center;box-shadow:0 0 14px rgba(119,116,248,.3)}
+.wordmark{font-weight:500;letter-spacing:.1em;font-size:25px}
+.ringcard{padding:16px 18px}
+.ringcard .ring{width:104px;height:104px}
+.ringcard .ring .c{font-size:22px}
+.io .o.in{background:rgba(98,210,162,.14);color:var(--ok)}
+.sheet{display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -331,7 +339,7 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3288dd0039';
+const VERSION = 'f26d5a56b3';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -726,13 +734,13 @@ const WD_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 let homeDay = null;  // the day picked in the strip on «Дом» (null = today)
 function dayRing(day, isToday) {
   const items = planItems(day), shift = items.find(it => it.type === 'shift');
-  const todo = items.filter(it => it.type !== 'shift'), spends = todo.filter(it => it.type === 'spend'), tasks = todo.filter(it => it.type !== 'spend');
+  const todo = items.filter(it => it.type !== 'shift'), timed = todo.filter(it => !it.allday && it.time), tasks = todo.filter(it => it.allday || !it.time);
   const all = items.length, done = items.filter(it => statusOf(day.date, it.id)).length;
   const pct = all ? done / all : 0;
-  const mark = it => it && statusOf(day.date, it.id) === 'done' ? `<span class="ck">✓</span>` : '';
-  return `<div class="card"><div class="head2"><b>${isToday ? 'Сегодня' : esc(day.title)}</b><span class="muted small">${all ? `${done} из ${all} отмечено` : ''}</span></div>
-    <div class="ringrow" style="margin-top:10px"><div class="ring">${ring(pct)}<div class="c"><div>${all ? Math.round(pct * 100) + '%' : '—'}<small>${all ? 'готово' : 'пусто'}</small></div></div></div>
-    <div class="ringlist"><div><span>Работа</span><span>${shift ? mark(shift) || esc(day.label || 'смена') : 'выходной'}</span></div><div><span>Дела</span><span>${tasks.length}</span></div><div><span>Траты по плану</span><span>${spends.length}</span></div></div></div></div>`;
+  const work = shift ? (statusOf(day.date, shift.id) === 'done' ? '<span class="ck">✓</span>' : esc((day.label || '').replace(/^Смена\s*/, '') || 'смена')) : '<span class="muted">выходной</span>';
+  return `<div class="card ringcard"><b>${isToday ? 'Сегодня' : esc(day.title)}</b>
+    <div class="ringrow" style="margin-top:8px"><div class="ring">${ring(pct)}<div class="c"><div>${all ? Math.round(pct * 100) + '%' : '—'}</div></div></div>
+    <div class="ringlist"><div><span>Работа</span><span>${work}</span></div><div><span>Задачи</span><span>${tasks.length}</span></div><div><span>События</span><span>${timed.length}</span></div></div></div></div>`;
 }
 function viewToday() {
   const iso = todayISO(), today = dayObj(iso);
@@ -743,8 +751,8 @@ function viewToday() {
   const msgs = (data.msgs || []).filter(x => Date.now() - Date.parse(x.ts) < 3 * 86400e3 && !readJSON(LS.hidden, []).includes(x.ts));
   const plans = planItems(day);
   const ps = pushState();
-  let html = `<div class="hdr"><span class="wordmark">NEXUS</span><div class="r"><button class="icon-btn" id="bell" aria-label="Уведомления">${ic('bell')}</button><button class="icon-btn${loading ? ' spin' : ''}" id="reload" aria-label="Обновить">${ic('refresh')}</button></div></div>`;
-  html += `<div class="hello"><h1 style="font-size:27px">Привет, Денис 👋</h1><div class="d">${esc(today.title)}</div>${macStatus()}</div><div id="banners"></div>`;
+  let html = `<div class="hdr"><span class="wordmark">NEXUS</span><div class="r"><button class="icon-btn" id="bell" aria-label="Уведомления">${ic('bell')}</button><button class="avatar" id="me" aria-label="Настройки">Д</button></div></div>`;
+  html += `<div class="hello"><h1 style="font-size:27px">Привет, Денис 👋</h1><div class="d">${esc(today.title.replace(/^(\S+),/, (m, w) => w.slice(0, 2) + ','))}</div></div><div id="banners"></div>`;
   // first-run steps go on top: one-time, and they disappear once done
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте NEXUS с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
   else if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
@@ -756,14 +764,14 @@ function viewToday() {
     const ms = moneyState(), b = todayBudget(ms);
     html += b.leftToday == null
       ? `<button class="tile wide" data-goto="money" style="width:100%;margin:10px 0"><span class="k">${ic('wallet')}Финансы</span><span class="v">Сколько у вас денег?</span><span class="s">Впишите один раз — посчитаю, сколько можно тратить в день →</span></button>`
-      : `<button class="card" data-goto="money" style="display:block;width:100%;text-align:left;color:var(--text)"><b>Финансы сегодня</b><div class="io"><div><span class="o in">${ic('down')}</span><span><small>Можно ещё</small><b class="${b.leftToday < 0 ? 'neg' : ''}">${fmtLei(b.leftToday)}</b></span></div><div><span class="o out">${ic('up')}</span><span><small>Потрачено</small><b>${fmtLei(b.spentAll)}</b></span></div></div></button>`;
+      : `<button class="card" data-goto="money" style="display:block;width:100%;text-align:left;color:var(--text);font:inherit"><b>Финансы сегодня</b><div class="io"><div><span class="o in">${ic('down')}</span><span><small>Можно ещё</small><b class="${b.leftToday < 0 ? 'neg' : ''}">${fmtLei(b.leftToday)}</b></span></div><div><span class="o out">${ic('up')}</span><span><small>Потрачено</small><b>${fmtLei(b.spentAll)}</b></span></div></div></button>`;
   }
   // quick actions
   html += `<h2 style="margin-top:18px">Быстрые действия</h2><div class="qas">
     <button class="qa" id="qa-spend"><span class="o">${ic('plus')}</span>Расход</button>
-    <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>План</button>
-    <button class="qa" id="qa-note"><span class="o">${ic('note')}</span>Заметка</button>
-    <button class="qa" data-tab="home"><span class="o">${ic('remote')}</span>Пульт</button></div>`;
+    <button class="qa" id="qa-income"><span class="o">${ic('up')}</span>Доход</button>
+    <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>Задача</button>
+    <button class="qa" id="qa-note"><span class="o">${ic('note')}</span>Заметка</button></div>`;
   const p = payNext();
   html += '<div class="tiles">';
   if (p) html += `<button class="tile wide" data-goto="sched"><span class="k">${ic('coin')}Зарплата ${p.pd === iso ? 'сегодня' : dmy(p.pd)}</span><span class="v">${p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p.n ? `${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : 'отметьте смены'}</span></button>`;
@@ -1165,6 +1173,9 @@ function moneyToday(ms) {
       <div class="stat3" style="margin-top:14px"><div><b class="money-num">${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b class="money-num">${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
     h += `<div class="mact"><button id="ma-add">${ic('plus')}Трата</button><button data-mtab="jars">${ic('piggy')}Копилки</button><button id="ma-afford">${ic('swap')}Потяну?</button><button id="cash-edit">${ic('pencil')}Сверить</button></div>`;
   }
+  if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат — прибавлю к «на руках». Сейчас на руках ${fmtLei(ms.cash.free)}.</div>
+    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
   h += accountsCard(ms);
   h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
@@ -1176,7 +1187,7 @@ function moneyToday(ms) {
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
 }
-let affordCur = 'лей', affordVal = '';
+let affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей';
 function affordText(ms, raw) {
   if (!(raw > 0)) return '';
   const b = todayBudget(ms);
@@ -1529,6 +1540,7 @@ document.addEventListener('click', e => {
   if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.scrollIntoView({block: 'center'}); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
+  if (b.dataset.icur) { incomeCur = b.dataset.icur; render(); return; }
   if (b.dataset.gtab) { gTab = b.dataset.gtab; render(); return; }
   if (b.dataset.cper) { chartPer = b.dataset.cper; render(); return; }
   if (b.dataset.acc) { accId = b.dataset.acc; setTab('acc'); return; }
@@ -1552,6 +1564,18 @@ document.addEventListener('click', e => {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'me': setTab('chat'); { const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Настройки')); if (h) h.scrollIntoView({block: 'start'}); } break;
+    case 'qa-income': moneyTab = 'today'; incomeOpen = true; setTab('money'); { const f = $('#inc-in') || $('#cash-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'inc-cancel': incomeOpen = false; render(); break;
+    case 'inc-save': {
+      const v = num($('#inc-in').value), ms = moneyState();
+      if (!(v > 0)) { toast('Напишите сумму числом, например 1200.'); return; }
+      if (!ms.cash) { toast('Сначала впишите, сколько у вас денег сейчас.'); return; }
+      const nv = Math.round((ms.cash.free + lei(v, incomeCur)) * 100) / 100;
+      $('#inc-in').value = '';
+      sendMark({a: 'cash', amount: nv}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur}: на руках ${fmtLei(nv)}`); });
+      break;
+    }
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'bell': if (pushState() === 'off') { $('#push-on') ? $('#push-on').click() : setTab('chat'); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
     case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
@@ -1713,6 +1737,10 @@ if ('serviceWorker' in navigator) {
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
 }
+// iOS lifts fixed elements above the keyboard: hide the menu while something is being typed
+const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit'].includes(a.type))); };
+document.addEventListener('focusin', () => document.body.classList.toggle('typing', typingNow()));
+document.addEventListener('focusout', () => setTimeout(() => document.body.classList.toggle('typing', typingNow()), 60));
 $('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'chat' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
 if (!['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(tab)) tab = 'today';
