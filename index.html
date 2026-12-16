@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh https://*.workers.dev; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#08090D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -508,7 +508,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0802935a33';
+const VERSION = '64ab26d4ef';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -644,6 +644,33 @@ function netErr(e, r) {  // remember why sending failed, in plain words (17 Dec:
   writeJSON(NET_ERR, {at: Date.now(), why});
   return why;
 }
+/* 17 Dec: ntfy.sh stopped taking taps from the phone's address (the Mac's still go), and its refusals carry no CORS header,
+   so Safari sees only «Load failed». Reserve way: our Cloudflare Worker (data.relay) passes the sealed tap on to the same topic.
+   Once ntfy fails, the reserve goes first for 6 hours. Same tap twice is harmless: the Mac skips a repeated id. */
+const RELAY_FIRST = 'den:relayfirst';
+async function postMark(body, ms = 15000) {
+  const relay = data && data.relay;
+  const viaRelay = async () => {
+    const r = await fetchT(relay, {method: 'POST', body, cache: 'no-store'}, ms);
+    if (!r.ok) throw new Error('запасной сервер ответил ' + r.status);
+    localStorage.setItem('den:via', JSON.stringify({at: Date.now(), via: 'relay'}));
+    return r;
+  };
+  if (relay && Number(localStorage.getItem(RELAY_FIRST) || 0) > Date.now()) {
+    try { return await viaRelay(); } catch {}
+  }
+  let err = null, resp = null;
+  try {
+    resp = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body, cache: 'no-store'}, ms);
+    if (resp.ok) { localStorage.removeItem(RELAY_FIRST); localStorage.setItem('den:via', JSON.stringify({at: Date.now(), via: 'ntfy'})); return resp; }
+  } catch (e) { err = e; }
+  if (relay) {
+    try { const r = await viaRelay(); localStorage.setItem(RELAY_FIRST, String(Date.now() + 6 * 3600e3)); return r; }
+    catch (e2) { const why = (err || !resp ? netErr(err) : netErr(null, resp)) + '; запасной путь тоже не прошёл (' + (e2.name === 'AbortError' ? 'нет ответа' : e2.message) + ')'; writeJSON(NET_ERR, {at: Date.now(), why}); throw e2; }
+  }
+  if (err) { netErr(err); throw err; }
+  netErr(null, resp); throw new Error('http ' + resp.status);
+}
 function fetchT(url, opts = {}, ms = 15000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   return fetch(url, {...opts, signal: c.signal}).finally(() => clearTimeout(t));
@@ -754,9 +781,7 @@ async function flush() {
     for (const it of items) {
       if (it.sentAt && Date.now() - it.sentAt < RESEND) continue;
       try {
-        let r;
-        try { r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'}); } catch (e) { netErr(e); throw e; }
-        if (!r.ok) { netErr(null, r); throw new Error('http ' + r.status); }
+        await postMark(it.env);
         localStorage.removeItem(NET_ERR);
         // mark exactly this tap as sent (by id), re-reading the queue: new taps may have arrived meanwhile
         const cur = readJSON(LS.queue, []);
@@ -1035,6 +1060,7 @@ function viewMore() {
     <div class="row"><span>Компьютер на связи</span><span>${aliveTs() ? esc(when(aliveTs())) : '—'}</span></div>
     <div class="row"><span>Календарь</span><span>${data.calendar && data.calendar.source === 'google' ? 'Google' : 'файл смен (Google не подключён)'}</span></div>
     <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
+    ${(() => { const v = readJSON('den:via', null); return v ? `<div class="row"><span>Нажатия уходят</span><span style="text-align:right">${v.via === 'relay' ? 'через запасной сервер (Cloudflare)' : 'напрямую'} · ${esc(when(v.at))}</span></div>` : ''; })()}
     ${(() => { const ne = readJSON(NET_ERR, null); return ne ? `<div class="row"><span>Ошибка отправки</span><span style="text-align:right">${esc(ne.why)} · ${esc(when(ne.at))}</span></div>` : ''; })()}
     <button class="btn ghost" id="net-test">📡 Проверить связь с компьютером</button>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
@@ -1715,10 +1741,8 @@ async function sendNow(payload) {
   if (!data || !data.topic) return false;
   const m = {id: rid(), ts: Date.now(), ...payload};
   const sent = readJSON('den:tvsent', []); sent.push(m.id); writeJSON('den:tvsent', sent.slice(-30));
-  let r;
-  try { r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'}, 10000); }
-  catch (e) { toast('📡 Не ушло: ' + netErr(e)); return false; }
-  if (!r.ok) { toast('📡 Не ушло: ' + netErr(null, r)); return false; }
+  try { await postMark(await encryptMark(m), 10000); }
+  catch { toast('📡 Не ушло: ' + ((readJSON(NET_ERR, null) || {}).why || 'ошибка сети')); return false; }
   localStorage.removeItem(NET_ERR);
   return true;
 }
