@@ -227,6 +227,102 @@ button.dev{width:100%;background:none;border:0;border-top:1px solid var(--line);
 .composer{display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:52px;max-height:180px;border-radius:18px}
 .send{width:50px;height:50px;flex:none;border-radius:50%;border:0;background:linear-gradient(180deg,#8481F9,var(--acc));color:#fff;display:grid;place-items:center}
+/* ---- NEXUS v2: glass, glow, floating menu (Denis's mockups, 17 Dec) ---- */
+:root{--card:#14161E;--card2:#1C1F2A;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.12);--glass:linear-gradient(160deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,.018) 38%,rgba(255,255,255,.01) 100%);--rim:inset 0 1px 0 rgba(255,255,255,.07);--sh:0 18px 40px rgba(0,0,0,.45);--glow:0 0 0 1px rgba(165,138,216,.35),0 0 22px rgba(119,116,248,.35)}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom));background:radial-gradient(90% 45% at 100% 0%,rgba(119,116,248,.16) 0%,transparent 60%),radial-gradient(70% 40% at 0% 100%,rgba(165,138,216,.10) 0%,transparent 60%),var(--bg) fixed}
+h1{font-size:31px;letter-spacing:-.025em}
+.card,.tile,.hubc,.cal{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--rim),var(--sh)}
+.card{padding:18px}
+.tile{border-radius:22px}
+.icon-btn{border-radius:50%;background:var(--glass),var(--card);border:1px solid var(--line);box-shadow:var(--rim);color:#C9CCD8}
+nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;border-radius:30px;padding:7px 6px;background:rgba(20,22,30,.78);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.6);-webkit-backdrop-filter:saturate(170%) blur(24px);backdrop-filter:saturate(170%) blur(24px)}
+nav.tabs button{min-height:56px;font-size:11px;gap:2px;border-radius:22px;padding:6px 0 4px;transition:color .2s}
+nav.tabs button .pill{width:auto;height:auto;background:none!important}
+nav.tabs button.active{color:#C9B6F5;background:radial-gradient(70% 90% at 50% 40%,rgba(119,116,248,.32),rgba(119,116,248,.08) 70%,transparent);box-shadow:inset 0 0 0 1px rgba(165,138,216,.28),0 0 18px rgba(119,116,248,.25)}
+nav.tabs button.active svg{filter:drop-shadow(0 0 6px rgba(165,138,216,.7))}
+.toast{bottom:calc(98px + env(safe-area-inset-bottom));border-radius:18px}
+.seg{border-radius:999px;padding:4px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.seg button{border-radius:999px;min-height:36px;font-size:14.5px}
+.seg button.on{background:linear-gradient(180deg,rgba(132,129,249,.38),rgba(119,116,248,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(165,138,216,.45),0 0 16px rgba(119,116,248,.3)}
+.btn{border-radius:999px;background:linear-gradient(180deg,#8C89FA,#6E6BF0);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px rgba(119,116,248,.35)}
+.btn.ghost{border-radius:999px;background:var(--glass),var(--card2);box-shadow:var(--rim)}
+textarea,input[type=text],input[type=date],input[type=time],select{background:rgba(255,255,255,.035);border-color:var(--line);border-radius:16px}
+.chipbtn,.radio{background:rgba(255,255,255,.04)}
+.qas{gap:10px;margin:10px 0 14px}
+.qa{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--rim),var(--sh);padding:14px 4px 11px;gap:8px;font-size:12.5px;color:#D9DCE6}
+.qa span.o{width:auto;height:auto;background:none;border:0;color:#E7E3FA}
+.qa span.o svg{width:24px;height:24px}
+.wordmark{font-size:26px;font-weight:600;letter-spacing:.06em;background:linear-gradient(90deg,#C9B6F5,#8E8BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px}
+.hdr .r{display:flex;gap:8px}
+.daystrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.dayc{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:18px;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:12.5px;position:relative}
+.dayc b{font-size:19px;color:var(--text);font-weight:600}
+.dayc i{width:5px;height:5px;border-radius:50%;background:var(--lav);margin-top:3px;opacity:0}
+.dayc.work i{opacity:1}
+.dayc.on{background:linear-gradient(180deg,rgba(132,129,249,.32),rgba(119,116,248,.1));border-color:rgba(165,138,216,.5);color:#D9D0F7;box-shadow:0 0 18px rgba(119,116,248,.28)}
+.ringrow{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:600;letter-spacing:-.02em}
+.ring .c small{display:block;font-size:11px;color:var(--muted);font-weight:500;text-align:center;letter-spacing:0}
+.ringlist{flex:1;display:flex;flex-direction:column}
+.ringlist div{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.ringlist div:first-child{border-top:0}
+.ringlist span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.ringlist .ck{color:var(--ok)}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.io>div{display:flex;align-items:center;gap:10px}
+.io .o{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.io .o.in{background:rgba(98,210,162,.14);color:var(--ok)}.io .o.out{background:rgba(165,138,216,.14);color:var(--lav)}
+.io .o svg{width:18px;height:18px}
+.io small{display:block;color:var(--muted);font-size:12.5px}
+.io b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.area{width:100%;height:130px;display:block;margin-top:6px}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.donutrow{display:flex;align-items:center;gap:18px}
+.donut{position:relative;width:118px;height:118px;flex:none}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:650;font-size:17px}
+.donut .c small{color:var(--muted);font-weight:400;font-size:12px}
+.legend2{flex:1;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.legend2 div{display:flex;align-items:center;gap:8px}
+.legend2 i{width:8px;height:8px;border-radius:50%;flex:none}
+.legend2 span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend2 b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.delta{font-size:14px;margin-top:2px}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:160px;background:radial-gradient(closest-side,rgba(119,116,248,.35),transparent);pointer-events:none}
+.eye{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--muted);display:grid;place-items:center;z-index:1}
+.eye svg{width:18px;height:18px}
+.hide .money-num{filter:blur(9px)}
+.mact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.mact button{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--rim);padding:12px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#D9DCE6}
+.mact svg{width:21px;height:21px}
+.brand{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;letter-spacing:-.03em}
+.acc.off{opacity:.55}
+.splash{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 40px rgba(119,116,248,.35)}
+.splash .w{font-size:30px;letter-spacing:.32em;font-weight:300;color:#D6D3EE;margin-left:.32em}
+.splash .s{color:var(--muted);letter-spacing:.12em;font-size:14px}
+.aihero{text-align:center;padding:10px 0 4px}
+.aihero svg{width:150px;height:96px}
+.aihero b{display:block;font-size:20px;margin-top:4px}
+.airow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border-radius:20px;border:1px solid var(--line);background:var(--glass),var(--card);box-shadow:var(--rim);color:var(--text)}
+.airow .o{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(165,138,216,.12);color:var(--lav);flex:none}
+.airow small{display:block;color:var(--muted);font-size:12.5px}
+.housecard{min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(80% 90% at 80% 10%,rgba(119,116,248,.45),transparent 60%),linear-gradient(160deg,#1E1A33,#0F1016);}
+.housecard b{font-size:20px}
+.devc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin:10px 0;border-radius:22px;border:1px solid var(--line);background:var(--glass),var(--card);box-shadow:var(--rim),var(--sh);color:var(--text)}
+.devc .o{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,rgba(165,138,216,.35),rgba(119,116,248,.08));color:#E7E3FA;flex:none}
+.devc .o svg{width:30px;height:30px}
+.devc b{font-size:16.5px}.devc small{display:block;color:var(--muted);font-size:13px;margin:1px 0 5px}
+.devc .st{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.devc .st i{width:8px;height:8px;border-radius:50%;background:#5C6273}.devc .st.on i{background:var(--ok);box-shadow:0 0 8px rgba(98,210,162,.7)}
+.pills{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 6px;padding:2px 16px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);padding:8px 15px;font-size:14px;font-weight:500}
+.pills button.on{color:#fff;background:linear-gradient(180deg,rgba(132,129,249,.38),rgba(119,116,248,.18));border-color:rgba(165,138,216,.45)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -236,7 +332,7 @@ button.dev{width:100%;background:none;border:0;border-top:1px solid var(--line);
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'a9c822e30c';
+const VERSION = 'd548d8691c';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -272,9 +368,26 @@ const IC = {
   bank: '<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2a3 3 0 0 0-2.8-1.2c-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2a3 3 0 0 1-2.8-1.2M12 6.5V8M12 16v1.5"/>',
   bolt: '<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  chart: '<path d="M5 20V13M9.7 20V8M14.3 20v-6M19 20V4"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M4 4l16 16M10 6a9.7 9.7 0 0 1 2-.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-3 3.6M6.3 7.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+  more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  spark: '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3z"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/>',
+  bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  note: '<path d="M5 4.5h14v10.5l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>',
+  check: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.3l2.8 2.7L16 9.5"/>',
+  piggy: '<path d="M4 11.5a6.5 5.5 0 0 1 11.5-3.5H18l1.5-2v4l1.5 1v3l-2 .5-1.5 2.5V20h-2.5v-1.5h-4V20H8.5v-2.2A5.5 5.5 0 0 1 4 11.5z"/><path d="M15.5 11h.01"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const NAV = [['today', 'home', 'Дом'], ['sched', 'cal', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'chat', 'Claude']];
+const NAV = [['today', 'home', 'Дом'], ['sched', 'chart', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'chat', 'Claude']];
 const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'acc'];  // pages inside «Разделы» / «Деньги»
 const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -606,42 +719,62 @@ function payNext() {  // the next payday, by the same formula as «График�
   const st = shiftState(), pd = nextPaydays(todayISO(), 1)[0], [a, b] = payPeriod(pd);
   return {pd, ...payFor(st, a, b)};
 }
+const ring = (pct, size = 118) => {  // progress circle, lavender gradient
+  const r = 46, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, pct));
+  return `<svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B6F5"/><stop offset="1" stop-color="#7774F8"/></linearGradient></defs><circle cx="54" cy="54" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>${v > 0 ? `<circle cx="54" cy="54" r="${r}" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" style="filter:drop-shadow(0 0 5px rgba(119,116,248,.6))"/>` : ''}</svg>`;
+};
+const WD_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+let homeDay = null;  // the day picked in the strip on «Дом» (null = today)
+function dayRing(day, isToday) {
+  const items = planItems(day), shift = items.find(it => it.type === 'shift');
+  const todo = items.filter(it => it.type !== 'shift'), spends = todo.filter(it => it.type === 'spend'), tasks = todo.filter(it => it.type !== 'spend');
+  const all = items.length, done = items.filter(it => statusOf(day.date, it.id)).length;
+  const pct = all ? done / all : 0;
+  const mark = it => it && statusOf(day.date, it.id) === 'done' ? `<span class="ck">✓</span>` : '';
+  return `<div class="card"><div class="head2"><b>${isToday ? 'Сегодня' : esc(day.title)}</b><span class="muted small">${all ? `${done} из ${all} отмечено` : ''}</span></div>
+    <div class="ringrow" style="margin-top:10px"><div class="ring">${ring(pct)}<div class="c"><div>${all ? Math.round(pct * 100) + '%' : '—'}<small>${all ? 'готово' : 'пусто'}</small></div></div></div>
+    <div class="ringlist"><div><span>Работа</span><span>${shift ? mark(shift) || esc(day.label || 'смена') : 'выходной'}</span></div><div><span>Дела</span><span>${tasks.length}</span></div><div><span>Траты по плану</span><span>${spends.length}</span></div></div></div></div>`;
+}
 function viewToday() {
-  const iso = todayISO(), day = dayObj(iso);
-  if (!day) return header('Дом') + `<div class="card">Данных на сегодня нет: компьютер давно не присылал день. Как только он проснётся, всё появится.</div>`;
+  const iso = todayISO(), today = dayObj(iso);
+  if (!today) return header('Дом') + `<div class="card">Данных на сегодня нет: компьютер давно не присылал день. Как только он проснётся, всё появится.</div>`;
+  if (homeDay && !dayObj(homeDay)) homeDay = null;
+  const day = homeDay ? dayObj(homeDay) : today, isToday = day.date === iso;
   const spend = day.spend ? Object.entries(day.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
   const msgs = (data.msgs || []).filter(x => Date.now() - Date.parse(x.ts) < 3 * 86400e3 && !readJSON(LS.hidden, []).includes(x.ts));
   const plans = planItems(day);
-  let html = `<div class="top hello"><div><h1>${greet()}, Денис</h1><div class="d">${esc(day.title)}</div>${macStatus()}</div><button class="icon-btn${loading ? ' spin' : ''}" id="reload" aria-label="Обновить">${ic('refresh')}</button></div><div id="banners"></div>`;
+  const ps = pushState();
+  let html = `<div class="hdr"><span class="wordmark">NEXUS</span><div class="r"><button class="icon-btn" id="bell" aria-label="Уведомления">${ic('bell')}</button><button class="icon-btn${loading ? ' spin' : ''}" id="reload" aria-label="Обновить">${ic('refresh')}</button></div></div>`;
+  html += `<div class="hello"><h1 style="font-size:27px">Привет, Денис 👋</h1><div class="d">${esc(today.title)}</div>${macStatus()}</div><div id="banners"></div>`;
   // first-run steps go on top: one-time, and they disappear once done
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте NEXUS с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
-  else if (pushState() === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
-  // money · shift · pay
-  html += '<div class="tiles">';
+  else if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
+  // the next 5 days: tap one to see its ring and plan
+  html += `<div class="daystrip">${[0, 1, 2, 3, 4].map(i => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' ? ' work' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
+  html += dayRing(day, isToday);
+  // money today
   if (data.money) {
     const ms = moneyState(), b = todayBudget(ms);
     html += b.leftToday == null
-      ? `<button class="tile wide" data-goto="money"><span class="k">${ic('wallet')}Деньги</span><span class="v">Сколько у вас денег?</span><span class="s">Впишите один раз — посчитаю, сколько можно тратить в день →</span></button>`
-      : `<button class="tile wide" data-goto="money"><span class="k">${ic('wallet')}Можно потратить сегодня</span><span class="v xl ${b.leftToday < 0 ? 'neg' : 'pos'}">${fmtLei(b.leftToday)}</span><span class="s">на руках ${fmtLei(b.free)} · потрачено сегодня ${fmtLei(b.spentAll)}</span></button>`;
+      ? `<button class="tile wide" data-goto="money" style="width:100%;margin:10px 0"><span class="k">${ic('wallet')}Финансы</span><span class="v">Сколько у вас денег?</span><span class="s">Впишите один раз — посчитаю, сколько можно тратить в день →</span></button>`
+      : `<button class="card" data-goto="money" style="display:block;width:100%;text-align:left;color:var(--text)"><b>Финансы сегодня</b><div class="io"><div><span class="o in">${ic('down')}</span><span><small>Можно ещё</small><b class="${b.leftToday < 0 ? 'neg' : ''}">${fmtLei(b.leftToday)}</b></span></div><div><span class="o out">${ic('up')}</span><span><small>Потрачено</small><b>${fmtLei(b.spentAll)}</b></span></div></div></button>`;
   }
-  html += `<button class="tile" data-goto="sched"><span class="k">${ic('cal')}Сегодня</span><span class="v">${day.kind === 'work' ? 'Смена' : 'Выходной'}</span><span class="s">${day.kind === 'work' ? esc(day.label) : 'отдыхаем'}</span></button>`;
+  // quick actions
+  html += `<h2 style="margin-top:18px">Быстрые действия</h2><div class="qas">
+    <button class="qa" id="qa-spend"><span class="o">${ic('plus')}</span>Расход</button>
+    <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>План</button>
+    <button class="qa" id="qa-note"><span class="o">${ic('note')}</span>Заметка</button>
+    <button class="qa" data-tab="home"><span class="o">${ic('remote')}</span>Пульт</button></div>`;
   const p = payNext();
-  if (p) html += `<button class="tile" data-goto="sched"><span class="k">${ic('coin')}Зарплата ${p.pd === iso ? 'сегодня' : dmy(p.pd)}</span><span class="v">${p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p.n ? `${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : 'отметьте смены'}</span></button>`;
+  html += '<div class="tiles">';
+  if (p) html += `<button class="tile wide" data-goto="sched"><span class="k">${ic('coin')}Зарплата ${p.pd === iso ? 'сегодня' : dmy(p.pd)}</span><span class="v">${p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p.n ? `${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : 'отметьте смены'}</span></button>`;
   html += '</div>';
   if (day.note || spend) html += `<div class="card">${day.note ? `<div class="note" style="margin:0">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline"${day.note ? '' : ' style="margin:0"'}>Траты по плану: ${spend}</div>` : ''}</div>`;
-  // quick actions
-  html += `<div class="qas">
-    <button class="qa" id="qa-spend"><span class="o">${ic('wallet')}</span>Трата</button>
-    <button class="qa" id="qa-plan"><span class="o">${ic('plus')}</span>План</button>
-    <button class="qa" data-tab="home"><span class="o">${ic('remote')}</span>Пульт</button>
-    <button class="qa" data-tab="chat"><span class="o">${ic('chat')}</span>Claude</button></div>`;
-  html += nowCard(day);
+  if (isToday) html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
-  const todo = plans.filter(it => it.type !== 'shift'), done = todo.filter(it => statusOf(day.date, it.id)).length;
-  html += `<h2>План на день</h2>`;
-  if (todo.length) html += `<div class="prog"><div class="bar"><i style="width:${Math.round(done / todo.length * 100)}%"></i></div><span>${done} из ${todo.length}</span></div>`;
-  html += `<div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : '<div class="empty">На сегодня ничего. Нажмите «＋ План», чтобы добавить.</div>'}</div>`;
-  html += planOpen ? planForm(planOpen) : `<button class="btn ghost" id="plan-new">${ic('plus')}План</button>`;
+  html += `<h2>${isToday ? 'План на день' : 'План · ' + esc(day.title)}</h2>`;
+  html += `<div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : `<div class="empty">${isToday ? 'На сегодня' : 'На этот день'} ничего. Нажмите «＋ План», чтобы добавить.</div>`}</div>`;
+  html += planOpen ? planForm(planOpen) : `<button class="btn ghost" id="plan-new"${isToday ? '' : ` data-plan-new="${day.date}"`}>${ic('plus')}План</button>`;
   if (data.money && data.money.cats) {
     const ms = moneyState(), last = ms.spends.slice().sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3);
     if (last.length) html += `<h2>Последние траты</h2><div class="card">${last.map(s => { const cat = ms.cats[s.cat] || s.cat; return `<div class="row"><span>${esc(cat.split(' ')[0])} ${esc(s.note || cat.split(' ').slice(1).join(' '))}<br><small class="muted">${s.day === iso ? 'сегодня' : dmy(s.day)}${s.pending ? ' · ⏳' : ''}</small></span><span class="amt">${money(s.amount)} ${esc(s.cur)}</span></div>`; }).join('')}<button class="linkbtn" data-goto="money">Все траты →</button></div>`;
@@ -738,6 +871,73 @@ function planDelBtn(it) {
 }
 
 /* ---------- График: the app's own shift calendar ---------- */
+let gTab = 'shifts', chartPer = 'week';
+function viewSched() {
+  const seg = `<div class="seg">${[['shifts', 'Смены'], ['spend', 'Траты']].map(([k, v]) => `<button data-gtab="${k}" class="${gTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  if (gTab === 'spend') return header('Графики', 'куда уходят деньги') + seg + spendCharts();
+  const h = viewShifts(), at = h.indexOf('<div id="banners"></div>');
+  return at < 0 ? seg + h : h.slice(0, at + 24) + seg + h.slice(at + 24);
+}
+function smoothPath(pts) {  // Catmull-Rom → cubic Bézier: a soft line through every point
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${Math.min(110, c1[1]).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(110, c2[1]).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function areaChart(vals) {
+  const W = 320, H = 120, max = Math.max(1, ...vals), n = vals.length;
+  const pts = vals.map((v, i) => [n === 1 ? W / 2 : 8 + i * (W - 16) / (n - 1), H - 10 - v / max * (H - 28)]);
+  const line = smoothPath(pts), last = pts[pts.length - 1];
+  return `<svg class="area" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="af" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7774F8" stop-opacity=".38"/><stop offset="1" stop-color="#7774F8" stop-opacity="0"/></linearGradient><linearGradient id="al" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7774F8"/><stop offset="1" stop-color="#C9B6F5"/></linearGradient></defs>
+    <path d="${line} L${last[0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${H} Z" fill="url(#af)"/><path d="${line}" fill="none" stroke="url(#al)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="#fff" stroke="#A58AD8" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const DONUT_C = ['#A58AD8', '#7774F8', '#5B74F2', '#C9B6F5', '#4A4F63'];
+function donut(parts, center) {
+  const r = 44, c = 2 * Math.PI * r, tot = parts.reduce((a, p) => a + p.v, 0) || 1;
+  let off = 0;
+  const arcs = parts.map((p, i) => { const len = p.v / tot * c, gap = parts.length > 1 ? 2.5 : 0; const a = `<circle cx="54" cy="54" r="${r}" fill="none" stroke="${DONUT_C[i % 5]}" stroke-width="13" stroke-dasharray="${Math.max(0.01, len - gap).toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; return a; }).join('');
+  return `<div class="donut"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="13"/>${arcs}</svg><div class="c">${center}</div></div>`;
+}
+const MON_SHORT = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+function spendCharts() {
+  if (!data.money) return '<div class="card empty">Траты появятся после следующего обновления с компьютера.</div>';
+  const ms = moneyState(), today = todayISO(), y = +today.slice(0, 4), mo = +today.slice(5, 7);
+  const sumDays = (a, b) => ms.spends.filter(s => s.day >= a && s.day <= b).reduce((x, s) => x + lei(s.amount, s.cur), 0);
+  let vals, labels, from, to = today, prevFrom, prevTo, word;
+  if (chartPer === 'week') {
+    from = isoAdd(today, -6); prevFrom = isoAdd(today, -13); prevTo = isoAdd(today, -7); word = 'прошлой неделе';
+    const ds = [...Array(7)].map((_, i) => isoAdd(from, i));
+    vals = ds.map(d => sumDays(d, d)); labels = ds.map(d => WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]);
+  } else if (chartPer === 'month') {
+    from = today.slice(0, 8) + '01'; word = 'прошлому месяцу';
+    const pm = new Date(Date.UTC(y, mo - 2, 1)).toISOString().slice(0, 8), pdim = new Date(Date.UTC(y, mo - 1, 0)).getUTCDate();
+    prevFrom = pm + '01'; prevTo = pm + String(Math.min(+today.slice(8), pdim)).padStart(2, '0');
+    const n = +today.slice(8); const ds = [...Array(n)].map((_, i) => isoAdd(from, i));
+    vals = ds.map(d => sumDays(d, d)); labels = ds.filter((_, i) => i % Math.max(1, Math.ceil(n / 6)) === 0 || i === n - 1).map(d => +d.slice(8));
+  } else {
+    from = `${y}-01-01`; prevFrom = `${y - 1}-01-01`; prevTo = `${y - 1}${today.slice(4)}`; word = 'прошлому году';
+    vals = [...Array(mo)].map((_, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return sumDays(k + '-01', k + '-31'); });
+    labels = [...Array(mo)].map((_, i) => MON_SHORT[i]);
+  }
+  const total = sumDays(from, to), prev = sumDays(prevFrom, prevTo);
+  const delta = prev > 0 ? (total - prev) / prev * 100 : null;
+  let h = `<div class="seg">${[['week', 'Неделя'], ['month', 'Месяц'], ['year', 'Год']].map(([k, v]) => `<button data-cper="${k}" class="${chartPer === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  h += `<div class="card hero"><div class="label">Расходы</div><div class="bignum">${fmtLei(total)}</div>${delta == null ? `<div class="delta muted">≈ ${money(Math.round(total / rate()))} €</div>` : `<div class="delta ${delta > 0 ? 'neg' : 'pos'}">${delta > 0 ? '↑' : '↓'} ${money(Math.abs(Math.round(delta * 10) / 10))}% <span class="muted">к ${word}</span></div>`}${areaChart(vals.length > 1 ? vals : [0, ...vals])}<div class="axis">${labels.map(l => `<span>${l}</span>`).join('')}</div></div>`;
+  const byCat = {};
+  for (const s of ms.spends) if (s.day >= from && s.day <= to) byCat[s.cat] = (byCat[s.cat] || 0) + lei(s.amount, s.cur);
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  if (!cats.length) return h + `<div class="card empty">За этот период трат нет. Записать — в «Деньгах».</div>`;
+  const parts = cats.slice(0, 4).map(([k, v]) => ({k, v}));
+  if (cats.length > 4) parts.push({k: 'other', v: cats.slice(4).reduce((a, c) => a + c[1], 0)});
+  const name = k => k === 'other' ? 'Прочее' : (ms.cats[k] || k).split(' ').slice(1).join(' ') || k;
+  h += `<div class="card"><b>Структура расходов</b><div class="donutrow" style="margin-top:12px">${donut(parts, `<span class="money-num">${money(Math.round(total))}</span><small>лей всего</small>`)}<div class="legend2">${parts.map((p, i) => `<div><i style="background:${DONUT_C[i]}"></i><span>${esc(name(p.k))}</span><b>${Math.round(p.v / (total || 1) * 100)}%</b></div>`).join('')}</div></div></div>`;
+  h += `<div class="card">${cats.map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(ms.cats[k] || k)}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / cats[0][1] * 100)}%"></i></div></div>`).join('')}</div>`;
+  return h;
+}
 let schedMonth = null, brush = null, selDay = null, paintBuf = {}, paintTimer = null, fillOpen = false, typeEdit = null, typeDelArmed = false;
 function shiftState() {
   const S = data.sched || {};
@@ -786,7 +986,7 @@ function flushPaint() {
   const days = paintBuf; paintBuf = {};
   sendMark({a: 'shift_set', days});
 }
-function viewSched() {
+function viewShifts() {
   if (!data.sched || !data.sched.types) return header('Графики') + '<div class="card">Календарь смен появится после следующего обновления с компьютера.</div>';
   const st = shiftState(), today = todayISO();
   schedMonth = schedMonth || today.slice(0, 7);
@@ -951,7 +1151,7 @@ function viewMoney() {
   if (!data.money || !data.money.cats) return header('Деньги') + '<div class="card">Раздел появится после следующего обновления с компьютера.</div>';
   const ms = moneyState();
   let html = header('Деньги', `1 € = ${money(rate())} лей${data.money.eur_date ? ' · курс ЕЦБ на ' + esc(dmy(data.money.eur_date)) : ' · примерно'}`);
-  html += `<div class="seg">${[['today', 'Сегодня'], ['list', 'Траты'], ['jars', 'Копилки']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  html += `<div class="seg">${[['today', 'Обзор'], ['list', 'Траты'], ['jars', 'Копилки']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyToday(ms);
   return html;
 }
@@ -962,10 +1162,11 @@ function moneyToday(ms) {
     h += `<div class="card"><b>💳 Сколько у вас сейчас денег?</b><div class="muted small" style="margin:6px 0 10px">Карта + наличные вместе, без копилок и Edenred. Один раз — дальше считаю сам: каждая трата вычитается.</div>
       <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cashEdit && ms.cash ? esc(ms.cash.free) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
   } else {
-    h += `<div class="card money-hero"><div class="label">Можно потратить сегодня</div><div class="bignum ${b.leftToday < 0 ? 'neg' : 'pos'}">${fmtLei(b.leftToday)}</div>
-      <div class="muted small">≈ ${money(Math.round(b.leftToday / rate()))} € · из ${fmtLei(b.budget)} на день</div>
-      <div class="stat3" style="margin-top:12px"><div><b>${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b>${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div>
-      <button class="linkbtn" id="cash-edit">✏️ Поправить «на руках» (сверить с банком)</button></div>`;
+    const hid = localStorage.getItem('den:hide') === '1';
+    h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Можно потратить сегодня</div><div class="bignum money-num ${b.leftToday < 0 ? 'neg' : ''}">${fmtLei(b.leftToday)}</div>
+      <div class="muted small money-num">≈ ${money(Math.round(b.leftToday / rate()))} € · из ${fmtLei(b.budget)} на день</div>
+      <div class="stat3" style="margin-top:14px"><div><b class="money-num">${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b class="money-num">${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
+    h += `<div class="mact"><button id="ma-add">${ic('plus')}Трата</button><button data-mtab="jars">${ic('piggy')}Копилки</button><button id="ma-afford">${ic('swap')}Потяну?</button><button id="cash-edit">${ic('pencil')}Сверить</button></div>`;
   }
   h += accountsCard(ms);
   h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
@@ -1214,18 +1415,21 @@ function viewSoon() {
   return header(t[0], '', 'hub') + `<div class="card empty"><b>Пока пусто</b><br>Здесь будут ${esc(t[1])}. Раздел заработает, когда решим, что именно в нём хранить, — скажите об этом Claude на компьютере.</div>`;
 }
 const fmtCur = (v, c) => `${money(v)} ${c === 'RON' ? 'лей' : c === 'EUR' ? '€' : esc(c)}`;
+const OFF_ACC = {t212: {name: 'Trading 212', l: 'T', bg: 'linear-gradient(160deg,#2E6BF2,#1B3F99)'}, bybit: {name: 'Bybit', l: 'B', bg: 'linear-gradient(160deg,#2A2A33,#14141A)', c: '#F7A600'}};
 function accountsCard(ms) {
   const A = data.accounts || [];
-  let h = `<h2>Счета</h2><div class="card">`;
-  h += `<div class="acc" style="cursor:default"><span class="o" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта + наличные<small>${ms.cash ? 'на руках, считаю сам' : 'впишите сумму выше'}</small></span><span class="v">${ms.cash ? fmtLei(ms.cash.free) : '—'}</span></div>`;
+  let h = `<h2>Мои счета</h2><div class="card">`;
+  h += `<div class="acc" style="cursor:default"><span class="brand" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта + наличные<small>${ms.cash ? 'на руках, считаю сам' : 'впишите сумму выше'}</small></span><span class="v money-num">${ms.cash ? fmtLei(ms.cash.free) : '—'}</span></div>`;
   for (const a of A) {
     const main = a.has ? Object.entries(a.pockets || {})[0] : null;
-    h += `<button class="acc" data-acc="${esc(a.id)}"><span class="o" style="background:color-mix(in srgb,${esc(a.color || '#7774F8')} 22%,transparent);color:${esc(a.color || '#A58AD8')}">${esc(a.name.slice(0, 1))}</span><span class="b">${esc(a.name)}<small>${a.has ? 'по выписке на ' + esc(dmy(a.as_of.slice(0, 10))) : 'пришлите выписку →'}</small></span><span class="v">${main ? fmtCur(main[1], main[0]) : ''}</span></button>`;
+    h += `<button class="acc" data-acc="${esc(a.id)}"><span class="brand" style="background:linear-gradient(160deg,#F4F4F7,#BFC3CF);color:#111">${esc(a.name.slice(0, 1))}</span><span class="b">${esc(a.name)}<small>${a.has ? 'по выписке на ' + esc(dmy(a.as_of.slice(0, 10))) : 'пришлите выписку →'}</small></span><span class="v money-num">${main ? fmtCur(main[1], main[0]) : ''}</span></button>`;
   }
-  return h + `<div class="muted small" style="margin-top:8px">Bybit и Trading 212 появятся здесь, когда будут их данные. Ничего не выдумываю.</div></div>`;
+  for (const [id, o] of Object.entries(OFF_ACC)) h += `<button class="acc off" data-acc="${id}"><span class="brand" style="background:${o.bg};color:${o.c || '#fff'}">${o.l}</span><span class="b">${o.name}<small>не подключён</small></span><span class="v"><span class="tag">—</span></span></button>`;
+  return h + `</div>`;
 }
 let accId = 'revolut';
 function viewAcc() {
+  if (OFF_ACC[accId]) { const o = OFF_ACC[accId]; return header(o.name, 'не подключён', 'money') + `<div class="card"><b>Пока без данных</b><div class="muted" style="margin-top:8px;line-height:1.55">Баланс ${o.name} здесь не показываю: у приложения нет к нему доступа, а выдумывать цифры нельзя.<br><br>Подключить можно двумя путями: выпиской, как Revolut, или ключом «только чтение» из настроек ${o.name} (с ним нельзя ничего купить или вывести). Скажите Claude на компьютере, какой путь удобнее, — сделаем.</div></div>`; }
   const a = (data.accounts || []).find(x => x.id === accId);
   if (!a) return header('Счёт', '', 'money') + '<div class="card empty">Счёт появится после следующего обновления с компьютера.</div>';
   let h = header(a.name, a.has ? `по выписке на ${esc(dmy(a.as_of.slice(0, 10)))} ${esc(a.as_of.slice(11, 16))}` : 'выписки пока нет', 'money');
@@ -1302,7 +1506,12 @@ document.addEventListener('click', e => {
     delArmedId = null; sendMark({a: 'spend_del', ref: id}).then(() => { render(); toast('Трата удалена'); });
     return;
   }
+  if (b.id === 'eye') { localStorage.setItem('den:hide', localStorage.getItem('den:hide') === '1' ? '0' : '1'); render(); return; }
+  if (b.id === 'ma-add' || b.id === 'ma-afford') { const f = $(b.id === 'ma-add' ? '#sp-amount' : '#afford-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.dataset.gtab) { gTab = b.dataset.gtab; render(); return; }
+  if (b.dataset.cper) { chartPer = b.dataset.cper; render(); return; }
   if (b.dataset.acc) { accId = b.dataset.acc; setTab('acc'); return; }
+  if (b.dataset.hday) { homeDay = b.dataset.hday === todayISO() ? null : b.dataset.hday; planOpen = null; render(); return; }
   if (b.dataset.jarAct) { jarForm = {id: b.dataset.jar, mode: b.dataset.jarAct}; jarDelArmed = false; render(); const f = $('#jar-amount') || $('#jf-name'); if (f && b.dataset.jarAct !== 'edit') f.focus(); return; }
   /* Планы */
   if (b.dataset.planNew) { planOpen = b.dataset.planNew; render(); const f = $('#pl-title'); if (f) f.focus(); return; }
@@ -1322,7 +1531,9 @@ document.addEventListener('click', e => {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
-    case 'qa-plan': planOpen = todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'bell': if (pushState() === 'off') { $('#push-on') ? $('#push-on').click() : setTab('chat'); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
+    case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'plan-new': planOpen = todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
     case 'plan-cancel': planOpen = null; render(); break;
     case 'plan-save': {
