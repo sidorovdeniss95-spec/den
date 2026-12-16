@@ -195,7 +195,7 @@ nav.tabs button{font-size:11px}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '6dd0fabaf6';
+const VERSION = '77b43ee3bc';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -489,10 +489,11 @@ function itemRow(day, it) {
   const time = it.allday ? '<span class="muted small">весь<br>день</span>' : `${esc(it.time)}${it.end ? `<small>${esc(it.end)}${it.end_next_day ? '⁺¹' : ''}</small>` : ''}`;
   const meta = [];
   if (it.place) meta.push('📍 ' + esc(it.place));
-  if (it.amount != null) meta.push('<span class="amt">💸 трата</span>');
+  if (it.amount != null) meta.push(`<span class="amt">💸 ${it.pending ? money(it.amount) + ' ' + esc(it.cur || 'лей') : 'трата'}</span>`);
+  if (it.pending) meta.push('⏳ ждёт связи с компьютером');
   return `<div class="item ${it.type === 'shift' ? 'shift' : ''} ${s ? 's-' + s : ''}">
     <div class="time">${time}</div>
-    <div class="body"><div class="t">${it.type === 'shift' ? '💼 ' : ''}${esc(it.title)}</div>${meta.length ? `<div class="meta">${meta.join(' · ')}</div>` : ''}</div>
+    <div class="body"><div class="t">${it.type === 'shift' ? '💼 ' : ''}${esc(it.title)}</div>${meta.length ? `<div class="meta">${meta.join(' · ')}</div>` : ''}${planDelBtn(it)}</div>
     <div class="acts">
       <button class="ok ${s === 'done' ? 'on' : ''}" data-mark="done" data-day="${esc(day.date)}" data-item="${esc(it.id)}" aria-label="Сделано" aria-pressed="${s === 'done'}">✓</button>
       <button class="no ${s === 'skip' ? 'on' : ''}" data-mark="skip" data-day="${esc(day.date)}" data-item="${esc(it.id)}" aria-label="Пропустить" aria-pressed="${s === 'skip'}">✕</button>
@@ -502,7 +503,7 @@ function itemRow(day, it) {
 function nowCard(day) {
   const hm = nowHM(), m = toMin(hm);
   let cur = null, next = null;
-  for (const it of day.items) {
+  for (const it of planItems(day)) {
     if (it.allday || !it.time) continue;
     const st = statusOf(day.date, it.id);
     if (st === 'skip') continue;
@@ -514,7 +515,7 @@ function nowCard(day) {
   if (cur) parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${esc(cur.title)}</div><div class="when">${cur.end ? `до ${esc(cur.end)}${cur.end_next_day ? '' : ` · ещё ${span(toMin(cur.end) - m)}`}` : ''}</div></div>`);
   if (next) parts.push(`<div class="now"><div class="label">Дальше</div><div class="big">${esc(next.title)}</div><div class="when">в ${esc(next.time)} · через ${span(toMin(next.time) - m)}</div></div>`);
   if (!parts.length) {
-    const any = day.items.some(it => !it.allday);
+    const any = planItems(day).some(it => !it.allday);
     parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${any ? 'На сегодня всё 🎉' : 'Свободно — в календаре пусто'}</div></div>`);
   }
   return `<div class="card">${parts.join('')}</div>`;
@@ -525,7 +526,7 @@ function viewToday() {
   if (!day) return header('Сегодня') + `<div class="card">Данных на сегодня нет: компьютер давно не присылал день. Как только он проснётся, всё появится.</div>`;
   const spend = day.spend ? Object.entries(day.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
   const msgs = (data.msgs || []).filter(x => Date.now() - Date.parse(x.ts) < 3 * 86400e3 && !readJSON(LS.hidden, []).includes(x.ts));
-  const plans = day.items;
+  const plans = planItems(day);
   let html = header(day.title, data.built ? `обновлено ${esc(when(Date.parse(data.built)))}` : '');
   // first-run steps go on top: one-time, and they disappear once done
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте «БАЗУ» с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
@@ -534,7 +535,8 @@ function viewToday() {
   html += moneyMini();
   html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">💬 От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
-  html += `<h2>План на день</h2><div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : '<div class="empty">В календаре на сегодня ничего. Добавьте дела в Google Календарь — они появятся здесь.</div>'}</div>`;
+  html += `<h2>План на день</h2><div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : '<div class="empty">На сегодня ничего. Нажмите «＋ План», чтобы добавить.</div>'}</div>`;
+  html += planOpen ? planForm(planOpen) : `<button class="btn ghost" id="plan-new">＋ План</button>`;
   return html;
 }
 
@@ -584,7 +586,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -594,6 +596,37 @@ const wdIdx = iso => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;
 const num = s => { const v = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
 function plural(n, a, b, c) { n = Math.abs(n) % 100; const n1 = n % 10; return n > 10 && n < 20 ? c : n1 > 1 && n1 < 5 ? b : n1 === 1 ? a : c; }
 function pending() { const got = new Set(data.got || []); return readJSON(LS.queue, []).filter(q => q.p && !got.has(q.id)).map(q => q.p); }
+
+/* ---------- Plans typed in the app: they work offline (queued), the Mac gets them later ---------- */
+let planOpen = null, planCur = 'лей', planDelArmed = null;
+function planItems(day) {
+  const pend = pending();
+  const gone = new Set(pend.filter(p => p.a === 'plan_del').map(p => p.ref));
+  const items = (day ? day.items : []).filter(it => !(it.ref && gone.has(it.ref)));
+  const have = new Set(items.map(it => it.ref).filter(Boolean));
+  for (const p of pend) {
+    if (p.a !== 'plan_add' || p.day !== (day && day.date) || have.has(p.id) || gone.has(p.id)) continue;
+    const it = {id: 'p' + p.id, ref: p.id, title: p.title, type: p.amount ? 'spend' : 'event', pending: true};
+    if (p.s) { it.time = p.s; if (p.e) { it.end = p.e; if (p.e < p.s) it.end_next_day = true; } } else it.allday = true;
+    if (p.amount) { it.amount = p.amount; it.cur = p.cur; }
+    items.push(it);
+  }
+  return items.sort((a, b) => (a.allday ? 0 : 1) - (b.allday ? 0 : 1) || String(a.time || '').localeCompare(String(b.time || '')) || a.title.localeCompare(b.title));
+}
+function planForm(iso) {
+  return `<div class="card" id="plan-card"><b>＋ Новый план</b>
+    <label class="lbl">Что</label><input type="text" id="pl-title" maxlength="120" placeholder="Например: Купить подарок 🎁" autocomplete="off">
+    <label class="lbl">Когда</label><input type="date" id="pl-day" value="${esc(iso)}">
+    <div class="two"><div><label class="lbl">Начало (можно пусто)</label><input type="time" id="pl-s"></div><div><label class="lbl">Конец (можно пусто)</label><input type="time" id="pl-e"></div></div>
+    <label class="lbl">Трата по плану (можно пусто)</label>
+    <div class="amountrow"><input type="text" inputmode="decimal" id="pl-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-pcur="${c}" class="${planCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="muted small" style="margin-top:8px">Работает и без интернета: план сразу появится здесь, а на компьютер уйдёт, когда будет связь. Напоминание придёт, только когда компьютер его получит.</div>
+    <button class="btn" id="plan-save">Сохранить</button><button class="btn ghost" id="plan-cancel">Отмена</button></div>`;
+}
+function planDelBtn(it) {
+  if (!it.ref) return '';
+  return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
+}
 
 /* ---------- График: the app's own shift calendar ---------- */
 let schedMonth = null, brush = null, selDay = null, paintBuf = {}, paintTimer = null, fillOpen = false, typeEdit = null, typeDelArmed = false;
@@ -695,7 +728,9 @@ function dayCard(st, iso) {
   let h = `<div class="card"><div class="head2"><b>${esc(WD_RU[wdIdx(iso)])}, ${dmy(iso)}</b><span class="muted small">${t ? esc(t.name) + (t.s ? ` ${esc(t.s)}–${esc(t.e)}` : '') : 'выходной'}</span></div>`;
   if (st.hol[iso]) h += `<div class="note small">🎌 ${esc(st.hol[iso])} — госпраздник</div>`;
   h += `<div class="chips" style="margin-top:10px">` + st.types.map(x => `<button class="chipbtn c-${esc(x.color)} ${t && t.id === x.id ? 'on' : ''}" data-set="${esc(x.id)}" data-day="${iso}">${esc(x.name)}</button>`).join('') + `<button class="chipbtn ${t ? '' : 'on'}" data-set="-" data-day="${iso}">Выходной</button></div>`;
-  if (d && d.items.filter(it => it.type !== 'shift').length) h += '<ul class="plain">' + d.items.filter(it => it.type !== 'shift').map(it => `<li><b>${it.allday ? '•' : esc(it.time)}</b> ${esc(it.title)}</li>`).join('') + '</ul>';
+  const its = planItems(d || {date: iso, items: []}).filter(it => it.type !== 'shift');
+  if (its.length) h += '<ul class="plain">' + its.map(it => `<li><b>${it.allday ? '•' : esc(it.time)}</b> ${esc(it.title)}${it.pending ? ' ⏳' : ''} ${planDelBtn(it)}</li>`).join('') + '</ul>';
+  h += planOpen === iso ? planForm(iso) : `<button class="linkbtn" data-plan-new="${iso}">＋ План на этот день</button>`;
   h += `<button class="linkbtn" id="fill-from-day">🔁 Повторить график с этого дня</button></div>`;
   return h;
 }
@@ -730,14 +765,14 @@ function weekList() {
   const iso = todayISO();
   let html = '';
   for (const d of (data.days || []).filter(x => x.date >= iso)) {
-    const items = d.items.filter(it => it.type !== 'shift');
+    const items = planItems(d).filter(it => it.type !== 'shift');
     const spend = d.spend ? Object.entries(d.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
     const head = d.date === iso ? 'Сегодня' : `${d.wd}, ${d.title.split(', ')[1] || d.date}`;
     html += `<div class="card day ${d.kind} ${d.date === iso ? 'today' : ''}"><div class="head"><span class="d">${esc(head)}</span><span class="lab">${d.kind === 'work' ? '💼 ' + esc(d.label) : '🌿 выходной'}</span></div>`;
     if (d.note) html += `<div class="note small">${esc(d.note)}</div>`;
     if (items.length) html += '<ul>' + items.map(it => {
       const s = statusOf(d.date, it.id);
-      return `<li>${s === 'done' ? '✅ ' : s === 'skip' ? '✖️ ' : ''}<b>${it.allday ? '•' : esc(it.time)}</b>${it.amount != null ? `<span class="amt">${esc(it.title)}</span>` : esc(it.title)}</li>`;
+      return `<li>${s === 'done' ? '✅ ' : s === 'skip' ? '✖️ ' : ''}<b>${it.allday ? '•' : esc(it.time)}</b>${it.amount != null ? `<span class="amt">${esc(it.title)}</span>` : esc(it.title)}${it.pending ? ' ⏳' : ''}</li>`;
     }).join('') + '</ul>';
     if (spend && items.length > 1) html += `<div class="small amt" style="margin-top:6px">Итого трат: ${spend}</div>`;
     html += '</div>';
@@ -812,7 +847,7 @@ function moneyToday(ms) {
   h += spendForm(ms);
   const todays = ms.spends.filter(s => s.day === today).reverse();
   if (todays.length) h += `<h2>Сегодня</h2><div class="card">${todays.map(s => spendRow(ms, s)).join('')}</div>`;
-  const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => d.items.filter(it => it.amount != null).map(it => ({d, it})));
+  const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => planItems(d).filter(it => it.amount != null).map(it => ({d, it})));
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
 }
@@ -1044,11 +1079,38 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.dataset.jarAct) { jarForm = {id: b.dataset.jar, mode: b.dataset.jarAct}; jarDelArmed = false; render(); const f = $('#jar-amount') || $('#jf-name'); if (f && b.dataset.jarAct !== 'edit') f.focus(); return; }
+  /* Планы */
+  if (b.dataset.planNew) { planOpen = b.dataset.planNew; render(); const f = $('#pl-title'); if (f) f.focus(); return; }
+  if (b.dataset.pcur) { planCur = b.dataset.pcur; render(); return; }
+  if (b.dataset.planDel) {
+    const ref = b.dataset.planDel;
+    if (planDelArmed !== ref) { planDelArmed = ref; render(); setTimeout(() => { if (planDelArmed === ref) { planDelArmed = null; render(); } }, 4000); return; }
+    planDelArmed = null;
+    const q = readJSON(LS.queue, []), mine = q.find(x => x.id === ref && !x.sentAt);
+    if (mine) { writeJSON(LS.queue, q.filter(x => x !== mine)); render(); renderQueueBadge(); toast('План удалён'); return; }  // never left the phone
+    sendMark({a: 'plan_del', ref}).then(() => { render(); toast('План удалён'); });
+    return;
+  }
   /* Дом */
   if (b.dataset.tv) { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 300); sendNow({a: 'tv', cmd: b.dataset.tv}); return; }
   switch (b.id) {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
+    case 'plan-new': planOpen = todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
+    case 'plan-cancel': planOpen = null; render(); break;
+    case 'plan-save': {
+      const title = $('#pl-title').value.trim(), day = $('#pl-day').value, ps = $('#pl-s').value, pe = $('#pl-e').value, raw = $('#pl-amount').value.trim();
+      if (!title) { toast('Напишите, что за план.'); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < isoAdd(todayISO(), -7) || day > isoAdd(todayISO(), 400)) { toast('Выберите дату: от недели назад до года вперёд.'); return; }
+      if (pe && !ps) { toast('Есть конец — укажите и начало.'); return; }
+      const p = {a: 'plan_add', day, title: title.slice(0, 120)};
+      if (ps) p.s = ps.slice(0, 5);
+      if (pe) p.e = pe.slice(0, 5);
+      if (raw) { const v = num(raw); if (!(v > 0 && v <= 1e6)) { toast('Сумма — просто число, например 150.'); return; } p.amount = v; p.cur = planCur; }
+      planOpen = null;
+      sendMark(p).then(() => { render(); toast(navigator.onLine ? '✅ План сохранён' : '⏳ План сохранён. Уйдёт на компьютер, когда появится связь.'); });
+      break;
+    }
     case 'push-test': sendMark({a: 'ping', test: true}).then(() => toast('Отправил запрос — уведомление придёт в течение минуты.')); break;
     case 'ask-send': {
       const ta = $('#ask'), text = ta.value.trim();
