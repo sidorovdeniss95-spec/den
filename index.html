@@ -199,6 +199,8 @@ a.news.big .nw{font-size:15.5px;line-height:1.4;color:#C9B6F5}
 .dots::after{content:'';animation:dots 1.4s steps(4,end) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 .chatbox textarea{min-height:90px}
+/* 17 Dec: the composer stays at the bottom like in Messages; above the menu, and at the very bottom while typing */
+.chatbox{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 -10px 30px rgba(8,9,13,.9)}body.typing .chatbox{bottom:calc(8px + env(safe-area-inset-bottom))}
 .chatbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.chatbar .linkbtn{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.chatbar .linkbtn svg{width:16px;height:16px}.chatbar .small{text-align:right}
 .chatstat{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.chatstat .status{margin-top:0}.chatstat .status.q i{display:none}
 .afford-out{margin-top:10px;font-size:15px;line-height:1.5}
@@ -390,7 +392,13 @@ body.modal-open{overflow:hidden}.toast{z-index:30}
 .lt small{font-size:14.5px;color:var(--muted);line-height:1.4;white-space:pre-wrap}
 .due{font-size:13.5px;color:var(--muted)}.due.warn{color:#E5C07B}.due.bad{color:#F08A8A}
 .hubc{--c:150,128,255;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
-.hubc .o{background:rgba(var(--c),.2)!important;color:rgb(var(--c))!important}
+.hubc .o{background:rgba(var(--ic,var(--c)),.30)!important;color:rgb(var(--ic,var(--c)))!important;box-shadow:0 0 16px rgba(var(--ic,var(--c)),.35)}
+/* 17 Dec: brighter icons only, the cards stay as they are */
+.hubc[data-tab=news]{--ic:56,189,248}.hubc[data-tab=home]{--ic:251,191,36}.hubc[data-tab=tech]{--ic:167,139,250}.hubc[data-tab=subs]{--ic:251,113,133}.hubc[data-tab=shop]{--ic:52,211,153}.hubc[data-tab=docs]{--ic:34,211,238}.hubc[data-tab=proj]{--ic:251,146,60}.hubc[data-tab=idea]{--ic:244,114,182}.hubc[data-tab=task]{--ic:167,139,250}
+.pth{font-size:15px;font-weight:650;margin:16px 4px 8px}.pt .lt{flex:1;min-width:0}.ptv{font-weight:650;white-space:nowrap;padding-left:8px}.ptv.neg,.ptsum .neg{color:var(--ok)}
+.edtag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;background:rgba(240,138,138,.18);color:#F08A8A;vertical-align:middle}
+.ptsum .row.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.ptstop{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;color:var(--text);font:inherit;padding:14px 16px;margin:0 0 8px}.ptstop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.ptstop .money-num{white-space:nowrap;font-weight:650}.ptstop i{font-style:normal;color:var(--muted);margin-left:8px}.ptstop.on{border-color:rgba(150,128,255,.45)}
 .hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:150,128,255}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}.hubc[data-tab=idea]{--c:236,72,153}.hubc[data-tab=task]{--c:139,92,246}
 .editnum.eden{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(240,138,138,.08);border:1px solid rgba(240,138,138,.22);color:var(--text);text-align:left}
 .editnum.eden .ek{font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}
@@ -491,7 +499,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '7ba4a58da7';
+const VERSION = '397465a950';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -536,6 +544,7 @@ const IC = {
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
   more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   spark: '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3z"/>',
   help: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/>',
   bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -550,8 +559,8 @@ const IC = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const NAV = [['today', 'home', 'Дом'], ['sched', 'cal', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Cloud']];
-const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'idea', 'task', 'acc'];  // pages inside «Разделы» / «Деньги»
-const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : 'hub') : t;
+const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'idea', 'task', 'acc', 'more'];  // pages inside «Разделы» / «Деньги»
+const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : t === 'more' ? 'chat' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -786,7 +795,7 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  t = {week: 'sched', note: 'chat', more: 'chat'}[t] || t;
+  t = {week: 'sched', note: 'more'}[t] || t;
   if (t !== tab) flushPaint();
   tab = ['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(t) ? t : 'today';
   const u = new URL(location.href); u.searchParams.set('tab', tab);
@@ -811,7 +820,7 @@ function render() {
   const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
   const radio = v.querySelector('input[type=radio]:checked');
   const strip = $('#daystrip'), stripX = strip ? strip.scrollLeft : 0;
-  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewList, shop: viewList, proj: viewList, idea: viewList, task: viewList, acc: viewAcc}[tab] || viewToday)();
+  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewList, shop: viewList, proj: viewList, idea: viewList, task: viewList, acc: viewAcc, more: viewSettings}[tab] || viewToday)();
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
@@ -822,7 +831,7 @@ function render() {
   if (tab === 'today' && !ringShown) setTimeout(() => { ringShown = true; }, 1300);
 }
 function header(title, sub, back, right = '') {  // like the mockups: a bold title, no subtitle clutter, no refresh button (it lives in settings)
-  return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
+  return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : back === 'chat' ? 'Claude' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
 }
 function renderBanners() {
   const el = $('#banners');
@@ -980,13 +989,14 @@ function noteHistory() {
     + notes.map(n => `<div class="row"><span>${esc(n.text)}</span><span>✓ ${esc(n.ts.slice(11, 16))}</span></div>`).join('') + '</div>';
 }
 
+// 17 Dec, Denis: in «Cloud» the page jumped down past the chat to the settings → settings are their own page now
+const viewSettings = () => header('Настройки', '', 'chat') + viewMore();
 function viewMore() {
   const ps = pushState();
   const q = readJSON(LS.queue, []);
   const unsent = q.filter(x => !x.sentAt).length, unconfirmed = q.filter(x => x.sentAt).length;
   const pushLine = {on: '🔔 включены', off: '🔕 выключены', denied: '🚫 запрещены в настройках iPhone', unsupported: isIOS && !standalone() ? 'только из приложения на экране «Домой»' : 'не поддерживаются'}[ps];
-  let html = '<h2 style="margin-top:28px">⚙️ Настройки</h2>';
-  html += `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
+  let html = `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
   if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   if (ps === 'on') html += `<button class="btn ghost" id="push-test">Прислать пробное</button>`;
   if (ps === 'denied') html += `<div class="muted small" style="margin-top:6px">Включить: Настройки iPhone → Уведомления → NEXUS → Допуск уведомлений.</div>`;
@@ -1065,15 +1075,17 @@ function ideaForm() {
 }
 function renderModal() {
   const m = $('#modal'); if (!m) return;
-  const key = !data ? '' : planOpen ? `plan|${planOpen}|${planMoney}|${planCur}` : ideaOpen ? 'idea' : '';
+  const ms = data && data.money ? moneyState() : null, cash = !!(ms && ms.cash);
+  const kind = !data || !localStorage.getItem(LS.key) ? '' : planOpen ? 'plan' : ideaOpen ? 'idea' : spendEdit && ms ? 'spend' : cashEdit && cash ? 'cash' : incomeOpen && cash ? 'income' : moveOpen && cash ? 'move' : '';
+  const key = kind && {plan: `plan|${planOpen}|${planMoney}|${planCur}`, idea: 'idea', spend: `spend|${spendEdit}|${spendCur}|${spendCat}`, cash: `cash|${cashEdit}`, income: `income|${incomeTo}|${incomeCur}`, move: `move|${moveDir}`}[kind];
   document.body.classList.toggle('modal-open', !!key);
-  if (m.dataset.key === key) return;  // unchanged: keep what is being typed
+  if (m.dataset.key === (key || '')) return;  // unchanged: keep what is being typed
   const keep = {}; m.querySelectorAll('input[id], textarea[id]').forEach(el => { keep[el.id] = el.value; });
-  m.dataset.key = key; m.hidden = !key;
-  m.innerHTML = key ? (planOpen ? planForm(planOpen) : ideaForm()) : '';
+  m.dataset.key = key || ''; m.hidden = !key;
+  m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'spend' ? spendForm(ms) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
-function closeModal() { planOpen = null; planMoney = false; ideaOpen = false; renderModal(); }
+function closeModal() { planOpen = null; planMoney = false; ideaOpen = false; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1250,7 +1262,7 @@ function weekList() {
 }
 
 /* ---------- Деньги: today, spending, jars ---------- */
-let moneyTab = 'today', spendCur = 'лей', spendCat = 'food', spendWallet = 'card', spendDay = 'today', cashEdit = false, jarForm = null, jarDelArmed = false, moneyMonth = null;
+let moneyTab = 'today', spendCur = 'лей', spendCat = 'food', spendWallet = 'card', spendDay = 'today', cashEdit = false, jarForm = null, jarDelArmed = false;
 const rate = () => (data.money && data.money.eur) || 5;
 const lei = (a, c) => c === '€' ? a * rate() : a;
 const fmtLei = v => money(Math.round(v)) + ' лей';
@@ -1313,8 +1325,9 @@ function viewMoney() {
   if (!data.money || !data.money.cats) return header('Деньги') + '<div class="card">Раздел появится после следующего обновления с компьютера.</div>';
   const ms = moneyState();
   let html = header('Деньги');
-  html += `<div class="seg">${[['today', 'Обзор'], ['accs', 'Счета'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyTab === 'accs' ? accountsCard(ms) + `<div class="muted small" style="padding:4px 6px">Revolut — по выписке (PDF или Excel): AirDrop на Mac или iCloud Drive → «NEXUS — выписки». </div>` : moneyToday(ms);
+  if (moneyTab === 'accs') moneyTab = 'today';  // «Счета» removed (17 Dec): card, cash and Edenred are on «Обзор»
+  html += `<div class="seg">${[['today', 'Обзор'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  html += moneyTab === 'list' ? budgetPlan() : moneyTab === 'jars' ? moneyJars(ms) : moneyToday(ms);
   return html;
 }
 function moneyToday(ms) {
@@ -1322,16 +1335,8 @@ function moneyToday(ms) {
   let h = '';
   const inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
   const fmtP = v => v == null ? '—' : fmtLei(v);
-  if (!ms.cash || cashEdit === 'both') {  // first time (or «сверить с банком»): both figures at once
-    const c = ms.cash || {};
-    h += `<div class="card"><b>${ms.cash ? 'Сверить с банком и кошельком' : 'Сколько у вас сейчас денег?'}</b><div class="muted small" style="margin:6px 0 10px">${ms.cash ? 'Новые числа заменят старые. Это поправка: доходом или тратой она не запишется.' : 'Отдельно: сколько на карте и сколько наличными (без копилок и Edenred). Один раз — дальше считаю сам: трата вычитается оттуда, чем платили.'}</div>
-      <div class="two"><div><label class="lbl">На карте, лей</label><input type="text" inputmode="decimal" id="cash-card" placeholder="Например: 600" value="${ms.cash && c.card != null ? esc(String(c.card)) : ''}"></div><div><label class="lbl">Наличными, лей</label><input type="text" inputmode="decimal" id="cash-nal" placeholder="Например: 50" value="${ms.cash && c.nal != null ? esc(String(c.nal)) : ''}"></div></div>
-      <button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
-  } else if (cashEdit) {  // one figure: total, card or notes
-    const k = cashEdit, cur = k === 'total' ? ms.cash.free : ms.cash[k];
-    h += `<div class="card"><b>${{total: 'Общий баланс', card: 'Сейчас на карте', nal: 'Сейчас наличными', edenred: 'Сейчас на Edenred'}[k]}</b><div class="muted small" style="margin:6px 0 10px">${k === 'total' ? `Карта + наличные, без копилок. Наличные (${fmtP(ms.cash.nal)}) не трогаю — поменяется сумма на карте. ` : ''}Новое число заменит старое. Это поправка: доходом или тратой она не запишется.</div>
-      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cur == null ? '' : esc(String(Math.round(cur * 100) / 100))}"><button class="btn" id="cash-save">Сохранить</button><button class="btn ghost" id="cash-cancel">Отмена</button></div>`;
-  } else {
+  if (!ms.cash) h += cashForm(ms);  // first time: both figures right here
+  else {
     const hid = localStorage.getItem('den:hide') === '1';
     h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><button class="editnum bignum money-num" data-cedit="total" aria-label="Изменить общий баланс">${fmtLei(b.free)}<span class="pen">${ic('pencil')}</span></button>
       <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span> <span class="muted">· ${b.left} ${plural(b.left, 'день', 'дня', 'дней')} до ${dmy(b.pd)}</span></div>
@@ -1340,23 +1345,14 @@ function moneyToday(ms) {
     h += `<div class="mact"><button id="ma-add">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
     if (fxOpen) h += `<div class="card"><b>Обмен лей ↔ €</b><div class="muted small" style="margin:6px 0 10px">По курсу ЕЦБ: 1 € = ${money(rate())} лей${data.money.eur_date ? ' (на ' + esc(dmy(data.money.eur_date)) + ')' : ''}. Только посчитать — ничего не меняет.</div>
       <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
-    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="mv-open">${ic('swap')}Снял наличные / положил на карту</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить карту и наличные с банком</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
+    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="mv-open">${ic('swap')}Снял наличные / положил на карту</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить карту и наличные с банком</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}План трат по зарплатам</button><button class="btn ghost" data-acc="revolut">${ic('doc')}Выписка Revolut: операции</button></div>`;
   }
-  if (moveOpen && ms.cash) h += `<div class="card" id="mvform"><b>${moveDir === 'card' ? 'Снял наличные' : 'Положил наличные на карту'}</b><div class="seg small" style="margin:8px 0">${[['card', 'С карты → в наличные'], ['nal', 'Наличные → на карту']].map(([k, v]) => `<button data-mvdir="${k}" class="${moveDir === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <div class="muted small" style="margin-bottom:8px">Всего денег не меняется — они просто переходят. Сейчас: на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
-    <input type="text" inputmode="decimal" id="mv-in" placeholder="Сколько, лей" autocomplete="off"><button class="btn" id="mv-save">Записать</button><button class="btn ghost" id="mv-cancel">Отмена</button></div>`;
-  if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат. Сейчас на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
-    <div class="chips" style="margin-bottom:8px"><button class="chipbtn ${incomeTo === 'card' ? 'on' : ''}" data-ito="card">💳 На карту</button><button class="chipbtn ${incomeTo === 'nal' ? 'on' : ''}" data-ito="nal">💵 Наличными</button></div>
-    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
-    <input type="text" id="inc-note" maxlength="80" placeholder="Откуда (необязательно): зарплата, перевод…" style="margin-top:8px">
-    <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
-  h += spendForm(ms);
-  h += accountsCard(ms);
+  if (!spendEdit) h += spendForm(ms);  // fixing a spend happens in the window
   h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
-  const todays = ms.spends.filter(s => s.day === today).reverse();
-  if (todays.length) h += `<h2>Сегодня</h2><div class="card">${todays.map(s => spendRow(ms, s)).join('')}</div>`;
+  const recent = ms.spends.filter(s => s.day >= isoAdd(today, -6)).reverse();  // a week: tap one to fix or delete it
+  if (recent.length) h += `<h2>Траты за неделю</h2><div class="card">${recent.map(s => spendRow(ms, s, s.day !== today)).join('')}</div>`;
   const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => planItems(d).filter(it => it.amount != null).map(it => ({d, it})));
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
@@ -1393,47 +1389,84 @@ function spendForm(ms) {
     <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'card' ? 'on' : ''}" data-wallet="card">💳 Карта</button><button class="chipbtn ${spendWallet === 'nal' ? 'on' : ''}" data-wallet="nal">💵 Наличные</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
     <button class="btn" id="sp-save">Записать</button></div>`;
 }
+// 17 Dec, Denis: «как обычное айфоновское приложение» — the money forms open as a window over the page (no jumping)
+function cashForm(ms) {
+  let h = '';
+  const fmtP = v => v == null ? '—' : fmtLei(v);
+  if (!ms.cash || cashEdit === 'both') {  // first time (or «сверить с банком»): both figures at once
+    const c = ms.cash || {};
+    h += `<div class="card"><b>${ms.cash ? 'Сверить с банком и кошельком' : 'Сколько у вас сейчас денег?'}</b><div class="muted small" style="margin:6px 0 10px">${ms.cash ? 'Новые числа заменят старые. Это поправка: доходом или тратой она не запишется.' : 'Отдельно: сколько на карте и сколько наличными (без копилок и Edenred). Один раз — дальше считаю сам: трата вычитается оттуда, чем платили.'}</div>
+      <div class="two"><div><label class="lbl">На карте, лей</label><input type="text" inputmode="decimal" id="cash-card" placeholder="Например: 600" value="${ms.cash && c.card != null ? esc(String(c.card)) : ''}"></div><div><label class="lbl">Наличными, лей</label><input type="text" inputmode="decimal" id="cash-nal" placeholder="Например: 50" value="${ms.cash && c.nal != null ? esc(String(c.nal)) : ''}"></div></div>
+      <button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
+  } else if (cashEdit) {  // one figure: total, card or notes
+    const k = cashEdit, cur = k === 'total' ? ms.cash.free : ms.cash[k];
+    h += `<div class="card"><b>${{total: 'Общий баланс', card: 'Сейчас на карте', nal: 'Сейчас наличными', edenred: 'Сейчас на Edenred'}[k]}</b><div class="muted small" style="margin:6px 0 10px">${k === 'total' ? `Карта + наличные, без копилок. Наличные (${fmtP(ms.cash.nal)}) не трогаю — поменяется сумма на карте. ` : ''}Новое число заменит старое. Это поправка: доходом или тратой она не запишется.</div>
+      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cur == null ? '' : esc(String(Math.round(cur * 100) / 100))}"><button class="btn" id="cash-save">Сохранить</button><button class="btn ghost" id="cash-cancel">Отмена</button></div>`;
+  }
+  return h;
+}
+function moveForm(ms) {
+  let h = '';
+  const fmtP = v => v == null ? '—' : fmtLei(v);
+  h += `<div class="card" id="mvform"><b>${moveDir === 'card' ? 'Снял наличные' : 'Положил наличные на карту'}</b><div class="seg small" style="margin:8px 0">${[['card', 'С карты → в наличные'], ['nal', 'Наличные → на карту']].map(([k, v]) => `<button data-mvdir="${k}" class="${moveDir === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="muted small" style="margin-bottom:8px">Всего денег не меняется — они просто переходят. Сейчас: на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
+    <input type="text" inputmode="decimal" id="mv-in" placeholder="Сколько, лей" autocomplete="off"><button class="btn" id="mv-save">Записать</button><button class="btn ghost" id="mv-cancel">Отмена</button></div>`;
+  return h;
+}
+function incomeForm(ms) {
+  let h = '';
+  const fmtP = v => v == null ? '—' : fmtLei(v);
+  h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат. Сейчас на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
+    <div class="chips" style="margin-bottom:8px"><button class="chipbtn ${incomeTo === 'card' ? 'on' : ''}" data-ito="card">💳 На карту</button><button class="chipbtn ${incomeTo === 'nal' ? 'on' : ''}" data-ito="nal">💵 Наличными</button></div>
+    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <input type="text" id="inc-note" maxlength="80" placeholder="Откуда (необязательно): зарплата, перевод…" style="margin-top:8px">
+    <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
+  return h;
+}
 function spendRow(ms, s, withDay) {
   const cat = ms.cats[s.cat] || s.cat;
   return `<div class="row spend"><span class="spedit" role="button" tabindex="0" data-edit-spend="${esc(s.id)}" aria-label="Исправить трату"><b>${esc(cat.split(' ')[0])}</b> ${esc(s.note || cat.split(' ').slice(1).join(' '))}${s.wallet === 'edenred' ? ' <small class="muted">· Edenred</small>' : ''}${s.pending ? ' <small class="muted">· ⏳</small>' : ''}${withDay ? `<br><small class="muted">${dmy(s.day)}</small>` : ''}</span><span><b class="amt">${money(s.amount)} ${esc(s.cur)}</b><button class="xbtn" data-del-spend="${esc(s.id)}" aria-label="Удалить">${delArmedId === s.id ? 'Удалить?' : '✕'}</button></span></div>`;
 }
 let delArmedId = null;
-function moneyList(ms) {
-  const today = todayISO();
-  moneyMonth = moneyMonth || today.slice(0, 7);
-  const months = [...new Set([today.slice(0, 7), ...ms.spends.map(s => s.day.slice(0, 7))])].sort().reverse().slice(0, 3);
-  const list = ms.spends.filter(s => s.day.slice(0, 7) === moneyMonth);
-  const total = list.reduce((a, s) => a + lei(s.amount, s.cur), 0);
-  const byCat = {};
-  for (const s of list) byCat[s.cat] = (byCat[s.cat] || 0) + lei(s.amount, s.cur);
-  const max = Math.max(1, ...Object.values(byCat));
-  const [y, m] = moneyMonth.split('-').map(Number);
-  const daysIn = moneyMonth === today.slice(0, 7) ? +today.slice(8) : new Date(Date.UTC(y, m, 0)).getUTCDate();
-  let h = `<div class="seg">${months.map(k => `<button data-mmonth="${k}" class="${moneyMonth === k ? 'on' : ''}">${MONTHS_NOM[+k.slice(5) - 1]}</button>`).join('')}</div>`;
-  const bank = bankBudget(ms, moneyMonth);
-  if (!list.length && bank) return h + bank + `<div class="muted small" style="padding:10px 6px">Вручную за этот месяц ничего не записано — выше то, что прошло по карте по выписке. Наличные записывайте: «Обзор» → «Записать трату».</div>`;
-  h += `<div class="card money-hero"><div class="label">Потрачено за ${MONTHS_NOM[m - 1].toLowerCase()}</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} € · в среднем ${fmtLei(total / Math.max(1, daysIn))} в день · записей: ${list.length}</div></div>`;
-  if (list.length) {
-    h += `<h2>По категориям</h2><div class="card">` + Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(ms.cats[k] || k)}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + '</div>';
-    h += `<h2>Все траты</h2><div class="card">${list.slice().reverse().map(s => spendRow(ms, s, true)).join('')}</div>`;
-  } else h += `<div class="card empty">Вручную в этом месяце ничего не записано. Записать — «Обзор» → «Записать трату».</div>`;
-  h += bank;
+// 17 Dec, Denis: «бюджет почистим… поставим план трат: получу зарплату — куда мне надо пооткидывать». The plan made with him
+// on 14 Dec (page «Банк»); the Mac sends it as data.moneyPlan. Ticks live on this phone only (den:ptick).
+let budgetOpen = null;
+const PT_KEY = 'den:ptick';
+function ptRow(key, r, kind) {
+  const on = !!readJSON(PT_KEY, {})[key], neg = r.v < 0;
+  const name = kind === 'save' ? (neg ? `Взять из «${esc(r.n)}»` : `В «${esc(r.n)}»`) : esc(r.n);
+  return `<div class="li pt${on ? ' done' : ''}"><button class="lchk" data-ptick="${esc(key)}" aria-label="${on ? 'Снять отметку' : 'Отметить'}">${on ? ic('check') : ''}</button><div class="lt"><b>${name}${r.ed ? ' <span class="edtag">Edenred</span>' : ''}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><span class="ptv money-num${neg ? ' neg' : ''}">${neg ? '+' : ''}${fmtLei(Math.abs(r.v))}</span></div>`;
+}
+function stopBody(s, next) {
+  const sec = (title, kind, rows) => rows.length ? `<div class="pth">${title}</div><div class="card lcard">${rows.map((r, i) => ptRow(`${s.d}|${kind}|${i}`, r, kind)).join('')}</div>` : '';
+  const sum = rows => rows.reduce((a, r) => a + r.v, 0), lifeCard = s.life.filter(r => !r.ed);
+  let h = sec('🐷 Отложить в копилки', 'save', s.save) + sec('💳 Оплатить сразу', 'spend', s.spend) + sec(`🍲 На жизнь${next ? ' до ' + esc(next.label) : ''}`, 'life', s.life);
+  h += `<div class="card ptsum"><div class="row"><span>Копилки</span><b>${fmtLei(sum(s.save))}</b></div>${s.spend.length ? `<div class="row"><span>Оплатить</span><b>${fmtLei(sum(s.spend))}</b></div>` : ''}<div class="row"><span>На жизнь (с карты)</span><b>${fmtLei(sum(lifeCard))}</b></div><div class="row tot"><span>Зарплата</span><b>${fmtLei(s.income)}</b></div>${Math.abs(s.left) >= 1 ? `<div class="row"><span>${s.left > 0 ? 'Остаётся свободным' : 'Не хватает'}</span><b class="${s.left > 0 ? '' : 'neg'}">${fmtLei(Math.abs(s.left))}</b></div>` : `<div class="muted small" style="margin-top:6px">✓ Сходится до лея: вся зарплата разложена.</div>`}</div>`;
   return h;
 }
-// 17 Dec: what went through the card by the Revolut statement, by category (the Mac sorts merchants). Shown apart from the
-// spends typed by hand, so nothing is counted twice.
-function bankBudget(ms, mon) {
-  const R = (data.accounts || []).find(a => a.id === 'revolut');
-  if (!R || !R.has) return '';
-  const MOVE = ['SAVE', 'INVEST', 'EXCHANGE'];
-  const ops = (R.ops || []).filter(o => o.d.slice(0, 7) === mon && !o.pending && o.a < 0 && !MOVE.includes(o.k) && o.c === 'RON');
-  if (!ops.length) return `<h2>По выписке Revolut</h2><div class="card empty">В выписке за этот месяц трат нет.</div>`;
-  const by = {};
-  for (const o of ops) { const k = o.cat || 'other'; by[k] = (by[k] || 0) - o.a; }
-  const total = Object.values(by).reduce((a, v) => a + v, 0), max = Math.max(1, ...Object.values(by));
-  const name = k => k === 'transfer' ? '↗️ Переводы людям' : (ms.cats[k] || k);
-  return `<h2>По выписке Revolut</h2><button class="card money-hero" data-acc="revolut" style="display:block;width:100%;text-align:left;color:var(--text);font:inherit"><div class="label">Ушло с карты за ${MONTHS_NOM[+mon.slice(5) - 1].toLowerCase()}</div><div class="bignum" style="color:#F08A8A">${fmtLei(total)}</div><div class="muted small">${ops.length} ${plural(ops.length, 'операция', 'операции', 'операций')} · по выписке на ${esc(dmy(R.as_of.slice(0, 10)))} · без переводов в копилки и Robo ›</div></button>`
-    + `<div class="card">` + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(name(k))}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + `</div>`;
+function budgetPlan() {
+  const P = data.moneyPlan || {}, all = P.stops || [], today = todayISO();
+  if (!all.length) return `<div class="card empty"><b>План трат пока не пришёл</b><br>Компьютер пришлёт его со следующим обновлением. План считаем вместе с Claude на компьютере.</div>`;
+  const pays = all.filter(s => !s.ev), cur = pays[0];
+  const nextOf = s => pays[pays.indexOf(s) + 1];
+  const evs = (a, b) => all.filter(e => e.ev && e.d >= a.d && (!b || e.d < b.d));
+  const evRows = list => list.length ? `<div class="pth">🎉 Из копилок до следующей зарплаты</div><div class="card">${list.map(e => `<div class="row"><span>${esc(e.what)} <small class="muted">· ${esc(e.label)}${e.why ? ' · ' + esc(e.why) : ''}</small></span><span style="white-space:nowrap">${e.from.map(f => `${fmtLei(f.v)} из «${esc(f.n)}»`).join(', ')}</span></div>`).join('')}</div>` : '';
+  const ticks = readJSON(PT_KEY, {}), nRows = cur.save.length + cur.spend.length + cur.life.length;
+  const done = Object.keys(ticks).filter(k => k.startsWith(cur.d + '|')).length;
+  const days = daysBetween(today, cur.d);
+  let h = `<div class="card money-hero"><div class="label">Следующая зарплата · ${cur.d === today ? 'сегодня' : esc(dmy(cur.d)) + ` · через ${days} ${plural(days, 'день', 'дня', 'дней')}`}</div><div class="bignum">${fmtLei(cur.income)}</div><div class="muted small">≈ ${money(Math.round(cur.income / rate()))} € · ${esc(cur.what)}${cur.note ? ' · ' + esc(cur.note) : ''}</div>${done ? `<div class="muted small" style="margin-top:6px">Отмечено: ${done} из ${nRows}</div>` : ''}</div>`;
+  h += `<div class="muted small" style="padding:0 6px 4px">Получили зарплату — разложите по списку и отмечайте кружком.</div>`;
+  h += stopBody(cur, nextOf(cur)) + evRows(evs(cur, nextOf(cur)));
+  const rest = pays.slice(1);
+  if (rest.length) {
+    h += `<h2>Дальше по плану</h2>`;
+    for (const s of rest) {
+      const open = budgetOpen === s.d, ev = evs(s, nextOf(s));
+      h += `<button class="card ptstop${open ? ' on' : ''}" data-bopen="${esc(s.d)}"><span><b>${esc(s.label)}</b><small>${esc(s.what)}${ev.length ? ' · ' + ev.map(e => esc(e.what)).join(', ') : ''}</small></span><span class="money-num">${fmtLei(s.income)}<i>${open ? '▴' : '▾'}</i></span></button>`;
+      if (open) h += stopBody(s, nextOf(s)) + evRows(ev);
+    }
+  }
+  return h + `<div class="muted small" style="padding:10px 6px">План посчитан вместе ${P.asof ? esc(dmy(P.asof)) : ''} (страница «Банк»). Что-то поменялось — скажите Claude на компьютере, он пересчитает.</div>`;
 }
 function moneyJars(ms) {
   const today = todayISO();
@@ -1590,7 +1623,7 @@ function viewChat() {
   const waiting = items.filter(i => !i.a).length;
   const left = C.left != null ? Math.max(0, C.left - waiting) : null;
   const off = (Date.now() - aliveTs()) / 60e3 > STALE_MIN;
-  let html = header('Claude');
+  let html = header('Claude', '', '', `<button class="icon-btn" data-tab="more" aria-label="Настройки">${ic('gear')}</button>`);
   html += `<div class="chatstat">${macStatus()}<span class="status${off || left === 0 ? ' off' : ''}"><i></i>${off ? 'Claude ответит, когда Mac проснётся' : left === 0 ? 'лимит на сегодня исчерпан' : 'Claude доступен'}</span>${left != null ? `<span class="status q">${left} из ${C.limit || 40} сегодня</span>` : ''}</div>`;
   html += `<div class="aihero"><svg viewBox="0 0 150 96" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#E4DAFF"/><stop offset=".55" stop-color="#9C86E8"/><stop offset="1" stop-color="#4B3FA8"/></radialGradient><filter id="cb"><feGaussianBlur stdDeviation="9"/></filter></defs><ellipse cx="75" cy="70" rx="58" ry="16" fill="#7774F8" opacity=".55" filter="url(#cb)"/><path d="M42 78a20 20 0 0 1-2-39.9A27 27 0 0 1 92 30a22 22 0 0 1 20 22 13 13 0 0 1-1 26z" fill="url(#cg)"/></svg><b>AI-помощник NEXUS</b><span class="muted small">ответы, разбор трат, советы и идеи</span></div>`;
   const AI = [['spark', 'Спросить', 'ответ на любой вопрос', ''], ['chart', 'Анализ', 'траты, смены, зарплата', 'Разбери мои траты за этот месяц: на что уходит больше всего и где можно сэкономить без боли?'], ['help', 'Помощь', 'советы, решения, инструкции', 'Помоги разобраться: '], ['bulb', 'Идеи', 'планы, проекты, оптимизация', 'Дай 3 конкретные идеи, как ']];
@@ -1608,7 +1641,6 @@ function viewChat() {
   }
   html += `<div class="card chatbox"><div class="composer"><textarea id="ask" maxlength="2000" placeholder="Задать вопрос…"></textarea><button class="send" id="ask-send" aria-label="Спросить">${ic('send')}</button></div>
     <div class="chatbar"><button class="linkbtn" id="chat-new">${ic('plus')}Новый разговор</button><span class="muted small">можно надиктовать</span></div></div>`;
-  html += viewMore();
   return html;
 }
 
@@ -1743,21 +1775,6 @@ function viewSoon() {
   return header(t[0], '', 'hub') + `<div class="card empty"><b>Пока пусто</b><br>Здесь будут ${esc(t[1])}. Раздел заработает, когда решим, что именно в нём хранить, — скажите об этом Claude на компьютере.</div>`;
 }
 const fmtCur = (v, c) => `${money(v)} ${c === 'RON' ? 'лей' : c === 'EUR' ? '€' : esc(c)}`;
-function accountsCard(ms) {
-  const A = data.accounts || [];
-  let h = `<h2>Мои счета</h2><div class="accl">`;
-  const P = k => ms.cash && ms.cash[k] != null ? fmtCur(ms.cash[k], 'RON') : '—';
-  const S = data.money && data.money.cash, bank = S && S.card_src === 'bank' && ms.cash && ms.cash.card_at === S.card_at; // no newer figure typed on the phone
-
-  h += `<button class="acc" data-cedit="card"><span class="brand" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта<small>${bank ? 'Revolut, леи · по выписке, дальше минус траты' : ms.cash && ms.cash.card != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('card')}</span></button>`;
-  h += `<button class="acc" data-cedit="nal"><span class="brand" style="background:rgba(229,192,123,.12);color:var(--warn)">${ic('coin')}</span><span class="b">Наличные<small>${ms.cash && ms.cash.nal != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('nal')}</span></button>`;
-  h += `<button class="acc" data-cedit="edenred"><span class="brand" style="background:rgba(240,138,138,.12);color:#F08A8A">🍽</span><span class="b">Edenred<small>${ms.cash && ms.cash.edenred != null ? 'только на еду · в общий баланс не входит' : 'впишите сумму · в баланс не входит'}</small></span><span class="v money-num">${P('edenred')}</span></button>`;
-  for (const a of A) {
-    const main = a.has ? Object.entries(a.pockets || {})[0] : null;
-    h += `<button class="acc" data-acc="${esc(a.id)}"><span class="brand" style="background:linear-gradient(160deg,#F4F4F7,#BFC3CF);color:#111">${esc(a.name.slice(0, 1))}</span><span class="b">${esc(a.name)}<small>${a.has ? 'по выписке на ' + esc(dmy(a.as_of.slice(0, 10))) : 'пришлите выписку →'}</small></span><span class="v money-num">${main ? fmtCur(main[1], main[0]) : ''}</span></button>`;
-  }
-  return h + `</div>`;
-}
 let accId = 'revolut';
 function viewAcc() {
   const a = (data.accounts || []).find(x => x.id === accId);
@@ -1807,10 +1824,9 @@ document.addEventListener('click', e => {
   if (se) {
     const x = moneyState().spends.find(y => y.id === se.dataset.editSpend);
     if (!x) return;
-    spendEdit = x.id; spendCur = x.cur; spendCat = x.cat; moneyTab = 'today';
-    if (tab !== 'money') setTab('money'); else render();
+    spendEdit = x.id; spendCur = x.cur; spendCat = x.cat;
+    render();
     $('#sp-amount').value = String(x.amount); $('#sp-note').value = x.note || '';
-    $('#spform').scrollIntoView({block: 'center'});
     return;
   }
   const b = e.target.closest('button');
@@ -1836,7 +1852,8 @@ document.addEventListener('click', e => {
   if (b.dataset.color) { typeEdit = {...typeEdit, color: b.dataset.color}; render(); return; }
   /* Деньги */
   if (b.dataset.mtab) { moneyTab = b.dataset.mtab; jarForm = null; cashEdit = false; render(); return; }
-  if (b.dataset.mmonth) { moneyMonth = b.dataset.mmonth; render(); return; }
+  if (b.dataset.ptick) { const t = readJSON(PT_KEY, {}); if (t[b.dataset.ptick]) delete t[b.dataset.ptick]; else t[b.dataset.ptick] = 1; localStorage.setItem(PT_KEY, JSON.stringify(t)); render(); return; }
+  if (b.dataset.bopen) { budgetOpen = budgetOpen === b.dataset.bopen ? null : b.dataset.bopen; render(); return; }
   if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
   if (b.dataset.acur) { affordCur = b.dataset.acur; render(); return; }
   if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
@@ -1852,12 +1869,12 @@ document.addEventListener('click', e => {
   }
   if (b.id === 'eye') { localStorage.setItem('den:hide', localStorage.getItem('den:hide') === '1' ? '0' : '1'); render(); return; }
   if (b.id === 'ma-add') { spendEdit = null; render(); const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
-  if (b.dataset.cedit) { cashEdit = b.dataset.cedit; moreOpen = false; moneyTab = 'today'; render(); const f = $('#cash-in') || $('#cash-' + b.dataset.cedit) || $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); f.select(); } return; }
+  if (b.dataset.cedit) { cashEdit = b.dataset.cedit; moreOpen = false; render(); const f = $('#cash-in') || $('#cash-' + b.dataset.cedit) || $('#cash-card'); if (f) { f.focus(); f.select(); } return; }
   if (b.id === 'ma-fx') { fxOpen = !fxOpen; moreOpen = false; render(); const f = $('#fx-in'); if (f && fxOpen) f.focus(); return; }
   if (b.id === 'ma-more') { moreOpen = !moreOpen; fxOpen = false; render(); return; }
-  if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) f.focus(); return; }
   if (b.dataset.fxcur) { fxCur = b.dataset.fxcur; render(); return; }
-  if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.scrollIntoView({block: 'center'}); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
+  if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.focus({preventScroll: true}); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if (b.id === 'news-search') { newsSearch = !newsSearch; if (!newsSearch) newsQ = ''; render(); const f = $('#news-q'); if (f) f.focus(); return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.tvmode) { tvMode = b.dataset.tvmode; localStorage.setItem('den:tvmode', tvMode); render(); return; }
@@ -1886,8 +1903,8 @@ document.addEventListener('click', e => {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
-    case 'me': setTab('chat'); { const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Настройки')); if (h) h.scrollIntoView({block: 'start'}); } break;
-    case 'qa-income': moneyTab = 'today'; incomeOpen = true; setTab('money'); { const f = $('#inc-in') || $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'me': setTab('more'); break;
+    case 'qa-income': incomeOpen = true; render(); { const f = $('#inc-in') || $('#cash-card'); if (f) f.focus(); else { moneyTab = 'today'; setTab('money'); } } break;
     case 'inc-cancel': incomeOpen = false; render(); break;
     case 'sp-edit-cancel': spendEdit = null; render(); break;
     case 'sp-edit-save': {
@@ -1918,7 +1935,7 @@ document.addEventListener('click', e => {
       sendMark(m).then(() => { render(); toast('💡 Идея сохранена — «Разделы» → «Идеи»'); });
       break;
     }
-    case 'bell': if (pushState() === 'off') { enablePush(); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
+    case 'bell': if (pushState() === 'off') { enablePush(); } else setTab('more'); break;
     case 'li-add': {
       const L = tab, M = LIST_META[L], t = ($('#li-text').value || '').trim();
       if (!t) { toast('Впишите, что добавить.'); $('#li-text').focus(); return; }
@@ -2038,7 +2055,7 @@ document.addEventListener('click', e => {
       fillOpen = false; schedMonth = from.slice(0, 7); render(); toast(`Готово: ${pat} с ${dmy(from)} по ${dmy(until)}`);
       break;
     }
-    case 'mv-open': moveOpen = true; moreOpen = false; render(); { const f = $('#mv-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'mv-open': moveOpen = true; moreOpen = false; render(); { const f = $('#mv-in'); if (f) f.focus(); } break;
     case 'mv-cancel': moveOpen = false; render(); break;
     case 'mv-save': {
       const v = num($('#mv-in').value);
@@ -2048,7 +2065,7 @@ document.addEventListener('click', e => {
       sendMark({a: 'cash_move', from: moveDir, to, amount: v}).then(m => { moveOpen = false; render(); toast(moveDir === 'card' ? `Снял ${fmtLei(v)}: карта → наличные` : `Положил ${fmtLei(v)} на карту`, 'Отменить', () => sendMark({a: 'cash_move_del', ref: m.id}).then(render)); });
       break;
     }
-    case 'cash-edit': cashEdit = 'both'; moreOpen = false; render(); { const f = $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'cash-edit': cashEdit = 'both'; moreOpen = false; render(); { const f = $('#cash-card'); if (f) f.focus(); } break;
     case 'cash-cancel': cashEdit = false; render(); break;
     case 'cash-save': {
       const ms = moneyState();
