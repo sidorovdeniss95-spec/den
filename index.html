@@ -167,6 +167,18 @@ a.news .nt{font-weight:600;line-height:1.3}
 .rk.app.yt{background:#3a1414;color:#ff6b6b}.rk.app.nf{background:#2a0f12;color:#e50914}
 .dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". u ." "l ok r" ". d .";gap:8px;max-width:270px;margin:4px auto}
 .dpad .u{grid-area:u}.dpad .l{grid-area:l}.dpad .ok{grid-area:ok;border-radius:50%;aspect-ratio:1;background:#253055}.dpad .r{grid-area:r}.dpad .d{grid-area:d}
+.divider{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.bubble{max-width:86%;padding:10px 14px;border-radius:18px;margin:8px 0;line-height:1.4;overflow-wrap:anywhere;font-size:15.5px}
+.bubble.me{margin-left:auto;background:var(--accent);color:#fff;border-bottom-right-radius:6px;white-space:pre-wrap}
+.bubble.ai{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bubble.ai.err{border-color:#4d3d13;color:var(--warn)}
+.bubble.wait{color:var(--muted)}
+.dots::after{content:'';animation:dots 1.4s steps(4,end) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.chatbox textarea{min-height:90px}
+.chatbar{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.afford-out{margin-top:10px;font-size:15px;line-height:1.45}
+.afford-out .ok{color:var(--ok);font-weight:700}.afford-out .mid{color:var(--warn);font-weight:700}.afford-out .no{color:#ff7b7b;font-weight:700}
 nav.tabs button{font-size:11px}
 </style>
 </head>
@@ -178,12 +190,12 @@ nav.tabs button{font-size:11px}
   <button data-tab="money"><span class="i">💰</span>Деньги</button>
   <button data-tab="news"><span class="i">📰</span>Новости</button>
   <button data-tab="home"><span class="i">📺</span>Дом</button>
-  <button data-tab="more"><span class="i">⚙️</span><span>Ещё<span id="qbadge"></span></span></button>
+  <button data-tab="chat"><span class="i">💬</span><span>Claude<span id="qbadge"></span></span></button>
 </nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'cf41a87729';
+const VERSION = '6dd0fabaf6';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -214,6 +226,7 @@ function b64uEnc(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 const AAD_DATA = new TextEncoder().encode('den:data:v1');
 const AAD_MARK = new TextEncoder().encode('den:mark:v1');
+const AAD_REPLY = new TextEncoder().encode('den:reply:v1');
 async function getKey() {
   if (cryptoKey) return cryptoKey;
   const k = localStorage.getItem(LS.key);
@@ -226,6 +239,11 @@ async function getKey() {
 async function decryptData(text) {
   const e = JSON.parse(text);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64uDec(e.iv), additionalData: AAD_DATA}, await getKey(), b64uDec(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function decryptReply(text) {
+  const e = JSON.parse(text);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64uDec(e.iv), additionalData: AAD_REPLY}, await getKey(), b64uDec(e.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function encryptMark(obj) {
@@ -281,6 +299,13 @@ function scheduleLoad(ms = 1500) { clearTimeout(loadTimer); loadTimer = setTimeo
 function spin(on) { const b = $('#reload'); if (b) b.classList.toggle('spin', on); }
 
 function afterData() {
+  // the Home Screen app is often resumed, not reloaded: if the site has a newer page, load it once
+  if (data.app && !VERSION.startsWith('__') && data.app !== VERSION && sessionStorage.getItem('den:rl') !== data.app) {
+    sessionStorage.setItem('den:rl', data.app);
+    const go = () => location.reload();
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).then(go, go); else go();
+    return;
+  }
   const got = new Set(data.got || []);
   const q = readJSON(LS.queue, []).filter(x => !got.has(x.id) && Date.now() - x.ts < GIVE_UP);
   writeJSON(LS.queue, q);
@@ -298,7 +323,12 @@ function afterData() {
 function aliveTs() { return Math.max(Date.parse(data && data.built) || 0, Number(localStorage.getItem(LS.alive) || 0)); }
 function onPulse(ev) {
   if (!ev || ev.event !== 'message') return;
+  if (ev.attachment && ev.attachment.url && ev.attachment.url.startsWith('https://ntfy.sh/') && (ev.attachment.size || 0) < 200000) {
+    fetch(ev.attachment.url, {cache: 'no-store'}).then(r => r.text()).then(t => onPulse({...ev, attachment: null, message: t})).catch(() => {});
+    return;
+  }
   let m = {}; try { m = JSON.parse(ev.message); } catch {}
+  if (m.r) { gotReply(m.r); return; }
   const t = (ev.time || 0) * 1000;
   if (m.tv) {  // the Mac tells how a TV button went (only when it did not simply work)
     if (Date.now() - t < 90e3 && readJSON('den:tvsent', []).includes(m.id)) toast(TV_MSG[m.tv] || '📺 Телевизор не ответил. Попробуйте ещё раз.');
@@ -404,9 +434,9 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  t = {week: 'sched', note: 'more'}[t] || t;
+  t = {week: 'sched', note: 'chat', more: 'chat'}[t] || t;
   if (t !== tab) flushPaint();
-  tab = ['today', 'sched', 'money', 'news', 'home', 'more'].includes(t) ? t : 'today';
+  tab = ['today', 'sched', 'money', 'news', 'home', 'chat'].includes(t) ? t : 'today';
   const u = new URL(location.href); u.searchParams.set('tab', tab);
   history.replaceState(null, '', u.pathname + u.search + (standalone() ? '' : location.hash));
   render();
@@ -428,7 +458,7 @@ function render() {
   v.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => { if (el.type !== 'radio') keep[el.id] = el.value; });
   const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
   const radio = v.querySelector('input[type=radio]:checked');
-  v.innerHTML = ({today: viewToday, sched: viewSched, money: viewMoney, news: viewNews, home: viewHome, more: viewMore}[tab] || viewToday)();
+  v.innerHTML = ({today: viewToday, sched: viewSched, money: viewMoney, news: viewNews, home: viewHome, chat: viewChat}[tab] || viewToday)();
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
@@ -522,8 +552,7 @@ function viewMore() {
   const q = readJSON(LS.queue, []);
   const unsent = q.filter(x => !x.sentAt).length, unconfirmed = q.filter(x => x.sentAt).length;
   const pushLine = {on: '🔔 включены', off: '🔕 выключены', denied: '🚫 запрещены в настройках iPhone', unsupported: isIOS && !standalone() ? 'только из приложения на экране «Домой»' : 'не поддерживаются'}[ps];
-  let html = header('Ещё');
-  html += `<h2>✍️ Записка для Claude</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Попадёт в файл на Mac, Claude прочитает.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу… Можно надиктовать: микрофон на клавиатуре."></textarea><button class="btn" id="note-send">Отправить</button>${noteHistory()}</div>`;
+  let html = '<h2 style="margin-top:28px">⚙️ Настройки</h2>';
   html += `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
   if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   if (ps === 'on') html += `<button class="btn ghost" id="push-test">Прислать пробное</button>`;
@@ -535,6 +564,7 @@ function viewMore() {
     <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
+  html += `<h2>📝 Записка для Claude на Mac</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Без ответа: попадёт в файл на Mac, Claude прочитает, когда вы к нему обратитесь.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу…"></textarea><button class="btn ghost" id="note-send">Записать</button>${noteHistory()}</div>`;
   html += `<p class="muted small center" style="padding:10px">БАЗА · версия ${esc(VERSION)}</p>`;
   return html;
 }
@@ -776,12 +806,32 @@ function moneyToday(ms) {
       <div class="stat3" style="margin-top:12px"><div><b>${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b>${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div>
       <button class="linkbtn" id="cash-edit">✏️ Поправить «на руках» (сверить с банком)</button></div>`;
   }
+  h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
+    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
   h += spendForm(ms);
   const todays = ms.spends.filter(s => s.day === today).reverse();
   if (todays.length) h += `<h2>Сегодня</h2><div class="card">${todays.map(s => spendRow(ms, s)).join('')}</div>`;
   const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => d.items.filter(it => it.amount != null).map(it => ({d, it})));
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
+}
+let affordCur = 'лей', affordVal = '';
+function affordText(ms, raw) {
+  if (!(raw > 0)) return '';
+  const b = todayBudget(ms);
+  if (b.leftToday == null) return 'Сначала впишите выше, сколько у вас денег на руках.';
+  const x = lei(raw, affordCur);
+  const eur = affordCur === '€' ? ` (${fmtLei(x)})` : ` (≈ ${money(Math.round(x / rate()))} €)`;
+  if (x <= b.leftToday) return `<span class="ok">✅ Да, потянете${eur}.</span><br>На сегодня останется ${fmtLei(b.leftToday - x)}. До зарплаты ${dmy(b.pd)} всё по плану.`;
+  const after = b.free - x;
+  if (after >= 0) {
+    const perDay = after / b.left;
+    return `<span class="mid">⚠️ Можно, но это больше, чем на сегодня${eur}.</span><br>На руках останется ${fmtLei(after)} — до ${dmy(b.pd)} (${b.left} ${plural(b.left, 'день', 'дня', 'дней')}) будет по <b>${fmtLei(perDay)}</b> в день вместо ${fmtLei(b.budget)}.${perDay < 50 ? '<br>Это очень мало на день — лучше отложить до зарплаты.' : ''}`;
+  }
+  const short = -after;
+  const jar = ms.jars.filter(j => j.saved >= short).sort((a, c) => a.saved - c.saved)[0];
+  return `<span class="no">❌ Не хватит${eur}.</span><br>На руках ${fmtLei(b.free)}, не хватает ${fmtLei(short)}.${jar ? `<br>Если очень нужно — в копилке «${esc(jar.name)}» есть ${fmtLei(jar.saved)}, но тогда она отстанет от цели.` : ''}`;
 }
 function spendForm(ms) {
   const cats = Object.entries(ms.cats);
@@ -894,6 +944,57 @@ function viewHome() {
   return html;
 }
 
+/* ---------- 💬 Claude: questions answered by Claude Code on the Mac ---------- */
+let chatConv = localStorage.getItem('den:conv') || '';
+if (!chatConv) { chatConv = 'c' + Date.now().toString(36); localStorage.setItem('den:conv', chatConv); }
+async function gotReply(env) {
+  try {
+    const r = await decryptReply(env);
+    const ans = readJSON('den:answers', {});
+    if (!ans[r.id]) {
+      ans[r.id] = {a: r.a, at: r.at};
+      const keys = Object.keys(ans); for (const k of keys.slice(0, -40)) delete ans[k];
+      writeJSON('den:answers', ans);
+      if (tab === 'chat') { render(); window.scrollTo(0, document.body.scrollHeight); } else toast('💬 Claude ответил', 'Открыть', () => setTab('chat'));
+    }
+  } catch {}
+}
+function chatItems() {
+  const C = data.chat || {};
+  const items = (C.items || []).map(i => ({...i}));
+  const have = new Set(items.map(i => i.id));
+  const asks = readJSON('den:asks', []).filter(x => !have.has(x.id));
+  writeJSON('den:asks', asks);
+  const ans = readJSON('den:answers', {});
+  for (const x of asks) items.push({id: x.id, q: x.q, ts: x.ts, c: x.c, a: ans[x.id] ? ans[x.id].a : null});
+  return items.sort((a, b) => a.ts - b.ts).slice(-30);
+}
+const fmtAnswer = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+function viewChat() {
+  const C = data.chat || {};
+  const items = chatItems();
+  const waiting = items.filter(i => !i.a).length;
+  const left = C.left != null ? Math.max(0, C.left - waiting) : null;
+  let html = header('Claude', 'спросите что угодно — ответит Claude на вашем Mac');
+  if (!items.length) html += `<div class="card muted">Например: «Сколько я потратил на такси в декабре?», «Сколько придёт 10 января?», «Хватит ли мне на Грузию к августу?».</div>`;
+  let prevC = null;
+  for (const it of items) {
+    if (prevC !== null && it.c !== prevC) html += `<div class="divider">новый разговор</div>`;
+    prevC = it.c;
+    html += `<div class="bubble me">${esc(it.q)}</div>`;
+    if (it.a) html += `<div class="bubble ai${it.err ? ' err' : ''}">${fmtAnswer(it.a)}</div>`;
+    else {
+      const silent = (Date.now() - aliveTs()) / 60e3 > STALE_MIN;
+      html += `<div class="bubble ai wait">${silent ? '😴 Mac сейчас не на связи — Claude ответит, когда он проснётся.' : (Date.now() - it.ts > 6 * 60e3 ? '⏳ Ответ задерживается… Mac получит вопрос и ответит.' : '<span class="dots">Claude думает</span>')}</div>`;
+    }
+  }
+  html += `<div class="card chatbox"><textarea id="ask" maxlength="2000" placeholder="Ваш вопрос… Можно надиктовать: микрофон на клавиатуре."></textarea>
+    <div class="chatbar"><button class="linkbtn" id="chat-new">＋ Новый разговор</button><span class="muted small">${left != null ? `осталось ${left} из ${C.limit || 40} сегодня` : ''}</span></div>
+    <button class="btn" id="ask-send">Спросить</button></div>`;
+  html += viewMore();
+  return html;
+}
+
 /* ---------- toast with «Отменить» ---------- */
 let toastTimer = null;
 function toast(text, actionText, action) {
@@ -932,6 +1033,7 @@ document.addEventListener('click', e => {
   if (b.dataset.mtab) { moneyTab = b.dataset.mtab; jarForm = null; cashEdit = false; render(); return; }
   if (b.dataset.mmonth) { moneyMonth = b.dataset.mmonth; render(); return; }
   if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
+  if (b.dataset.acur) { affordCur = b.dataset.acur; render(); return; }
   if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
   if (b.dataset.wallet) { spendWallet = b.dataset.wallet; render(); return; }
   if (b.dataset.sday) { spendDay = b.dataset.sday; render(); return; }
@@ -948,6 +1050,17 @@ document.addEventListener('click', e => {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
     case 'push-test': sendMark({a: 'ping', test: true}).then(() => toast('Отправил запрос — уведомление придёт в течение минуты.')); break;
+    case 'ask-send': {
+      const ta = $('#ask'), text = ta.value.trim();
+      if (!text) { toast('Сначала напишите вопрос.'); return; }
+      ta.value = '';
+      sendMark({a: 'ask', text: text.slice(0, 2000), c: chatConv}).then(m => {
+        const asks = readJSON('den:asks', []); asks.push({id: m.id, q: m.text, ts: m.ts, c: chatConv}); writeJSON('den:asks', asks.slice(-20));
+        render(); window.scrollTo(0, document.body.scrollHeight);
+      });
+      break;
+    }
+    case 'chat-new': chatConv = 'c' + Date.now().toString(36); localStorage.setItem('den:conv', chatConv); toast('Новый разговор: Claude не будет помнить прошлые вопросы.'); break;
     case 'note-send': {
       const ta = $('#note'), text = ta.value.trim();
       if (!text) { toast('Сначала напишите текст.'); return; }
@@ -956,7 +1069,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'forget': case 'forget2':
-      if (b.id === 'forget' && !forgetArmed) { forgetArmed = true; render(); setTimeout(() => { forgetArmed = false; if (tab === 'more') render(); }, 4000); return; }
+      if (b.id === 'forget' && !forgetArmed) { forgetArmed = true; render(); setTimeout(() => { forgetArmed = false; if (tab === 'chat') render(); }, 4000); return; }
       [LS.key, LS.last, LS.queue, LS.local].forEach(k => localStorage.removeItem(k));
       cryptoKey = null; data = null; problem = null; forgetArmed = false; render();
       break;
@@ -1061,6 +1174,9 @@ document.addEventListener('click', e => {
       break;
     }
   }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'afford-in') { affordVal = e.target.value; const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } else flushPaint(); });
 window.addEventListener('online', () => { flush(); load(); });
