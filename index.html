@@ -491,7 +491,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'c25b15ebbc';
+const VERSION = '7ba4a58da7';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -909,7 +909,7 @@ let ringShown = false;
 function ideaTile() {
   const all = listState('idea'), n = all.length, d = all.filter(x => x.done).length, v = n ? d / n : 0;
   const r = 20, c = 2 * Math.PI * r, off = (c * (1 - v)).toFixed(1);
-  const hr = `<span class="hr${ringShown ? '' : ' anim'}" style="--full:${c.toFixed(1)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle class="arc" cx="25" cy="25" r="${r}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}"${v > 0 ? '' : ' opacity="0"'}/></svg><b>${Math.round(v * 100)}%</b></span>`;
+  const hr = `<span class="hr${ringShown ? '' : ' anim'}" style="--full:${c.toFixed(1)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle class="arc" cx="25" cy="25" r="${r}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}"${v > 0 ? '' : ' opacity="0"'}/></svg><b>${n ? Math.round(v * 100) + '%' : '—'}</b></span>`;
   return `<button class="ht idea" data-tab="idea">${hr}<span class="o">${ic('bulb')}</span><span class="k">Идеи</span><span class="v">${n ? `${d} из ${n}` : 'Нет'}</span><span class="s">${n ? (d === n ? 'все сделаны 🎉' : 'сделано') : '+ записать идею'}</span></button>`;
 }
 function todayTiles(day) {
