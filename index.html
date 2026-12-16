@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="День">
+<meta name="apple-mobile-web-app-title" content="БАЗА">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<title>День</title>
+<title>БАЗА</title>
 <style>
 :root{--bg:#0b0d12;--card:#151a23;--card2:#1c2230;--line:#262d3b;--text:#eef1f7;--muted:#8d96a8;--accent:#6e7bff;--ok:#34d399;--warn:#fcd34d;--spend:#fbbf24}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -100,7 +100,7 @@ nav.tabs .badge{display:inline-block;min-width:16px;padding:0 4px;border-radius:
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0be6211c9c';
+const VERSION = '3ef79b51b9';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -295,7 +295,7 @@ function pushState() {
 async function enablePush() {
   if (pushState() === 'unsupported') { toast(isIOS && !standalone() ? 'Сначала добавьте приложение на экран «Домой» и откройте его оттуда.' : 'Этот браузер не умеет уведомления.'); return; }
   const perm = await Notification.requestPermission();  // first line of the tap: iPhone allows the question only here
-  if (perm !== 'granted') { toast('Уведомления не разрешены. Включить можно: Настройки → Уведомления → День.'); render(); return; }
+  if (perm !== 'granted') { toast('Уведомления не разрешены. Включить можно: Настройки → Уведомления → БАЗА.'); render(); return; }
   try {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
@@ -401,7 +401,7 @@ function viewToday() {
   const plans = day.items;
   let html = header(day.title, data.built ? `обновлено ${esc(when(Date.parse(data.built)))}` : '');
   // first-run steps go on top: one-time, and they disappear once done
-  if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте «День» с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
+  if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте «БАЗУ» с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
   else if (pushState() === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   html += `<div class="card"><span class="chip ${day.kind}">${day.kind === 'work' ? '💼 ' + esc(day.label) : '🌿 Выходной'}</span>${day.note ? `<div class="note">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline">💸 Траты по плану: ${spend}</div>` : ''}</div>`;
   html += nowCard(day);
@@ -461,7 +461,7 @@ function viewMore() {
     <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
-  html += `<p class="muted small center" style="padding:10px">День · версия ${esc(VERSION)}</p>`;
+  html += `<p class="muted small center" style="padding:10px">БАЗА · версия ${esc(VERSION)}</p>`;
   return html;
 }
 
@@ -519,7 +519,7 @@ document.addEventListener('click', e => {
       break;
     case 'copykey': {
       const link = location.origin + location.pathname + '#k=' + localStorage.getItem(LS.key);
-      const done = () => toast('📋 Ключ скопирован. Теперь откройте «День» с экрана «Домой».');
+      const done = () => toast('📋 Ключ скопирован. Теперь откройте «БАЗУ» с экрана «Домой».');
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => toast('Не получилось скопировать: нажмите и удерживайте адрес вверху → «Скопировать».'));
       else toast('Нажмите и удерживайте адрес вверху → «Скопировать».');
       break;

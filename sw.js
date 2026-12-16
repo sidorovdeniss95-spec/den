@@ -1,6 +1,6 @@
 /* Service worker «День»: сначала сеть, нет сети — последнее сохранённое; уведомления. */
 'use strict';
-const CACHE = 'den-0be6211c9c';
+const CACHE = 'den-3ef79b51b9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -54,7 +54,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = {body: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'День', {
+  e.waitUntil(self.registration.showNotification(d.title || 'БАЗА', {
     body: d.body || '',
     tag: d.tag || undefined,
     data: {tab: d.tab || 'today'},
