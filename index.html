@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="День">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>День</title>
+<style>
+:root{--bg:#0b0d12;--card:#151a23;--card2:#1c2230;--line:#262d3b;--text:#eef1f7;--muted:#8d96a8;--accent:#6e7bff;--ok:#34d399;--warn:#fcd34d;--spend:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:10px 16px 28px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:8px 0 6px}
+h1{font-size:25px;line-height:1.15;margin:0;font-weight:750;letter-spacing:-.01em}
+h2{font-size:15px;margin:18px 4px 6px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:650;font-size:15px;margin-top:8px}
+.chip.work{background:rgba(110,123,255,.18);color:#b9c0ff}
+.chip.off{background:rgba(100,116,139,.22);color:#d3dbe6}
+.note{margin-top:8px;color:var(--warn);font-size:15px}
+.now .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.now .big{font-size:20px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
+.now .when{color:var(--muted);margin-top:2px}
+.now + .now{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.spendline{margin-top:10px;color:var(--spend);font-weight:600}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .time{width:54px;flex:none;font-variant-numeric:tabular-nums;font-weight:650}
+.item .time small{display:block;color:var(--muted);font-weight:400}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .meta{color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.item.shift .t{color:#b9c0ff}
+.item.s-done .t{text-decoration:line-through;color:var(--muted)}
+.item.s-skip .t,.item.s-skip .time{opacity:.45}
+.amt{color:var(--spend);font-weight:600}
+.acts{display:flex;gap:8px;flex:none}
+.acts button{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:19px;display:grid;place-items:center}
+.acts button.ok.on{background:var(--ok);border-color:var(--ok);color:#052e1f}
+.acts button.no.on{background:#556274;border-color:#556274}
+.banner{margin:8px 0;padding:10px 14px;border-radius:14px;font-size:14px;background:#2b2412;color:var(--warn);border:1px solid #4d3d13}
+.banner.info{background:#132235;color:#9cc8ff;border-color:#1f3a5c}
+.msg{background:linear-gradient(135deg,rgba(110,123,255,.20),rgba(34,211,238,.10))}
+.msg .who{font-size:13px;color:#b9c0ff;font-weight:650}
+.msg .x{float:right;background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:0 0 6px 10px}
+.day{padding:12px 16px}
+.day.today{border-color:#3d4890}
+.day .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.day .d{font-weight:700}
+.day .lab{font-size:14px;font-weight:650;color:var(--muted);text-align:right}
+.day.work .lab{color:#b9c0ff}
+.day ul{list-style:none;margin:8px 0 0;padding:0}
+.day li{padding:3px 0;font-size:15px;overflow-wrap:anywhere}
+.day li b{font-variant-numeric:tabular-nums;font-weight:650;margin-right:6px}
+.btn{display:block;width:100%;min-height:52px;border-radius:15px;border:0;background:var(--accent);color:#fff;font-size:17px;font-weight:650;margin-top:12px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;-webkit-appearance:none;appearance:none}
+textarea{min-height:150px;resize:vertical}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row span:last-child{text-align:right;color:var(--muted)}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px;display:grid;place-items:center}
+.icon-btn.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(11,13,18,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;background:none;border:0;color:var(--muted);font-size:12px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}
+nav.tabs button .i{font-size:22px;line-height:1}
+nav.tabs button.active{color:var(--text)}
+nav.tabs .badge{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--warn);color:#000;font-size:11px;font-weight:700;margin-left:2px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#eef1f7;color:#0b0d12;border-radius:14px;padding:12px 16px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 32px);z-index:10;font-size:15px}
+.toast button{background:none;border:0;color:#3f4bff;font-weight:750;font-size:15px;padding:4px}
+.center{text-align:center;padding:40px 10px}
+.center .big{font-size:46px}
+.empty{color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<main id="view"><div class="center"><div class="big">📅</div><p class="muted">Загружаю день…</p></div></main>
+<nav class="tabs" id="tabs" hidden>
+  <button data-tab="today"><span class="i">☀️</span>Сегодня</button>
+  <button data-tab="week"><span class="i">🗓</span>Неделя</button>
+  <button data-tab="note"><span class="i">✍️</span>Записка</button>
+  <button data-tab="more"><span class="i">⚙️</span><span>Ещё<span id="qbadge"></span></span></button>
+</nav>
+<div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+const VERSION = '84f9def8c6';
+const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
+const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
+const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
+const RESEND = 10 * 3600e3;     // ntfy keeps messages ~12 h: unconfirmed taps are sent again every 10 h…
+const GIVE_UP = 7 * 86400e3;    // …for up to 7 days
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+let data = null, cryptoKey = null, tab = 'today', loading = false, offline = false, problem = null, flushing = false, es = null, loadTimer = null, forgetArmed = false;
+
+/* ---------- key: comes once with the QR link (#k=…) ---------- */
+(function takeKey() {
+  const m = location.hash.match(/k=([A-Za-z0-9_-]{40,50})/);
+  if (!m) return;
+  localStorage.setItem(LS.key, m[1]);
+  // The Home Screen app keeps its own storage on iOS. So in Safari the key stays in the address:
+  // «На экран Домой» then saves a link that still carries it. Inside the app it is removed at once.
+  if (standalone()) history.replaceState(null, '', location.pathname + location.search);
+})();
+
+/* ---------- crypto: AES-256-GCM, same as the Mac ---------- */
+function b64uEnc(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+const AAD_DATA = new TextEncoder().encode('den:data:v1');
+const AAD_MARK = new TextEncoder().encode('den:mark:v1');
+async function getKey() {
+  if (cryptoKey) return cryptoKey;
+  const k = localStorage.getItem(LS.key);
+  if (!k) return null;
+  const raw = b64uDec(k);
+  if (raw.length !== 32) throw new Error('badkey');
+  cryptoKey = await crypto.subtle.importKey('raw', raw, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']);
+  return cryptoKey;
+}
+async function decryptData(text) {
+  const e = JSON.parse(text);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64uDec(e.iv), additionalData: AAD_DATA}, await getKey(), b64uDec(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function encryptMark(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: AAD_MARK}, await getKey(), new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({v: 1, iv: b64uEnc(iv), ct: b64uEnc(new Uint8Array(ct))});
+}
+const rid = () => b64uEnc(crypto.getRandomValues(new Uint8Array(12)));
+
+/* ---------- time in the owner's zone (comes inside the encrypted data; until then, the phone's own) ---------- */
+const TZ = () => (data && data.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone;
+function todayISO(d = new Date()) { return new Intl.DateTimeFormat('sv-SE', {timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit'}).format(d); }
+function nowHM(d = new Date()) { return new Intl.DateTimeFormat('en-GB', {timeZone: TZ(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(d); }
+const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+function span(min) { if (min < 60) return `${min} мин`; const h = Math.floor(min / 60), m = min % 60; return m ? `${h} ч ${m} мин` : `${h} ч`; }
+function clock(ts) { return new Intl.DateTimeFormat('ru-RU', {timeZone: TZ(), hour: '2-digit', minute: '2-digit'}).format(new Date(ts)); }
+function when(ts) {
+  const d = new Date(ts), same = todayISO(d) === todayISO();
+  return same ? `сегодня в ${clock(ts)}` : new Intl.DateTimeFormat('ru-RU', {timeZone: TZ(), day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}).format(d);
+}
+const money = v => Number(v).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+
+/* ---------- loading the day ---------- */
+async function load() {
+  if (loading) return;
+  if (!localStorage.getItem(LS.key)) { render(); return; }
+  loading = true; spin(true);
+  let txt = null;
+  try {
+    const r = await fetch('data.enc?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    txt = await r.text();
+    offline = r.headers.get('x-den-offline') === '1';  // the service worker answered from its cache
+  } catch (e) {
+    offline = !navigator.onLine || !(e.message || '').startsWith('http');
+    if (!offline) problem = 'nodata';
+    txt = localStorage.getItem(LS.last);
+  }
+  try {
+    if (txt) {
+      data = await decryptData(txt);
+      localStorage.setItem(LS.last, txt);
+      problem = null;
+      afterData();
+    } else if (!problem) problem = 'nodata';
+  } catch (e) {
+    problem = 'badkey';
+  }
+  loading = false; spin(false);
+  render();
+}
+function scheduleLoad(ms = 1500) { clearTimeout(loadTimer); loadTimer = setTimeout(load, ms); }
+function spin(on) { const b = $('#reload'); if (b) b.classList.toggle('spin', on); }
+
+function afterData() {
+  const got = new Set(data.got || []);
+  const q = readJSON(LS.queue, []).filter(x => !got.has(x.id) && Date.now() - x.ts < GIVE_UP);
+  writeJSON(LS.queue, q);
+  const queued = new Set(q.filter(x => !x.sentAt).map(x => x.id));
+  const local = readJSON(LS.local, {});
+  for (const [k, v] of Object.entries(local)) {
+    if (got.has(v.id) || (!queued.has(v.id) && Date.now() - v.ts > LOCAL_HOLD)) delete local[k];
+  }
+  writeJSON(LS.local, local);
+  connectLive();
+  flush();
+}
+
+/* ---------- is the Mac alive? (pulse in ntfy «<topic>-v») ---------- */
+function aliveTs() { return Math.max(Date.parse(data && data.built) || 0, Number(localStorage.getItem(LS.alive) || 0)); }
+function onPulse(ev) {
+  if (!ev || ev.event !== 'message') return;
+  let m = {}; try { m = JSON.parse(ev.message); } catch {}
+  const t = (ev.time || 0) * 1000;
+  if (t > Number(localStorage.getItem(LS.alive) || 0)) localStorage.setItem(LS.alive, String(t));
+  if (m.h && data && m.h !== data.hash) scheduleLoad(800);
+  else renderBanners();
+}
+async function pollAlive() {
+  if (!data || !data.topic) return;
+  try {
+    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/json?poll=1&since=3h`, {cache: 'no-store'});
+    const t = await r.text();
+    t.trim().split('\n').filter(Boolean).forEach(line => { try { onPulse(JSON.parse(line)); } catch {} });
+  } catch {}
+}
+function connectLive() {
+  if (es || !data || !data.topic || !('EventSource' in window)) return;
+  es = new EventSource(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/sse`);
+  es.onmessage = e => { try { onPulse(JSON.parse(e.data)); } catch {} };
+  pollAlive();
+}
+
+/* ---------- taps: shown at once, queued, sent through ntfy ---------- */
+async function sendMark(payload, id = rid()) {
+  const m = {id, ts: Date.now(), ...payload};
+  const q = readJSON(LS.queue, []);
+  q.push({id, env: await encryptMark(m), ts: m.ts, sentAt: 0, a: m.a, text: m.text ? String(m.text).slice(0, 60) : undefined});
+  writeJSON(LS.queue, q);
+  flush();
+  return m;
+}
+async function flush() {
+  if (flushing || !data || !data.topic) return;
+  flushing = true;
+  try {
+    const items = readJSON(LS.queue, []);
+    for (const it of items) {
+      if (it.sentAt && Date.now() - it.sentAt < RESEND) continue;
+      try {
+        const r = await fetch('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'});
+        if (!r.ok) throw new Error('http ' + r.status);
+        // mark exactly this tap as sent (by id), re-reading the queue: new taps may have arrived meanwhile
+        const cur = readJSON(LS.queue, []);
+        const x = cur.find(y => y.id === it.id);
+        if (x) { x.sentAt = Date.now(); writeJSON(LS.queue, cur); }
+      } catch { break; }  // no network: everything waits and goes later
+    }
+  } finally { flushing = false; renderQueueBadge(); }
+}
+function setLocal(day, item, s, id) { const l = readJSON(LS.local, {}); l[day + '|' + item] = {s, id, ts: Date.now()}; writeJSON(LS.local, l); }
+function statusOf(day, item) {
+  const l = readJSON(LS.local, {})[day + '|' + item];
+  const d = (data.days || []).find(x => x.date === day);
+  const fromData = ((d && d.marks) || {})[item] || '';
+  if (l) {
+    const confirmed = (data.got || []).includes(l.id);
+    const queued = readJSON(LS.queue, []).some(x => x.id === l.id && !x.sentAt);
+    if (!confirmed && (queued || Date.now() - l.ts < LOCAL_HOLD)) return l.s === 'undo' ? '' : l.s;
+  }
+  return fromData;
+}
+async function setStatus(day, item, target, withUndo = true) {
+  const prev = statusOf(day, item);
+  if (prev === target) return;
+  const a = target || 'undo', id = rid();
+  setLocal(day, item, a, id);
+  render();
+  await sendMark({a, day, item}, id);
+  if (withUndo) toast(a === 'done' ? '✅ Сделано' : a === 'skip' ? 'Пропущено' : 'Отметка снята', 'Отменить', () => setStatus(day, item, prev, false));
+}
+
+/* ---------- notifications ---------- */
+function pushState() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  if (Notification.permission === 'granted' && localStorage.getItem(LS.push)) return 'on';
+  return 'off';
+}
+async function enablePush() {
+  if (pushState() === 'unsupported') { toast(isIOS && !standalone() ? 'Сначала добавьте приложение на экран «Домой» и откройте его оттуда.' : 'Этот браузер не умеет уведомления.'); return; }
+  const perm = await Notification.requestPermission();  // first line of the tap: iPhone allows the question only here
+  if (perm !== 'granted') { toast('Уведомления не разрешены. Включить можно: Настройки → Уведомления → День.'); render(); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    const key = b64uDec(data.vapid);
+    if (sub) {
+      const cur = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+      if (cur && b64uEnc(cur) !== data.vapid) { await sub.unsubscribe(); sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    const j = sub.toJSON();
+    await sendMark({a: 'push', sub: {endpoint: j.endpoint, keys: j.keys}});
+    localStorage.setItem(LS.push, j.endpoint);
+    toast('🔔 Готово! Через минуту придёт пробное уведомление.');
+  } catch (e) {
+    toast('Не получилось включить: ' + (e.message || e));
+  }
+  render();
+}
+
+/* ---------- views ---------- */
+function setTab(t) {
+  tab = ['today', 'week', 'note', 'more'].includes(t) ? t : 'today';
+  const u = new URL(location.href); u.searchParams.set('tab', tab);
+  history.replaceState(null, '', u.pathname + u.search + (standalone() ? '' : location.hash));
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  const v = $('#view');
+  const hasKey = !!localStorage.getItem(LS.key);
+  $('#tabs').hidden = !(hasKey && data);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (!hasKey) { v.innerHTML = viewNoKey(); return; }
+  if (!data) {
+    v.innerHTML = problem === 'badkey' ? viewBadKey() : problem === 'nodata' ? viewNoData() : offline ? viewOffline() : '<div class="center"><div class="big">📅</div><p class="muted">Загружаю день…</p></div>';
+    return;
+  }
+  if (problem === 'badkey') { v.innerHTML = viewBadKey(); $('#tabs').hidden = true; return; }
+  v.innerHTML = ({today: viewToday, week: viewWeek, note: viewNote, more: viewMore}[tab] || viewToday)();
+  renderBanners();
+  renderQueueBadge();
+}
+function header(title, sub) {
+  return `<div class="top"><div><h1>${esc(title)}</h1>${sub ? `<div class="muted small">${sub}</div>` : ''}</div><button class="icon-btn${loading ? ' spin' : ''}" id="reload" aria-label="Обновить">↻</button></div><div id="banners"></div>`;
+}
+function renderBanners() {
+  const el = $('#banners');
+  if (!el || !data) return;
+  const out = [];
+  if (offline) out.push(`<div class="banner">📴 Нет интернета — показываю последнее сохранённое.</div>`);
+  const silent = (Date.now() - aliveTs()) / 60e3;
+  if (silent > STALE_MIN) out.push(`<div class="banner">😴 Компьютер не на связи с ${esc(when(aliveTs()))}. Показываю последнее, что он прислал — свежие изменения из календаря и отметки появятся, когда он проснётся.</div>`);
+  if (data.calendar && data.calendar.ok === false) out.push(`<div class="banner">⚠️ Календарь не скачался — показываю последнюю копию${data.calendar.cached_at ? ' от ' + esc(data.calendar.cached_at.replace('T', ' ')) : ''}.</div>`);
+  el.innerHTML = out.join('');
+}
+function renderQueueBadge() {
+  const n = readJSON(LS.queue, []).filter(x => !x.sentAt).length;
+  const b = $('#qbadge'); if (b) b.innerHTML = n ? `<span class="badge">${n}</span>` : '';
+}
+const dayObj = iso => (data.days || []).find(d => d.date === iso);
+
+function itemRow(day, it) {
+  const s = statusOf(day.date, it.id);
+  const time = it.allday ? '<span class="muted small">весь<br>день</span>' : `${esc(it.time)}${it.end ? `<small>${esc(it.end)}${it.end_next_day ? '⁺¹' : ''}</small>` : ''}`;
+  const meta = [];
+  if (it.place) meta.push('📍 ' + esc(it.place));
+  if (it.amount != null) meta.push('<span class="amt">💸 трата</span>');
+  return `<div class="item ${it.type === 'shift' ? 'shift' : ''} ${s ? 's-' + s : ''}">
+    <div class="time">${time}</div>
+    <div class="body"><div class="t">${it.type === 'shift' ? '💼 ' : ''}${esc(it.title)}</div>${meta.length ? `<div class="meta">${meta.join(' · ')}</div>` : ''}</div>
+    <div class="acts">
+      <button class="ok ${s === 'done' ? 'on' : ''}" data-mark="done" data-day="${esc(day.date)}" data-item="${esc(it.id)}" aria-label="Сделано" aria-pressed="${s === 'done'}">✓</button>
+      <button class="no ${s === 'skip' ? 'on' : ''}" data-mark="skip" data-day="${esc(day.date)}" data-item="${esc(it.id)}" aria-label="Пропустить" aria-pressed="${s === 'skip'}">✕</button>
+    </div></div>`;
+}
+
+function nowCard(day) {
+  const hm = nowHM(), m = toMin(hm);
+  let cur = null, next = null;
+  for (const it of day.items) {
+    if (it.allday || !it.time) continue;
+    const st = statusOf(day.date, it.id);
+    if (st === 'skip') continue;
+    const end = it.end_next_day ? '24:00' : (it.end || it.time);
+    if (it.time <= hm && hm < end) { cur = cur || it; }
+    else if (it.time > hm && !next && st !== 'done') next = it;
+  }
+  const parts = [];
+  if (cur) parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${esc(cur.title)}</div><div class="when">${cur.end ? `до ${esc(cur.end)}${cur.end_next_day ? '' : ` · ещё ${span(toMin(cur.end) - m)}`}` : ''}</div></div>`);
+  if (next) parts.push(`<div class="now"><div class="label">Дальше</div><div class="big">${esc(next.title)}</div><div class="when">в ${esc(next.time)} · через ${span(toMin(next.time) - m)}</div></div>`);
+  if (!parts.length) {
+    const any = day.items.some(it => !it.allday);
+    parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${any ? 'На сегодня всё 🎉' : 'Свободно — в календаре пусто'}</div></div>`);
+  }
+  return `<div class="card">${parts.join('')}</div>`;
+}
+
+function viewToday() {
+  const iso = todayISO(), day = dayObj(iso);
+  if (!day) return header('Сегодня') + `<div class="card">Данных на сегодня нет: компьютер давно не присылал день. Как только он проснётся, всё появится.</div>`;
+  const spend = day.spend ? Object.entries(day.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
+  const msgs = (data.msgs || []).filter(x => Date.now() - Date.parse(x.ts) < 3 * 86400e3 && !readJSON(LS.hidden, []).includes(x.ts));
+  const plans = day.items;
+  let html = header(day.title, data.built ? `обновлено ${esc(when(Date.parse(data.built)))}` : '');
+  html += `<div class="card"><span class="chip ${day.kind}">${day.kind === 'work' ? '💼 ' + esc(day.label) : '🌿 Выходной'}</span>${day.note ? `<div class="note">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline">💸 Траты по плану: ${spend}</div>` : ''}</div>`;
+  html += nowCard(day);
+  for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">💬 От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
+  html += `<h2>План на день</h2><div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : '<div class="empty">В календаре на сегодня ничего. Добавьте дела в Google Календарь — они появятся здесь.</div>'}</div>`;
+  if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">Внизу Safari нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить». Потом открывайте «День» с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
+  else if (pushState() === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
+  return html;
+}
+
+function viewWeek() {
+  const iso = todayISO();
+  let html = header('Неделя', '14 дней вперёд');
+  for (const d of (data.days || []).filter(x => x.date >= iso)) {
+    const items = d.items.filter(it => it.type !== 'shift');
+    const spend = d.spend ? Object.entries(d.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
+    const head = d.date === iso ? 'Сегодня' : `${d.wd}, ${d.title.split(', ')[1] || d.date}`;
+    html += `<div class="card day ${d.kind} ${d.date === iso ? 'today' : ''}"><div class="head"><span class="d">${esc(head)}</span><span class="lab">${d.kind === 'work' ? '💼 ' + esc(d.label) : '🌿 выходной'}</span></div>`;
+    if (d.note) html += `<div class="note small">${esc(d.note)}</div>`;
+    if (items.length) html += '<ul>' + items.map(it => {
+      const s = statusOf(d.date, it.id);
+      return `<li>${s === 'done' ? '✅ ' : s === 'skip' ? '✖️ ' : ''}<b>${it.allday ? '•' : esc(it.time)}</b>${it.amount != null ? `<span class="amt">${esc(it.title)}</span>` : esc(it.title)}</li>`;
+    }).join('') + '</ul>';
+    if (spend && items.length > 1) html += `<div class="small amt" style="margin-top:6px">Итого трат: ${spend}</div>`;
+    html += '</div>';
+  }
+  return html;
+}
+
+function viewNote() {
+  const q = readJSON(LS.queue, []).filter(x => x.a === 'note');
+  let html = header('Записка для Claude', 'попадёт в файл «входящие.md» на Mac');
+  html += `<div class="card"><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу, купить корм коту… Можно надиктовать: микрофон на клавиатуре."></textarea><button class="btn" id="note-send">Отправить</button></div>`;
+  const notes = (data.notes || []).slice().reverse();
+  const waiting = q.filter(x => !(data.got || []).includes(x.id));
+  if (waiting.length || notes.length) {
+    html += '<h2>Последние</h2><div class="card">';
+    html += waiting.map(x => `<div class="row"><span>${esc(x.text || '…')}</span><span>${x.sentAt ? '📨 отправлено' : '⏳ ждёт сети'}</span></div>`).join('');
+    html += notes.map(n => `<div class="row"><span>${esc(n.text)}</span><span>✓ ${esc(n.ts.slice(11, 16))}</span></div>`).join('');
+    html += '</div>';
+  }
+  return html;
+}
+
+function viewMore() {
+  const ps = pushState();
+  const q = readJSON(LS.queue, []);
+  const unsent = q.filter(x => !x.sentAt).length, unconfirmed = q.filter(x => x.sentAt).length;
+  const pushLine = {on: '🔔 включены', off: '🔕 выключены', denied: '🚫 запрещены в настройках iPhone', unsupported: isIOS && !standalone() ? 'только из приложения на экране «Домой»' : 'не поддерживаются'}[ps];
+  let html = header('Ещё');
+  html += `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
+  if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
+  if (ps === 'on') html += `<button class="btn ghost" id="push-test">Прислать пробное</button>`;
+  if (ps === 'denied') html += `<div class="muted small" style="margin-top:6px">Включить: Настройки iPhone → Уведомления → День → Допуск уведомлений.</div>`;
+  html += `</div><h2>Связь</h2><div class="card">
+    <div class="row"><span>День собран</span><span>${data.built ? esc(when(Date.parse(data.built))) : '—'}</span></div>
+    <div class="row"><span>Компьютер на связи</span><span>${aliveTs() ? esc(when(aliveTs())) : '—'}</span></div>
+    <div class="row"><span>Календарь</span><span>${data.calendar && data.calendar.source === 'google' ? 'Google' : 'файл смен (Google не подключён)'}</span></div>
+    <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
+    <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
+  html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
+  html += `<p class="muted small center" style="padding:10px">День · версия ${esc(VERSION)}</p>`;
+  return html;
+}
+
+function viewNoKey() {
+  return `<div class="center"><div class="big">🔑</div><h1>Нужен ключ</h1><p class="muted">Ваш день зашифрован. Откройте приложение по ссылке из QR-кода на экране Mac — тогда ключ сохранится в этом телефоне.</p></div>
+    <div class="card"><div class="muted small" style="margin-bottom:8px">Если ключ скопирован в Safari («📋 Скопировать ключ»):</div><button class="btn" id="keypaste">📋 Вставить ключ</button><div class="muted small" style="margin:14px 0 8px">Или вставьте ссылку с ключом сюда вручную:</div><input type="text" id="keylink" placeholder="https://…#k=…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="keysave">Сохранить ключ</button></div>`;
+}
+function viewBadKey() {
+  return `<div class="center"><div class="big">🔐</div><h1>Ключ не подходит</h1><p class="muted">Похоже, на Mac сделали новый ключ. Отсканируйте новый QR-код с экрана Mac.</p><button class="btn ghost" id="forget2">Сбросить ключ</button></div>`;
+}
+function viewNoData() {
+  return `<div class="center"><div class="big">⏳</div><h1>День ещё не выложен</h1><p class="muted">Компьютер пока не прислал данные. Попробуйте через пару минут.</p><button class="btn ghost" id="reload2">↻ Обновить</button></div>`;
+}
+function viewOffline() {
+  return `<div class="center"><div class="big">📴</div><h1>Нет интернета</h1><p class="muted">И сохранённого дня на этом телефоне пока нет. Подключитесь к сети — день загрузится сам.</p></div>`;
+}
+
+/* ---------- toast with «Отменить» ---------- */
+let toastTimer = null;
+function toast(text, actionText, action) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(text)}</span>${actionText ? `<button id="toast-act">${esc(actionText)}</button>` : ''}`;
+  t.hidden = false;
+  if (actionText) $('#toast-act').onclick = () => { t.hidden = true; action(); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, actionText ? 5000 : 3500);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.tab) { setTab(b.dataset.tab); return; }
+  if (b.dataset.mark) {
+    const {day, item, mark} = b.dataset;
+    setStatus(day, item, statusOf(day, item) === mark ? '' : mark);
+    return;
+  }
+  if (b.dataset.hide) { const h = readJSON(LS.hidden, []); h.push(b.dataset.hide); writeJSON(LS.hidden, h.slice(-30)); render(); return; }
+  switch (b.id) {
+    case 'reload': case 'reload2': load(); pollAlive(); break;
+    case 'push-on': enablePush(); break;
+    case 'push-test': sendMark({a: 'ping', test: true}).then(() => toast('Отправил запрос — уведомление придёт в течение минуты.')); break;
+    case 'note-send': {
+      const ta = $('#note'), text = ta.value.trim();
+      if (!text) { toast('Сначала напишите текст.'); return; }
+      b.disabled = true;
+      sendMark({a: 'note', text: text.slice(0, 1000)}).then(() => { ta.value = ''; toast(navigator.onLine ? '📨 Отправлено. Claude прочитает.' : '⏳ Нет сети — отправлю, когда появится.'); render(); });
+      break;
+    }
+    case 'forget': case 'forget2':
+      if (b.id === 'forget' && !forgetArmed) { forgetArmed = true; render(); setTimeout(() => { forgetArmed = false; if (tab === 'more') render(); }, 4000); return; }
+      [LS.key, LS.last, LS.queue, LS.local].forEach(k => localStorage.removeItem(k));
+      cryptoKey = null; data = null; problem = null; forgetArmed = false; render();
+      break;
+    case 'copykey': {
+      const link = location.origin + location.pathname + '#k=' + localStorage.getItem(LS.key);
+      const done = () => toast('📋 Ключ скопирован. Теперь откройте «День» с экрана «Домой».');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => toast('Не получилось скопировать: нажмите и удерживайте адрес вверху → «Скопировать».'));
+      else toast('Нажмите и удерживайте адрес вверху → «Скопировать».');
+      break;
+    }
+    case 'keypaste': {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Вставьте ссылку в поле ниже: нажмите на поле → «Вставить».'); break; }
+      navigator.clipboard.readText().then(t => {
+        const m = (t || '').match(/k=([A-Za-z0-9_-]{40,50})/);
+        if (!m) { toast('В буфере нет ключа. Скопируйте его в Safari кнопкой «📋 Скопировать ключ».'); return; }
+        localStorage.setItem(LS.key, m[1]); cryptoKey = null; problem = null; load();
+      }, () => toast('Нет доступа к буферу — вставьте ссылку в поле ниже.'));
+      break;
+    }
+    case 'keysave': {
+      const m = ($('#keylink').value || '').match(/k=([A-Za-z0-9_-]{40,50})/);
+      if (!m) { toast('В ссылке нет ключа. Скопируйте ссылку целиком.'); return; }
+      localStorage.setItem(LS.key, m[1]); cryptoKey = null; problem = null; load();
+      break;
+    }
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } });
+window.addEventListener('online', () => { flush(); load(); });
+window.addEventListener('offline', () => { offline = true; renderBanners(); });
+setInterval(() => { if (document.visibilityState === 'visible') { load(); flush(); } }, 60e3);
+setInterval(() => { if (document.visibilityState === 'visible' && tab === 'today') render(); }, 30e3); // «сейчас / через N мин» stays honest
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'tab') setTab(e.data.tab); });
+  // a new version of the page took over: reload once (not on the very first install)
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+}
+tab = new URLSearchParams(location.search).get('tab') || 'today';
+render();
+load();
+</script>
+</body>
+</html>
