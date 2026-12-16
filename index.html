@@ -323,13 +323,15 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 .pills button{flex:none;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);padding:8px 15px;font-size:14px;font-weight:500}
 .pills button.on{color:#fff;background:linear-gradient(180deg,rgba(132,129,249,.38),rgba(119,116,248,.18));border-color:rgba(165,138,216,.45)}
 body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
+.bdot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--lav);box-shadow:0 0 8px var(--lav)}
 .avatar{width:44px;height:44px;border-radius:50%;border:1px solid rgba(165,138,216,.45);background:radial-gradient(circle at 30% 25%,#9C86E8,#3B2F7A);color:#fff;font-weight:650;font-size:17px;display:grid;place-items:center;box-shadow:0 0 14px rgba(119,116,248,.3)}
 .wordmark{font-weight:500;letter-spacing:.1em;font-size:25px}
 .ringcard{padding:16px 18px}
 .ringcard .ring{width:104px;height:104px}
 .ringcard .ring .c{font-size:22px}
 .io .o.in{background:rgba(98,210,162,.14);color:var(--ok)}
-.sheet{display:flex;flex-direction:column;gap:8px}
+.sheet{display:flex;flex-direction:column;gap:0}.sheet .btn{margin-top:8px}.sheet .btn:first-child{margin-top:0}
+.mact button.on{border-color:rgba(165,138,216,.5);color:#fff;box-shadow:0 0 14px rgba(119,116,248,.3)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -339,7 +341,7 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'f26d5a56b3';
+const VERSION = '7721693456';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -391,10 +393,11 @@ const IC = {
   piggy: '<path d="M4 11.5a6.5 5.5 0 0 1 11.5-3.5H18l1.5-2v4l1.5 1v3l-2 .5-1.5 2.5V20h-2.5v-1.5h-4V20H8.5v-2.2A5.5 5.5 0 0 1 4 11.5z"/><path d="M15.5 11h.01"/>',
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.8 8a4.3 4.3 0 0 1-.3 10.5z"/>',
   drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const NAV = [['today', 'home', 'Дом'], ['sched', 'chart', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'chat', 'Claude']];
+const NAV = [['today', 'home', 'Дом'], ['sched', 'chart', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Claude']];
 const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'acc'];  // pages inside «Разделы» / «Деньги»
 const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -751,11 +754,10 @@ function viewToday() {
   const msgs = (data.msgs || []).filter(x => Date.now() - Date.parse(x.ts) < 3 * 86400e3 && !readJSON(LS.hidden, []).includes(x.ts));
   const plans = planItems(day);
   const ps = pushState();
-  let html = `<div class="hdr"><span class="wordmark">NEXUS</span><div class="r"><button class="icon-btn" id="bell" aria-label="Уведомления">${ic('bell')}</button><button class="avatar" id="me" aria-label="Настройки">Д</button></div></div>`;
+  let html = `<div class="hdr"><span class="wordmark">NEXUS</span><div class="r"><button class="icon-btn" id="bell" aria-label="Уведомления" style="position:relative">${ic('bell')}${ps === 'off' ? '<i class="bdot"></i>' : ''}</button><button class="avatar" id="me" aria-label="Настройки">Д</button></div></div>`;
   html += `<div class="hello"><h1 style="font-size:27px">Привет, Денис 👋</h1><div class="d">${esc(today.title.replace(/^(\S+),/, (m, w) => w.slice(0, 2) + ','))}</div></div><div id="banners"></div>`;
   // first-run steps go on top: one-time, and they disappear once done
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте NEXUS с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
-  else if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   // the next 5 days: tap one to see its ring and plan
   html += `<div class="daystrip">${[0, 1, 2, 3, 4].map(i => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' ? ' work' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
   html += dayRing(day, isToday);
@@ -878,10 +880,10 @@ function planDelBtn(it) {
 }
 
 /* ---------- График: the app's own shift calendar ---------- */
-let gTab = 'shifts', chartPer = 'week';
+let gTab = 'spend', chartPer = 'week';
 function viewSched() {
-  const seg = `<div class="seg">${[['shifts', 'Смены'], ['spend', 'Траты']].map(([k, v]) => `<button data-gtab="${k}" class="${gTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  if (gTab === 'spend') return header('Графики', 'куда уходят деньги') + seg + spendCharts();
+  const seg = `<div class="seg">${[['spend', 'Расходы'], ['shifts', 'Смены']].map(([k, v]) => `<button data-gtab="${k}" class="${gTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  if (gTab === 'spend') return header('Графики') + seg + spendCharts();
   const h = viewShifts(), at = h.indexOf('<div id="banners"></div>');
   return at < 0 ? seg + h : h.slice(0, at + 24) + seg + h.slice(at + 24);
 }
@@ -1156,8 +1158,8 @@ function viewMoney() {
   if (!data.money || !data.money.cats) return header('Деньги') + '<div class="card">Раздел появится после следующего обновления с компьютера.</div>';
   const ms = moneyState();
   let html = header('Деньги', `1 € = ${money(rate())} лей${data.money.eur_date ? ' · курс ЕЦБ на ' + esc(dmy(data.money.eur_date)) : ' · примерно'}`);
-  html += `<div class="seg">${[['today', 'Обзор'], ['list', 'Траты'], ['jars', 'Копилки']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyToday(ms);
+  html += `<div class="seg">${[['today', 'Обзор'], ['accs', 'Счета'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyTab === 'accs' ? accountsCard(ms) + `<div class="muted small" style="padding:4px 6px">Revolut — по выписке, которую вы сохраняете в iCloud «NEXUS — выписки». Остальные счета появятся, когда будут их данные.</div>` : moneyToday(ms);
   return html;
 }
 function moneyToday(ms) {
@@ -1168,16 +1170,20 @@ function moneyToday(ms) {
       <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cashEdit && ms.cash ? esc(ms.cash.free) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
   } else {
     const hid = localStorage.getItem('den:hide') === '1';
-    h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Можно потратить сегодня</div><div class="bignum money-num ${b.leftToday < 0 ? 'neg' : ''}">${fmtLei(b.leftToday)}</div>
-      <div class="muted small money-num">≈ ${money(Math.round(b.leftToday / rate()))} € · из ${fmtLei(b.budget)} на день</div>
-      <div class="stat3" style="margin-top:14px"><div><b class="money-num">${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b class="money-num">${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
-    h += `<div class="mact"><button id="ma-add">${ic('plus')}Трата</button><button data-mtab="jars">${ic('piggy')}Копилки</button><button id="ma-afford">${ic('swap')}Потяну?</button><button id="cash-edit">${ic('pencil')}Сверить</button></div>`;
+    const inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
+    h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><div class="bignum money-num">${fmtLei(b.free + inJars)}</div>
+      <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span></div>
+      <div class="stat3" style="margin-top:14px"><div><b class="money-num">${fmtLei(b.free)}</b><span>на руках</span></div><div><b class="money-num">${fmtLei(inJars)}</b><span>в копилках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
+    h += `<div class="mact"><button id="ma-add">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
+    if (fxOpen) h += `<div class="card"><b>Обмен лей ↔ €</b><div class="muted small" style="margin:6px 0 10px">По курсу ЕЦБ: 1 € = ${money(rate())} лей${data.money.eur_date ? ' (на ' + esc(dmy(data.money.eur_date)) + ')' : ''}. Только посчитать — ничего не меняет.</div>
+      <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
+    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить «на руках» с банком</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
   }
   if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат — прибавлю к «на руках». Сейчас на руках ${fmtLei(ms.cash.free)}.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
   h += accountsCard(ms);
-  h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
+  if (moreOpen || !ms.cash) h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
   h += spendForm(ms);
@@ -1187,7 +1193,8 @@ function moneyToday(ms) {
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
 }
-let affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей';
+let affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей', fxOpen = false, moreOpen = false, fxCur = 'лей', fxVal = '';
+function fxText() { const v = num(fxVal); if (!(v > 0)) return '<span class="muted">Впишите сумму.</span>'; return fxCur === 'лей' ? `${money(v)} лей = <b>${money(Math.round(v / rate() * 100) / 100)} €</b>` : `${money(v)} € = <b>${money(Math.round(v * rate() * 100) / 100)} лей</b>`; }
 function affordText(ms, raw) {
   if (!(raw > 0)) return '';
   const b = todayBudget(ms);
@@ -1274,16 +1281,18 @@ function jarFields(j) {
 
 /* ---------- Новости ---------- */
 function ago(ts) { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return `${Math.max(1, m)} мин назад`; const h = Math.round(m / 60); return h < 24 ? `${h} ч назад` : `${Math.round(h / 24)} дн назад`; }
-let newsT = 'all';
+let newsT = 'all', newsQ = '';
 function viewNews() {
   const N = data.news || {};
   let html = header('Новости', 'обновляются раз в час, пока Mac включён', 'hub');
+  html += `<input type="text" id="news-q" placeholder="Поиск по новостям" autocomplete="off" value="${esc(newsQ)}" style="margin:8px 0 0">`;
   const keys = Object.keys(N);
   if (!keys.length) return html + '<div class="card empty">Новостей пока нет — компьютер пришлёт их со следующим обновлением.</div>';
   if (newsT !== 'all' && !N[newsT]) newsT = 'all';
   html += `<div class="pills"><button data-newst="all" class="${newsT === 'all' ? 'on' : ''}">Все</button>${keys.map(k => `<button data-newst="${esc(k)}" class="${newsT === k ? 'on' : ''}">${esc(N[k].title.replace(/^\S+\s/, '').replace(/ — .*/, ''))}</button>`).join('')}</div>`;
-  const items = (newsT === 'all' ? keys.flatMap(k => (N[k].items || []).map(x => ({...x, topic: N[k].title}))) : (N[newsT].items || []).map(x => ({...x, topic: N[newsT].title}))).sort((a, b) => b.ts - a.ts);
-  if (!items.length) return html + '<div class="card empty">Здесь пока пусто.</div>';
+  const q = newsQ.trim().toLowerCase();
+  const items = (newsT === 'all' ? keys.flatMap(k => (N[k].items || []).map(x => ({...x, topic: N[k].title}))) : (N[newsT].items || []).map(x => ({...x, topic: N[newsT].title}))).sort((a, b) => b.ts - a.ts).filter(x => !q || x.title.toLowerCase().includes(q));
+  if (!items.length) return html + `<div class="card empty">${q ? 'Ничего не нашлось.' : 'Здесь пока пусто.'}</div>`;
   const [top, ...rest] = items;
   html += `<a class="card hero" href="${esc(top.link)}" target="_blank" rel="noopener noreferrer" style="display:block;color:var(--text);text-decoration:none;min-height:150px;background:radial-gradient(90% 100% at 85% 0%,rgba(119,116,248,.4),transparent 60%),linear-gradient(160deg,#1C1930,#101117)"><span class="tag" style="background:rgba(255,255,255,.08)">${esc(top.source)}</span><div style="font-size:19px;font-weight:650;line-height:1.3;margin:40px 0 8px">${esc(top.title)}</div><span class="muted small">${esc(top.topic.replace(/^\S+\s/, ''))} · ${esc(ago(top.ts))}</span></a>`;
   html += `<div class="card">` + rest.map(x => `<a class="news" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><span class="nt">${esc(x.title)}</span><span class="muted small">${esc(x.source)} · ${esc(ago(x.ts))}</span></a>`).join('') + '</div>';
@@ -1397,11 +1406,11 @@ function viewTech() {
     {g: 'apple', i: 'mac', n: 'Mac mini', s: 'Мотор: день, пуши, Claude', st: silent ? 'не на связи' : 'на связи', on: !silent},
     {g: 'apple', i: 'phone', n: 'iPhone 13 Pro', s: 'Экран: это приложение', st: 'вы здесь', on: true},
     {g: 'home', i: 'tv', n: esc(tv.name || 'Телевизор Samsung'), s: tv.ready ? 'Пульт — в «Мой дом»' : 'Ещё не подключён', st: tv.ready ? 'подключён' : 'нет связи', on: !!tv.ready, link: 'home'},
-    {g: 'home', i: 'monitor', n: 'ASUS XG27ACS', s: 'Монитор у Mac', st: 'не управляется', on: null},
+    {g: 'other', i: 'monitor', n: 'ASUS XG27ACS', s: 'Монитор у Mac', st: 'не управляется', on: null},
     {g: 'games', i: 'game', n: 'PlayStation', s: 'Решили пока не подключать', st: 'не подключена', on: false},
   ];
   let h = header('Техника', 'что есть дома и что с чем связано', 'hub');
-  h += `<div class="pills">${[['all', 'Все'], ['apple', 'Apple'], ['home', 'Дом'], ['games', 'Игры']].map(([k, v]) => `<button data-techf="${k}" class="${techF === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  h += `<div class="pills">${[['all', 'Все'], ['apple', 'Apple'], ['games', 'Игры'], ['home', 'Дом'], ['other', 'Другое']].map(([k, v]) => `<button data-techf="${k}" class="${techF === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   for (const d of D.filter(d => techF === 'all' || d.g === techF)) {
     const inner = `<span class="o">${ic(d.i)}</span><span style="flex:1"><b>${d.n}</b><small>${d.s}</small><span class="st${d.on ? ' on' : ''}">${d.on === null ? '' : '<i></i>'}${d.st}</span></span>${d.link ? ic('back').replace('class="ic"', 'class="ic" style="transform:rotate(180deg);color:var(--muted)"') : ''}`;
     h += d.link ? `<button class="devc" data-tab="${d.link}">${inner}</button>` : `<div class="devc">${inner}</div>`;
@@ -1432,12 +1441,12 @@ function homeSpends() {
   if (!list.length) return h + `<div class="card empty">В ${MONTHS_GEN[+keys[0].slice(5) - 1].replace(/я$/, 'е').replace(/а$/, 'е')} трат «🏠 Дом и быт» нет. Коммуналку и аренду можно добавить планом в календаре дня — с суммой, например «Коммуналка 110 лей».</div>`;
   return h + `<div class="card"><div class="row"><b>Всего за месяц</b><b>${fmtLei(sum(keys[0]))}</b></div>${list.slice().reverse().map(s => spendRow(ms, s, true)).join('')}</div>`;
 }
-function homeTop() {  // apartment card + two real numbers: home spending this month, next utilities in the plan
-  const {keys, sum} = catSpends('home', 1), today = todayISO();
-  const util = (data.days || []).filter(d => d.date >= today).flatMap(d => planItems(d).filter(it => it.amount != null && /коммун|свет|газ|вода|интернет|аренд|chiri|întreținere/i.test(it.title)).map(it => ({d, it})))[0];
+function homeTop() {  // apartment card + Коммунальные / Аренда — the next ones in the plan, if any
+  const today = todayISO();
+  const next = re => (data.days || []).filter(d => d.date >= today).flatMap(d => planItems(d).filter(it => it.amount != null && re.test(it.title)).map(it => ({d, it})))[0];
+  const tile = (icon, name, x) => `<div class="tile"><span class="k">${ic(icon)}${name}</span><span class="v money-num">${x ? `${money(x.it.amount)} ${x.it.cur === '€' || x.it.cur === 'EUR' ? '€' : 'лей'}` : '—'}</span><span class="s">${x ? (x.d.date === today ? 'сегодня' : dmy(x.d.date)) + ' · по плану' : 'нет в плане'}</span></div>`;
   return `<div class="card hero housecard"><span class="o" style="position:absolute;top:18px;left:18px;color:#E7E3FA">${ic('house').replace('class="ic"', 'class="ic" style="width:34px;height:34px"')}</span><b>Квартира</b><span class="muted small">Бухарест</span></div>
-    <div class="tiles"><div class="tile"><span class="k">${ic('house')}Дом и быт</span><span class="v money-num">${fmtLei(sum(keys[0]))}</span><span class="s">за ${MONTHS_NOM[+keys[0].slice(5) - 1].toLowerCase()}</span></div>
-    <div class="tile"><span class="k">${ic('drop')}Коммуналка</span><span class="v">${util ? `${money(util.it.amount)} ${util.it.cur === '€' || util.it.cur === 'EUR' ? '€' : 'лей'}` : '—'}</span><span class="s">${util ? (util.d.date === today ? 'сегодня' : dmy(util.d.date)) + ' · по плану' : 'нет в плане'}</span></div></div>`;
+    <div class="tiles">${tile('drop', 'Коммунальные', next(/коммун|свет|газ|вода|интернет|întreținere|utilit/i))}${tile('house', 'Аренда', next(/аренд|квартплат|chiri/i))}</div>`;
 }
 function viewSoon() {
   const t = {docs: ['Документы', 'сроки паспорта, страховки, договоров'], shop: ['Покупки', 'список того, что купить'], proj: ['Проекты', 'PetLux, канал и другие дела']}[tab] || ['Раздел', ''];
@@ -1536,7 +1545,11 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.id === 'eye') { localStorage.setItem('den:hide', localStorage.getItem('den:hide') === '1' ? '0' : '1'); render(); return; }
-  if (b.id === 'ma-add' || b.id === 'ma-afford') { const f = $(b.id === 'ma-add' ? '#sp-amount' : '#afford-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.id === 'ma-add') { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.id === 'ma-fx') { fxOpen = !fxOpen; moreOpen = false; render(); const f = $('#fx-in'); if (f && fxOpen) f.focus(); return; }
+  if (b.id === 'ma-more') { moreOpen = !moreOpen; fxOpen = false; render(); return; }
+  if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.dataset.fxcur) { fxCur = b.dataset.fxcur; render(); return; }
   if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.scrollIntoView({block: 'center'}); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
@@ -1577,7 +1590,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
-    case 'bell': if (pushState() === 'off') { $('#push-on') ? $('#push-on').click() : setTab('chat'); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
+    case 'bell': if (pushState() === 'off') { enablePush(); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
     case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'plan-new': planOpen = todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
     case 'plan-cancel': planOpen = null; render(); break;
@@ -1667,7 +1680,7 @@ document.addEventListener('click', e => {
       fillOpen = false; schedMonth = from.slice(0, 7); render(); toast(`Готово: ${pat} с ${dmy(from)} по ${dmy(until)}`);
       break;
     }
-    case 'cash-edit': cashEdit = true; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
+    case 'cash-edit': cashEdit = true; moreOpen = false; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
     case 'cash-cancel': cashEdit = false; render(); break;
     case 'cash-save': {
       const v = num($('#cash-in').value);
@@ -1721,6 +1734,8 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'news-q') { newsQ = e.target.value; clearTimeout(window._nq); window._nq = setTimeout(render, 250); }
+  if (e.target.id === 'fx-in') { fxVal = e.target.value; const o = $('#fx-out'); if (o) o.innerHTML = fxText(); }
   if (e.target.id === 'afford-in') { affordVal = e.target.value; const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } else flushPaint(); });
