@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#090A0E">
+<meta name="theme-color" content="#08090D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -377,16 +377,43 @@ nav.tabs svg.ic{width:21px;height:21px}
 .weather .t{font-size:24px;font-weight:600;letter-spacing:-.02em}
 .weather .wi{font-size:30px;line-height:1}
 .weather .r{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted)}
+/* ---- NEXUS v5: exact palette + fixed scale + swipes ---- */
+:root{--bg:#08090D;--card:#191B24;--card2:#20232E;--line:rgba(160,170,200,.10);--muted:#8C94A8}
+html{touch-action:manipulation;overscroll-behavior-x:none}
+body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+.card{border-radius:24px}
+.tile{border-radius:20px}
+.accl .acc{border-radius:20px}
+.hub{grid-auto-rows:1fr}.hubc{border-radius:24px;min-height:118px;justify-content:space-between}
+.editnum{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.editnum.bignum{display:inline-flex;align-items:center;gap:8px}
+.editnum .pen{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--muted)}
+.editnum .pen svg{width:14px;height:14px}
+.stat3 .editnum{display:block;text-align:center}
+.stat3 .editnum:active,.editnum.bignum:active{opacity:.7}
+.spedit{cursor:pointer}
+.acts3 button svg.ic{width:18px;height:18px;vertical-align:-3px}
+.area.flat{height:56px}
+.emptyc{display:flex;align-items:center;gap:12px}
+.emptyc .o{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(165,138,216,.13);color:var(--lav);flex:none}
+.emptyc .btn{margin:0;min-height:38px;width:auto;padding:0 14px;font-size:14px;flex:none}
+#view.swl{animation:swl .22s ease-out}#view.swr{animation:swr .22s ease-out}
+@keyframes swl{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--text);align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;font-size:16px}
+#rot svg{width:44px;height:44px;color:var(--lav)}
+@media (orientation:landscape) and (max-height:520px){body:not(.typing) #rot{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>NEXUS работает только вертикально.<br>Поверните телефон.</div>
 <main id="view"><div class="splash"><img src="nexus-192.png" alt=""><div class="w">NEXUS</div><div class="s">Personal Hub</div></div></main>
 <nav class="tabs" id="tabs" hidden></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3c55c6a87e';
+const VERSION = '0afa61ec56';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -443,7 +470,7 @@ const IC = {
   drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const NAV = [['today', 'home', 'Дом'], ['sched', 'chart', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Claude']];
+const NAV = [['today', 'home', 'Дом'], ['sched', 'chart', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Cloud']];
 const SUBS = ['work', 'news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'acc'];  // pages inside «Разделы» / «Деньги»
 const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -884,7 +911,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'income', 'income_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -978,11 +1005,11 @@ function spendCharts() {
   const total = sumDays(from, to), prev = sumDays(prevFrom, prevTo);
   const delta = prev > 0 ? (total - prev) / prev * 100 : null;
   let h = `<div class="seg">${[['week', 'Неделя'], ['month', 'Месяц'], ['year', 'Год']].map(([k, v]) => `<button data-cper="${k}" class="${chartPer === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  h += `<div class="card hero"><div class="label">Расходы</div><div class="bignum">${fmtLei(total)}</div>${delta == null ? `<div class="delta muted">≈ ${money(Math.round(total / rate()))} €</div>` : `<div class="delta ${delta > 0 ? 'neg' : 'pos'}">${delta > 0 ? '↑' : '↓'} ${money(Math.abs(Math.round(delta * 10) / 10))}% <span class="muted">к ${word}</span></div>`}${areaChart(vals.length > 1 || slots ? vals : [0, ...vals], slots)}<div class="axis">${labels.map(l => `<span>${l}</span>`).join('')}</div></div>`;
+  h += `<div class="card hero"><div class="label">Расходы</div><div class="bignum">${fmtLei(total)}</div>${delta == null ? `<div class="delta muted">≈ ${money(Math.round(total / rate()))} €</div>` : `<div class="delta ${delta > 0 ? 'neg' : 'pos'}">${delta > 0 ? '↑' : '↓'} ${money(Math.abs(Math.round(delta * 10) / 10))}% <span class="muted">к ${word}</span></div>`}${total > 0 ? areaChart(vals.length > 1 || slots ? vals : [0, ...vals], slots) : areaChart([0, 0], 0).replace('class="area"', 'class="area flat"')}<div class="axis">${labels.map(l => `<span>${l}</span>`).join('')}</div></div>`;
   const byCat = {};
   for (const s of ms.spends) if (s.day >= from && s.day <= to) byCat[s.cat] = (byCat[s.cat] || 0) + lei(s.amount, s.cur);
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  if (!cats.length) return h + `<div class="card empty">За этот период трат нет. Записать — в «Деньгах».</div>`;
+  if (!cats.length) return h + `<div class="card emptyc"><span class="o">${ic('chart')}</span><div style="flex:1;min-width:0"><b>Трат пока нет</b><div class="muted small">${chartPer === 'week' ? 'На этой неделе' : chartPer === 'month' ? 'В этом месяце' : 'В этом году'} ничего не записано. Запишите трату — здесь появятся линия и кольцо по категориям.</div></div><button class="btn" id="qa-spend">Записать</button></div>`;
   const parts = cats.slice(0, 4).map(([k, v]) => ({k, v}));
   if (cats.length > 4) parts.push({k: 'other', v: cats.slice(4).reduce((a, c) => a + c[1], 0)});
   const name = k => k === 'other' ? 'Прочее' : (ms.cats[k] || k).split(' ').slice(1).join(' ') || k;
@@ -1171,12 +1198,16 @@ function moneyState() {
       const s = st.spends.find(x => x.id === p.ref);
       if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); if (s.wallet === 'cash' && st.cash && s.ts > st.cash.at) delta += lei(s.amount, s.cur); }
     }
+    if (p.a === 'spend_edit') {
+      const x = st.spends.find(y => y.id === p.ref);
+      if (x) { if (x.wallet === 'cash' && st.cash && x.ts > st.cash.at) delta += lei(x.amount, x.cur) - lei(p.amount, p.cur); Object.assign(x, {amount: p.amount, cur: p.cur, cat: p.cat, note: p.note}); }
+    }
     if (p.a === 'income') { st.incomes.push({...p, day: todayISO(new Date(p.ts)), pending: true}); if (st.cash && p.ts > st.cash.at) delta += lei(p.amount, p.cur); }
     if (p.a === 'income_del') { const x = st.incomes.find(i => i.id === p.ref); if (x) { st.incomes = st.incomes.filter(i => i.id !== p.ref); if (st.cash && x.ts > st.cash.at) delta -= lei(x.amount, x.cur); } }
     if (p.a === 'cash') { st.cash = {amount: p.amount, at: p.ts, free: p.amount}; delta = 0; }
     if (p.a === 'jar_move') { const j = st.jars.find(x => x.id === p.jar); if (j) { j.saved = Math.round((j.saved + p.n) * 100) / 100; if (st.cash && p.ts > st.cash.at) delta -= p.n; } }
-    if (p.a === 'jar_new') st.jars.push({id: 'j-' + p.id.slice(0, 10), name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why, saved: 0, pending: true});
-    if (p.a === 'jar_edit') { const j = st.jars.find(x => x.id === p.jar); if (j) Object.assign(j, {name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why}); }
+    if (p.a === 'jar_new') st.jars.push({id: 'j-' + p.id.slice(0, 10), name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why, saved: p.saved || 0, pending: true});
+    if (p.a === 'jar_edit') { const j = st.jars.find(x => x.id === p.jar); if (j) { Object.assign(j, {name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why}); if (p.saved != null) j.saved = p.saved; } }
     if (p.a === 'jar_del') st.jars = st.jars.filter(x => x.id !== p.jar);
   }
   if (st.cash) st.cash.free = Math.round(((st.cash.free ?? st.cash.amount) + delta) * 100) / 100;
@@ -1210,27 +1241,28 @@ function viewMoney() {
 function moneyToday(ms) {
   const b = todayBudget(ms), today = todayISO();
   let h = '';
+  const inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
   if (!ms.cash || cashEdit) {
-    h += `<div class="card"><b>💳 Сколько у вас сейчас денег?</b><div class="muted small" style="margin:6px 0 10px">Карта + наличные вместе, без копилок и Edenred. Один раз — дальше считаю сам: каждая трата вычитается.</div>
-      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cashEdit && ms.cash ? esc(ms.cash.free) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
+    const tot = cashEdit === 'total' && ms.cash;
+    h += `<div class="card"><b>${tot ? 'Общий баланс' : ms.cash ? 'Сколько денег на руках' : '💳 Сколько у вас сейчас денег?'}</b><div class="muted small" style="margin:6px 0 10px">${tot ? `Впишите, сколько у вас всего вместе с копилками. Копилки (${fmtLei(inJars)}) не трогаю — поменяется «на руках». Это поправка: доходом или тратой она не запишется.` : ms.cash ? 'Карта + наличные вместе, без копилок и Edenred. Новое число заменит старое. Это поправка: доходом или тратой она не запишется.' : 'Карта + наличные вместе, без копилок и Edenred. Один раз — дальше считаю сам: каждая трата вычитается.'}</div>
+      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${ms.cash && cashEdit ? esc(String(Math.round((tot ? ms.cash.free + inJars : ms.cash.free) * 100) / 100)) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
   } else {
     const hid = localStorage.getItem('den:hide') === '1';
-    const inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
-    h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><div class="bignum money-num">${fmtLei(b.free + inJars)}</div>
+    h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><button class="editnum bignum money-num" data-cedit="total" aria-label="Изменить общий баланс">${fmtLei(b.free + inJars)}<span class="pen">${ic('pencil')}</span></button>
       <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span></div>
-      <div class="stat3" style="margin-top:14px"><div><b class="money-num">${fmtLei(b.free)}</b><span>на руках</span></div><div><b class="money-num">${fmtLei(inJars)}</b><span>в копилках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
-    h += `<div class="mact"><button id="ma-add" class="${addOpen ? 'on' : ''}">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
+      <div class="stat3" style="margin-top:14px"><button class="editnum" data-cedit="free" aria-label="Изменить: на руках"><b class="money-num">${fmtLei(b.free)}</b><span>на руках ✎</span></button><button class="editnum" data-mtab="jars" aria-label="Копилки"><b class="money-num">${fmtLei(inJars)}</b><span>в копилках ›</span></button><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
+    h += `<div class="mact"><button id="ma-add">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
     if (fxOpen) h += `<div class="card"><b>Обмен лей ↔ €</b><div class="muted small" style="margin:6px 0 10px">По курсу ЕЦБ: 1 € = ${money(rate())} лей${data.money.eur_date ? ' (на ' + esc(dmy(data.money.eur_date)) + ')' : ''}. Только посчитать — ничего не меняет.</div>
       <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
-    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить «на руках» с банком</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
+    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Изменить «на руках» (сверить с банком)</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
   }
   if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат — прибавлю к «на руках». Сейчас на руках ${fmtLei(ms.cash.free)}.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <input type="text" id="inc-note" maxlength="80" placeholder="Откуда (необязательно): зарплата, перевод…" style="margin-top:8px">
     <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
-  if (addOpen || !ms.cash) h += spendForm(ms);
+  h += spendForm(ms);
   h += accountsCard(ms);
-  if (moreOpen || !ms.cash) h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
+  h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
   const todays = ms.spends.filter(s => s.day === today).reverse();
@@ -1239,7 +1271,7 @@ function moneyToday(ms) {
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
 }
-let addOpen = false, affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей', fxOpen = false, moreOpen = false, fxCur = 'лей', fxVal = '';
+let spendEdit = null, affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей', fxOpen = false, moreOpen = false, fxCur = 'лей', fxVal = '';
 function fxText() { const v = num(fxVal); if (!(v > 0)) return '<span class="muted">Впишите сумму.</span>'; return fxCur === 'лей' ? `${money(v)} лей = <b>${money(Math.round(v / rate() * 100) / 100)} €</b>` : `${money(v)} € = <b>${money(Math.round(v * rate() * 100) / 100)} лей</b>`; }
 function affordText(ms, raw) {
   if (!(raw > 0)) return '';
@@ -1258,17 +1290,22 @@ function affordText(ms, raw) {
   return `<span class="no">❌ Не хватит${eur}.</span><br>На руках ${fmtLei(b.free)}, не хватает ${fmtLei(short)}.${jar ? `<br>Если очень нужно — в копилке «${esc(jar.name)}» есть ${fmtLei(jar.saved)}, но тогда она отстанет от цели.` : ''}`;
 }
 function spendForm(ms) {
-  const cats = Object.entries(ms.cats);
-  return `<div class="card"><b>➕ Записать трату</b>
+  const cats = Object.entries(ms.cats), ed = spendEdit && ms.spends.find(x => x.id === spendEdit);
+  if (ed) return `<div class="card" id="spform"><b>Исправить трату</b><div class="muted small" style="margin-top:4px">${esc(dmy(ed.day))} · ${ed.wallet === 'edenred' ? 'Edenred' : 'карта / нал'}. Новое заменит старое.</div>
+    <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
+    <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно)" autocomplete="off">
+    <button class="btn" id="sp-edit-save">Сохранить</button><button class="btn ghost" id="sp-edit-cancel">Отмена</button></div>`;
+  return `<div class="card" id="spform"><b>Записать трату</b>
     <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
     <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно): шаурма, Bolt…" autocomplete="off">
     <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'cash' ? 'on' : ''}" data-wallet="cash">💳 Карта / нал</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
-    <button class="btn" id="sp-save">Записать</button>${ms.cash ? '<button class="btn ghost" id="sp-cancel">Свернуть</button>' : ''}</div>`;
+    <button class="btn" id="sp-save">Записать</button></div>`;
 }
 function spendRow(ms, s, withDay) {
   const cat = ms.cats[s.cat] || s.cat;
-  return `<div class="row spend"><span><b>${esc(cat.split(' ')[0])}</b> ${esc(s.note || cat.split(' ').slice(1).join(' '))}${s.wallet === 'edenred' ? ' <small class="muted">· Edenred</small>' : ''}${s.pending ? ' <small class="muted">· ⏳</small>' : ''}${withDay ? `<br><small class="muted">${dmy(s.day)}</small>` : ''}</span><span><b class="amt">${money(s.amount)} ${esc(s.cur)}</b><button class="xbtn" data-del-spend="${esc(s.id)}" aria-label="Удалить">${delArmedId === s.id ? 'Удалить?' : '✕'}</button></span></div>`;
+  return `<div class="row spend"><span class="spedit" role="button" tabindex="0" data-edit-spend="${esc(s.id)}" aria-label="Исправить трату"><b>${esc(cat.split(' ')[0])}</b> ${esc(s.note || cat.split(' ').slice(1).join(' '))}${s.wallet === 'edenred' ? ' <small class="muted">· Edenred</small>' : ''}${s.pending ? ' <small class="muted">· ⏳</small>' : ''}${withDay ? `<br><small class="muted">${dmy(s.day)}</small>` : ''}</span><span><b class="amt">${money(s.amount)} ${esc(s.cur)}</b><button class="xbtn" data-del-spend="${esc(s.id)}" aria-label="Удалить">${delArmedId === s.id ? 'Удалить?' : '✕'}</button></span></div>`;
 }
 let delArmedId = null;
 function moneyList(ms) {
@@ -1311,7 +1348,7 @@ function moneyJars(ms) {
     } else if (jarForm && jarForm.id === j.id && jarForm.mode === 'edit') {
       h += jarFields(j) + `<button class="btn" id="jar-save">Сохранить</button><button class="btn ghost" id="jar-del">${jarDelArmed ? 'Точно удалить копилку? Нажмите ещё раз' : 'Удалить копилку'}</button><button class="btn ghost" id="jar-cancel">Отмена</button>`;
     } else if (!j.pending) {
-      h += `<div class="acts3"><button data-jar="${esc(j.id)}" data-jar-act="in">＋ Положить</button><button data-jar="${esc(j.id)}" data-jar-act="out">－ Взять</button><button data-jar="${esc(j.id)}" data-jar-act="edit">✏️</button></div>`;
+      h += `<div class="acts3"><button data-jar="${esc(j.id)}" data-jar-act="in">＋ Положить</button><button data-jar="${esc(j.id)}" data-jar-act="out">－ Взять</button><button data-jar="${esc(j.id)}" data-jar-act="edit" aria-label="Изменить копилку">${ic('pencil')}</button></div>`;
     }
     h += '</div>';
   }
@@ -1322,7 +1359,9 @@ function moneyJars(ms) {
 function jarFields(j) {
   return `<div class="two"><div style="flex:0 0 70px"><label class="lbl">Значок</label><input type="text" id="jf-emoji" maxlength="4" value="${esc(j.emoji || '🐷')}"></div><div><label class="lbl">Название</label><input type="text" id="jf-name" maxlength="30" value="${esc(j.name || '')}" placeholder="Например: Ноутбук"></div></div>
     <div class="two"><div><label class="lbl">Цель, лей</label><input type="text" inputmode="decimal" id="jf-goal" value="${esc(j.goal ?? '')}"></div><div><label class="lbl">К какой дате</label><input type="date" id="jf-until" value="${esc(j.until || '')}"></div></div>
-    <label class="lbl">На что и зачем</label><input type="text" id="jf-why" maxlength="200" value="${esc(j.why || '')}" placeholder="Например: поездка в августе">`;
+    <label class="lbl">На что и зачем</label><input type="text" id="jf-why" maxlength="200" value="${esc(j.why || '')}" placeholder="Например: поездка в августе">
+    <label class="lbl">Сейчас в копилке, лей</label><input type="text" inputmode="decimal" id="jf-saved" value="${esc(String(j.saved ?? 0))}">
+    <div class="muted small" style="margin-top:4px">Это поправка, а не пополнение: «на руках» не изменится. Положить или взять деньги — кнопками «＋ Положить» и «－ Взять».</div>`;
 }
 
 /* ---------- Новости ---------- */
@@ -1556,6 +1595,16 @@ function toast(text, actionText, action) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  const se = e.target.closest('[data-edit-spend]');
+  if (se) {
+    const x = moneyState().spends.find(y => y.id === se.dataset.editSpend);
+    if (!x) return;
+    spendEdit = x.id; spendCur = x.cur; spendCat = x.cat; moneyTab = 'today';
+    if (tab !== 'money') setTab('money'); else render();
+    $('#sp-amount').value = String(x.amount); $('#sp-note').value = x.note || '';
+    $('#spform').scrollIntoView({block: 'center'});
+    return;
+  }
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.tab) { setTab(b.dataset.tab); return; }
@@ -1592,7 +1641,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.id === 'eye') { localStorage.setItem('den:hide', localStorage.getItem('den:hide') === '1' ? '0' : '1'); render(); return; }
-  if (b.id === 'ma-add') { addOpen = !addOpen; render(); const f = addOpen && $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.id === 'ma-add') { spendEdit = null; render(); const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.dataset.cedit) { cashEdit = b.dataset.cedit; moreOpen = false; render(); const f = $('#cash-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); f.select(); } return; }
   if (b.id === 'ma-fx') { fxOpen = !fxOpen; moreOpen = false; render(); const f = $('#fx-in'); if (f && fxOpen) f.focus(); return; }
   if (b.id === 'ma-more') { moreOpen = !moreOpen; fxOpen = false; render(); return; }
   if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
@@ -1624,11 +1674,19 @@ document.addEventListener('click', e => {
   switch (b.id) {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
-    case 'qa-spend': moneyTab = 'today'; addOpen = true; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'me': setTab('chat'); { const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Настройки')); if (h) h.scrollIntoView({block: 'start'}); } break;
     case 'qa-income': moneyTab = 'today'; incomeOpen = true; setTab('money'); { const f = $('#inc-in') || $('#cash-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'inc-cancel': incomeOpen = false; render(); break;
-    case 'sp-cancel': addOpen = false; render(); break;
+    case 'sp-edit-cancel': spendEdit = null; render(); break;
+    case 'sp-edit-save': {
+      const v = num($('#sp-amount').value), id = spendEdit;
+      if (!(v > 0)) { toast('Напишите сумму, например 45.'); $('#sp-amount').focus(); return; }
+      const note = $('#sp-note').value.trim().slice(0, 80);
+      $('#sp-amount').value = ''; $('#sp-note').value = '';
+      sendMark({a: 'spend_edit', ref: id, amount: v, cur: spendCur, cat: spendCat, note}).then(() => { spendEdit = null; render(); toast(`Исправлено: ${money(v)} ${spendCur}`); });
+      break;
+    }
     case 'inc-save': {
       const v = num($('#inc-in').value), ms = moneyState();
       if (!(v > 0)) { toast('Напишите сумму числом, например 1200.'); return; }
@@ -1729,13 +1787,15 @@ document.addEventListener('click', e => {
       fillOpen = false; schedMonth = from.slice(0, 7); render(); toast(`Готово: ${pat} с ${dmy(from)} по ${dmy(until)}`);
       break;
     }
-    case 'cash-edit': cashEdit = true; moreOpen = false; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
+    case 'cash-edit': cashEdit = 'free'; moreOpen = false; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
     case 'cash-cancel': cashEdit = false; render(); break;
     case 'cash-save': {
-      const v = num($('#cash-in').value);
+      let v = num($('#cash-in').value);
       if (!(v >= 0)) { toast('Напишите сумму числом, например 650.'); return; }
+      const ms = moneyState(), inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0), tot = cashEdit === 'total' && ms.cash;
+      if (tot) { if (v < inJars) { toast(`Это меньше, чем в копилках (${fmtLei(inJars)}). Поправьте копилки во вкладке «Цели».`); return; } v = Math.round((v - inJars) * 100) / 100; }
       $('#cash-in').value = '';
-      sendMark({a: 'cash', amount: v}).then(() => { cashEdit = false; render(); toast(`Запомнил: на руках ${fmtLei(v)}`); });
+      sendMark({a: 'cash', amount: v}).then(() => { cashEdit = false; render(); toast(tot ? `Запомнил: всего ${fmtLei(v + inJars)}, на руках ${fmtLei(v)}` : `Запомнил: на руках ${fmtLei(v)}`); });
       break;
     }
     case 'sp-save': {
@@ -1745,7 +1805,7 @@ document.addEventListener('click', e => {
       const day = spendDay === 'yest' ? isoAdd(todayISO(), -1) : todayISO();
       $('#sp-amount').value = ''; $('#sp-note').value = '';
       sendMark({a: 'spend', amount: v, cur: spendCur, cat: spendCat, note, wallet: spendWallet, day}).then(m => {
-        spendDay = 'today'; addOpen = false; render();
+        spendDay = 'today'; render();
         toast(`Записано: ${money(v)} ${spendCur}`, 'Отменить', () => sendMark({a: 'spend_del', ref: m.id}).then(render));
       });
       break;
@@ -1766,6 +1826,10 @@ document.addEventListener('click', e => {
       if (!name) { toast('Напишите название копилки.'); return; }
       if (!(goal >= 0)) { toast('Цель — число, например 5000.'); return; }
       const f = {name, emoji: $('#jf-emoji').value.trim() || '🐷', goal, until: $('#jf-until').value || '', why: $('#jf-why').value.trim()};
+      const sv = num($('#jf-saved').value || '0');
+      if (!(sv >= 0)) { toast('«Сейчас в копилке» — число, например 200.'); return; }
+      const old = jarForm.mode === 'new' ? null : moneyState().jars.find(x => x.id === jarForm.id);
+      if (!old ? sv > 0 : Math.abs((Number(old.saved) || 0) - sv) > 0.001) f.saved = sv;
       sendMark(jarForm.mode === 'new' ? {a: 'jar_new', ...f} : {a: 'jar_edit', jar: jarForm.id, ...f}).then(() => { jarForm = null; render(); toast('Сохранено'); });
       break;
     }
@@ -1805,6 +1869,46 @@ if ('serviceWorker' in navigator) {
 const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit'].includes(a.type))); };
 document.addEventListener('focusin', () => document.body.classList.toggle('typing', typingNow()));
 document.addEventListener('focusout', () => setTimeout(() => document.body.classList.toggle('typing', typingNow()), 60));
+// iPhone feel: swipe ← → between the five tabs, swipe → on an inner page = back.
+// Not inside fields, charts, the day strip, chips, switches, the shift calendar, the TV remote or anything that scrolls sideways.
+const MAIN_TABS = NAV.map(n => n[0]);
+function noSwipe(el) {
+  if (!el || !el.closest) return true;
+  if (el.closest('input,textarea,select,svg.area,.daystrip,.chips,.seg,.cal,.brushes,.rk,nav.tabs,.toast,#rot')) return true;
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowX;
+    if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+  }
+  return false;
+}
+function swipeAnim(dir) { const v = $('#view'); v.classList.remove('swl', 'swr'); void v.offsetWidth; v.classList.add(dir > 0 ? 'swl' : 'swr'); }
+function swipe(dir) {
+  if (!data || !localStorage.getItem(LS.key)) return;
+  if (MAIN_TABS.includes(tab)) {
+    const i = MAIN_TABS.indexOf(tab) + dir;
+    if (i < 0 || i >= MAIN_TABS.length) return;
+    setTab(MAIN_TABS[i]); swipeAnim(dir);
+  } else if (dir < 0) {
+    const back = $('#view .top .back');
+    if (back) { back.click(); swipeAnim(-1); }
+  }
+}
+let sw = null;
+document.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || document.body.classList.contains('typing')) { sw = null; return; }
+  const t = e.touches[0]; sw = {x: t.clientX, y: t.clientY, t: Date.now(), el: e.target};
+}, {passive: true});
+document.addEventListener('touchmove', e => { if (sw && e.touches.length !== 1) sw = null; }, {passive: true});
+document.addEventListener('touchend', e => {
+  if (!sw) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, dt = Date.now() - sw.t, el = sw.el;
+  sw = null;
+  if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || noSwipe(el)) return;
+  swipe(dx < 0 ? 1 : -1);
+}, {passive: true});
+// fixed scale: no pinch zoom (iOS gesture events), no double-tap zoom (touch-action in CSS)
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), {passive: false}));
+try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
 $('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'chat' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
 if (!['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(tab)) tab = 'today';

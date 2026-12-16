@@ -4,8 +4,8 @@
   "lang": "ru",
   "display": "standalone",
   "scope": "./",
-  "background_color": "#090A0E",
-  "theme_color": "#090A0E",
+  "background_color": "#08090D",
+  "theme_color": "#08090D",
   "icons": [
     {
       "src": "nexus-180.png",
@@ -24,5 +24,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "orientation": "portrait"
 }
