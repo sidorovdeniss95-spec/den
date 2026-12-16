@@ -473,7 +473,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '4ec77056fe';
+const VERSION = '12e3c6a0b3';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1361,12 +1361,14 @@ function moneyList(ms) {
   const [y, m] = moneyMonth.split('-').map(Number);
   const daysIn = moneyMonth === today.slice(0, 7) ? +today.slice(8) : new Date(Date.UTC(y, m, 0)).getUTCDate();
   let h = `<div class="seg">${months.map(k => `<button data-mmonth="${k}" class="${moneyMonth === k ? 'on' : ''}">${MONTHS_NOM[+k.slice(5) - 1]}</button>`).join('')}</div>`;
+  const bank = bankBudget(ms, moneyMonth);
+  if (!list.length && bank) return h + bank + `<div class="muted small" style="padding:10px 6px">Вручную за этот месяц ничего не записано — выше то, что прошло по карте по выписке. Наличные записывайте: «Обзор» → «Записать трату».</div>`;
   h += `<div class="card money-hero"><div class="label">Потрачено за ${MONTHS_NOM[m - 1].toLowerCase()}</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} € · в среднем ${fmtLei(total / Math.max(1, daysIn))} в день · записей: ${list.length}</div></div>`;
   if (list.length) {
     h += `<h2>По категориям</h2><div class="card">` + Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(ms.cats[k] || k)}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + '</div>';
     h += `<h2>Все траты</h2><div class="card">${list.slice().reverse().map(s => spendRow(ms, s, true)).join('')}</div>`;
   } else h += `<div class="card empty">Вручную в этом месяце ничего не записано. Записать — «Обзор» → «Записать трату».</div>`;
-  h += bankBudget(ms, moneyMonth);
+  h += bank;
   return h;
 }
 // 17 Dec: what went through the card by the Revolut statement, by category (the Mac sorts merchants). Shown apart from the
