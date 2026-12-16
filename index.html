@@ -185,7 +185,7 @@ a.news.big .nw{font-size:15.5px;line-height:1.4;color:#C9B6F5}
 .tvmode{margin:0}
 .rrow{display:flex;gap:10px}
 .rk{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--card2);font-size:16px;font-weight:600;transition:background .15s,transform .12s}
-.rk:disabled{opacity:.35}.rk.flash{background:rgba(165,138,216,.28)}
+.rk:disabled{opacity:.35}.rk.flash{background:rgba(165,138,216,.28)}.rk.sent{background:rgba(52,211,153,.45)!important;border-color:#34D399!important;box-shadow:0 0 18px rgba(52,211,153,.45)}.rk.bad{background:rgba(240,138,138,.35)!important;border-color:#F08A8A!important}
 .rk.power{flex:0 0 76px;background:rgba(240,140,140,.1);border-color:rgba(240,140,140,.35);color:var(--neg);font-size:22px}
 .rk.app.yt{color:#FF7A7A}.rk.app.nf{color:#F0566A}
 .dpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:". u ." "l ok r" ". d .";gap:8px;max-width:270px;margin:4px auto}
@@ -507,7 +507,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '9d0e7e89d6';
+const VERSION = '15d8b81f23';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -566,9 +566,10 @@ const IC = {
   drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const NAV = [['today', 'home', 'Дом'], ['sched', 'cal', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Cloud']];
+// 17 Dec, Denis: Claude in the app is off for now («пока он бессмысленный»): no «Cloud» tab; settings open from the bell and «Д» on Дом
+const NAV = [['today', 'home', 'Дом'], ['sched', 'cal', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы']];
 const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'idea', 'task', 'acc', 'more'];  // pages inside «Разделы» / «Деньги»
-const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : t === 'more' ? 'chat' : 'hub') : t;
+const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : t === 'more' ? 'today' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -635,6 +636,13 @@ const money = v => Number(v).toLocaleString('ru-RU', {maximumFractionDigits: 2})
 /* ---------- loading the day ---------- */
 // 17 Dec: iOS sometimes never settles a request made right before the app went to the background. Without a time limit
 // `flushing`/`loading` stayed true for good: taps (a question to Claude) waited in the queue until the app was killed.
+const NET_ERR = 'den:neterr';
+function netErr(e, r) {  // remember why sending failed, in plain words (17 Dec: «нет интернета» was a guess and was wrong)
+  const why = r ? (r.status === 429 ? '«почтовый ящик» ntfy не пускает: лимит с вашего адреса (429)' : `«почтовый ящик» ntfy ответил ошибкой ${r.status}`)
+    : e && e.name === 'AbortError' ? '«почтовый ящик» ntfy не ответил за 15 секунд' : navigator.onLine ? `ntfy недоступен с телефона (${(e && e.message) || 'ошибка сети'})` : 'нет интернета';
+  writeJSON(NET_ERR, {at: Date.now(), why});
+  return why;
+}
 function fetchT(url, opts = {}, ms = 15000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   return fetch(url, {...opts, signal: c.signal}).finally(() => clearTimeout(t));
@@ -745,8 +753,10 @@ async function flush() {
     for (const it of items) {
       if (it.sentAt && Date.now() - it.sentAt < RESEND) continue;
       try {
-        const r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'});
-        if (!r.ok) throw new Error('http ' + r.status);
+        let r;
+        try { r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'}); } catch (e) { netErr(e); throw e; }
+        if (!r.ok) { netErr(null, r); throw new Error('http ' + r.status); }
+        localStorage.removeItem(NET_ERR);
         // mark exactly this tap as sent (by id), re-reading the queue: new taps may have arrived meanwhile
         const cur = readJSON(LS.queue, []);
         const x = cur.find(y => y.id === it.id);
@@ -809,9 +819,9 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  t = {week: 'sched', note: 'more'}[t] || t;
+  t = {week: 'sched', note: 'more', chat: 'more'}[t] || t;
   if (t !== tab) flushPaint();
-  tab = ['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(t) ? t : 'today';
+  tab = ['today', 'sched', 'money', 'hub', ...SUBS].includes(t) ? t : 'today';
   const u = new URL(location.href); u.searchParams.set('tab', tab);
   history.replaceState(null, '', u.pathname + u.search + (standalone() ? '' : location.hash));
   render();
@@ -843,17 +853,19 @@ function render() {
   renderBanners();
   renderQueueBadge();
   renderModal();
-  const mic = $('#mic'), withMic = !!data && ['today', 'sched', 'money', 'hub'].includes(tab); if (mic) mic.hidden = !withMic; document.body.classList.toggle('has-mic', withMic);
+  const mic = $('#mic'), withMic = !!data && localStorage.getItem(LS.key) && ['today', 'sched', 'money', 'hub'].includes(tab); if (mic) mic.hidden = !withMic; document.body.classList.toggle('has-mic', withMic);
   if (tab === 'today' && !ringShown) setTimeout(() => { ringShown = true; }, 1300);
 }
 function header(title, sub, back, right = '') {  // like the mockups: a bold title, no subtitle clutter, no refresh button (it lives in settings)
-  return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : back === 'chat' ? 'Claude' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
+  return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : back === 'today' ? 'Дом' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
 }
 function renderBanners() {
   const el = $('#banners');
   if (!el || !data) return;
   const out = [];
   if (offline) out.push(`<div class="banner">📴 Нет интернета — показываю последнее сохранённое.</div>`);
+  { const q = readJSON(LS.queue, []).filter(x => !x.sentAt), ne = readJSON(NET_ERR, null);
+    if (q.length && ne && Date.now() - q[0].ts > 60e3) out.push(`<div class="banner">📡 ${q.length} ${plural(q.length, 'нажатие не ушло', 'нажатия не ушли', 'нажатий не ушли')} на компьютер: ${esc(ne.why)}. Приложение пробует снова каждую минуту.</div>`); }
   const silent = (Date.now() - aliveTs()) / 60e3;
   if (silent > STALE_MIN) out.push(`<div class="banner">😴 Компьютер не на связи с ${esc(when(aliveTs()))}. Показываю последнее, что он прислал — свежие изменения из календаря и отметки появятся, когда он проснётся.</div>`);
   if (data.calendar && data.calendar.ok === false) out.push(`<div class="banner">⚠️ Календарь не скачался — показываю последнюю копию${data.calendar.cached_at ? ' от ' + esc(data.calendar.cached_at.replace('T', ' ')) : ''}.</div>`);
@@ -1007,7 +1019,7 @@ function noteHistory() {
 }
 
 // 17 Dec, Denis: in «Cloud» the page jumped down past the chat to the settings → settings are their own page now
-const viewSettings = () => header('Настройки', '', 'chat') + viewMore();
+const viewSettings = () => header('Настройки', '', 'today') + viewMore();
 function viewMore() {
   const ps = pushState();
   const q = readJSON(LS.queue, []);
@@ -1022,6 +1034,8 @@ function viewMore() {
     <div class="row"><span>Компьютер на связи</span><span>${aliveTs() ? esc(when(aliveTs())) : '—'}</span></div>
     <div class="row"><span>Календарь</span><span>${data.calendar && data.calendar.source === 'google' ? 'Google' : 'файл смен (Google не подключён)'}</span></div>
     <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
+    ${(() => { const ne = readJSON(NET_ERR, null); return ne ? `<div class="row"><span>Ошибка отправки</span><span style="text-align:right">${esc(ne.why)} · ${esc(when(ne.at))}</span></div>` : ''; })()}
+    <button class="btn ghost" id="net-test">📡 Проверить связь с компьютером</button>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
   html += `<h2>📝 Записка для Claude на Mac</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Без ответа: попадёт в файл на Mac, Claude прочитает, когда вы к нему обратитесь.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу…"></textarea><button class="btn ghost" id="note-send">Записать</button>${noteHistory()}</div>`;
@@ -1673,11 +1687,12 @@ async function sendNow(payload) {
   if (!data || !data.topic) return false;
   const m = {id: rid(), ts: Date.now(), ...payload};
   const sent = readJSON('den:tvsent', []); sent.push(m.id); writeJSON('den:tvsent', sent.slice(-30));
-  try {
-    const r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'}, 10000);
-    if (!r.ok) throw new Error('http ' + r.status);
-    return true;
-  } catch { toast('Нет интернета — команда не ушла.'); return false; }
+  let r;
+  try { r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'}, 10000); }
+  catch (e) { toast('📡 Не ушло: ' + netErr(e)); return false; }
+  if (!r.ok) { toast('📡 Не ушло: ' + netErr(null, r)); return false; }
+  localStorage.removeItem(NET_ERR);
+  return true;
 }
 /* TV touchpad (17 Dec): a swipe = arrows (one per 45 px, sent together as {cmd, n}), a short tap = OK.
    Same way as the buttons: phone → ntfy → Mac → TV, so it works away from home too; steps are batched for 220 ms. */
@@ -1727,7 +1742,7 @@ function viewHome() {
     <div class="rrow">${b('back', '↩ Назад')}${b('home', '⌂ Меню')}</div>
     <div class="rrow">${b('ch_down', 'Канал −')}${b('ch_up', 'Канал +')}</div>
     <div class="rrow">${b('play', '▶ Пуск')}${b('pause', '⏸ Пауза')}</div>
-    <div class="rrow">${b('youtube', 'YouTube', 'app yt')}${b('netflix', 'Netflix', 'app nf')}</div></div>
+    <div class="rrow">${b('youtube', 'YouTube', 'app yt')}${b('browser', '🌐 Браузер', 'app')}</div></div>
     <div class="muted small" style="padding:0 6px">Работает откуда угодно: команду принимает Mac дома и передаёт телевизору. Если Mac выключен — пульт не работает. Между нажатием и действием — около секунды, поэтому на тачпаде ведите спокойно: длинное движение = несколько шагов.</div>`;
   return html + homeSpends();
 }
@@ -1743,7 +1758,7 @@ async function gotReply(env) {
       ans[r.id] = {a: r.a, at: r.at};
       const keys = Object.keys(ans); for (const k of keys.slice(0, -40)) delete ans[k];
       writeJSON('den:answers', ans);
-      if (tab === 'chat') { render(); window.scrollTo(0, document.body.scrollHeight); } else toast('💬 Claude ответил', 'Открыть', () => setTab('chat'));
+      if (tab === 'chat') { render(); window.scrollTo(0, document.body.scrollHeight); } else toast('💬 Claude ответил');
     }
   } catch {}
 }
@@ -1809,7 +1824,7 @@ function viewTech() {
   const D = [
     {g: 'apple', i: 'mac', n: 'Mac mini', s: 'Мотор: день, пуши, Claude', st: silent ? 'не на связи' : 'на связи', on: !silent},
     {g: 'apple', i: 'phone', n: 'iPhone 13 Pro', s: 'Экран: это приложение', st: 'вы здесь', on: true},
-    {g: 'home', i: 'tv', n: esc(tv.name || 'Телевизор Samsung'), s: tv.ready ? 'Пульт — в «Мой дом»' : 'Ещё не подключён', st: tv.ready ? 'подключён' : 'нет связи', on: !!tv.ready, link: 'home'},
+    {g: 'home', i: 'tv', n: 'Samsung Crystal UHD' + (tv.name ? ` <small class="muted">${esc(tv.name)}</small>` : ''), s: tv.ready ? 'Пульт — в «Мой дом»' : 'Ещё не подключён', st: tv.ready ? 'подключён' : 'нет связи', on: !!tv.ready, link: 'home'},
     {g: 'other', i: 'monitor', n: 'ASUS XG27ACS', s: 'Монитор у Mac', st: 'не управляется', on: null},
     {g: 'games', i: 'game', n: 'PlayStation', s: 'Решили пока не подключать', st: 'не подключена', on: false},
   ];
@@ -2040,9 +2055,10 @@ document.addEventListener('click', e => {
     return;
   }
   /* Дом */
-  if (b.dataset.tv) { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 300); sendNow({a: 'tv', cmd: b.dataset.tv}); return; }
+  if (b.dataset.tv) { b.classList.remove('sent', 'bad'); b.classList.add('flash'); sendNow({a: 'tv', cmd: b.dataset.tv}).then(ok => { b.classList.remove('flash'); b.classList.add(ok ? 'sent' : 'bad'); setTimeout(() => b.classList.remove('sent', 'bad'), 700); }); return; }
   switch (b.id) {
     case 'reload': case 'reload2': load(); pollAlive(); break;
+    case 'net-test': sendNow({a: 'ping'}).then(ok => { if (ok) { toast('✅ Отправка работает — компьютер получит.'); flush(); } render(); }); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'me': setTab('more'); break;
@@ -2352,9 +2368,10 @@ document.addEventListener('touchend', e => {
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), {passive: false}));
 try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
 $('#mic').innerHTML = ic('mic');
-$('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'chat' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
+$('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'today' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
-if (!['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(tab)) tab = 'today';
+if (tab === 'chat') tab = 'more';
+if (!['today', 'sched', 'money', 'hub', ...SUBS].includes(tab)) tab = 'today';
 render();
 load();
 </script>
