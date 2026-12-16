@@ -219,7 +219,7 @@ a.news.big .nw{font-size:15.5px;line-height:1.4;color:#C9B6F5}
 .tile .s{font-size:13px;color:var(--muted)}
 .tile .k{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
 .tile .k svg{width:17px;height:17px;color:var(--lav)}
-.qas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.qas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .qa{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font-size:12.5px;padding:4px 0}
 .qa span.o{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:var(--glass),var(--card);border:1px solid var(--line);color:var(--lav)}
 .prog{display:flex;align-items:center;gap:10px;margin:2px 2px 8px;font-size:13px;color:var(--muted)}
@@ -373,7 +373,14 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 @keyframes mpop{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
 body.modal-open{overflow:hidden}.toast{z-index:30}
 .ht:active{transform:scale(.97)}
-#qa-spend .o{color:#FB7185}#qa-income .o{color:#FB923C}#qa-plan .o{color:#A78BFA}#qa-idea .o{color:#F472B6}
+#qa-spend .o{color:#FB7185}#qa-income .o{color:#FB923C}#qa-plan .o{color:#A78BFA}#qa-idea .o{color:#F472B6}#qa-afford .o{color:#38BDF8}
+#spform:not(.has) .spmore{display:none}#spform.has .sphint{display:none}.sphint{margin-top:8px}
+body.has-mic nav.tabs{right:80px;margin:0}
+#mic{position:fixed;right:12px;bottom:calc(13px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#A78BFA,#EC4899);box-shadow:0 10px 28px rgba(236,72,153,.45),0 0 0 1px rgba(255,255,255,.15) inset}
+#mic svg{width:26px;height:26px}#mic[hidden],body.typing #mic,body.modal-open #mic{display:none}body.typing.has-mic nav.tabs{right:12px}#mic:active{transform:scale(.94)}
+.vc-out{margin-top:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.vc-out .r{display:flex;gap:10px;padding:4px 0;font-size:15px}.vc-out .r span{color:var(--muted);min-width:74px}
+.rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:15px;border:1px solid rgba(236,72,153,.5);background:rgba(236,72,153,.14);color:var(--text);font:inherit;font-size:16px;font-weight:600;margin-top:10px}.rec.on{background:rgba(236,72,153,.32)}.rec.on i{width:10px;height:10px;border-radius:50%;background:#EC4899;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
 .lform{display:flex;flex-direction:column;gap:10px}
 .lform label{display:flex;flex-direction:column;gap:6px}
 .lform .row2{display:flex;gap:10px}.lform .row2 .btn{flex:1;margin:0}
@@ -495,11 +502,12 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>NEXUS работает только вертикально.<br>Поверните телефон.</div>
 <main id="view"><div class="splash"><img src="nexus-192.png" alt=""><div class="w">NEXUS</div><div class="s">Personal Hub</div></div></main>
 <div id="modal" hidden></div>
+<button id="mic" hidden aria-label="Сказать голосом: план, трата, идея">MIC</button>
 <nav class="tabs" id="tabs" hidden></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'f819446e15';
+const VERSION = '9d0e7e89d6';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -831,9 +839,11 @@ function render() {
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
   if (stripX && $('#daystrip')) $('#daystrip').scrollLeft = stripX;
+  { const sa = document.getElementById('sp-amount'), f = sa && sa.closest('#spform'); if (f) f.classList.toggle('has', num(sa.value) > 0); }
   renderBanners();
   renderQueueBadge();
   renderModal();
+  const mic = $('#mic'), withMic = !!data && ['today', 'sched', 'money', 'hub'].includes(tab); if (mic) mic.hidden = !withMic; document.body.classList.toggle('has-mic', withMic);
   if (tab === 'today' && !ringShown) setTimeout(() => { ringShown = true; }, 1300);
 }
 function header(title, sub, back, right = '') {  // like the mockups: a bold title, no subtitle clutter, no refresh button (it lives in settings)
@@ -968,7 +978,8 @@ function viewToday() {
     <button class="qa" id="qa-spend"><span class="o">${ic('plus')}</span>Расход</button>
     <button class="qa" id="qa-income"><span class="o">${ic('up')}</span>Доход</button>
     <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>План</button>
-    <button class="qa" id="qa-idea"><span class="o">${ic('bulb')}</span>Идея</button></div>`;
+    <button class="qa" id="qa-idea"><span class="o">${ic('bulb')}</span>Идея</button>
+    <button class="qa" id="qa-afford"><span class="o">${ic('help')}</span>Потяну?</button></div>`;
   // below the fold: the next 5 days and the picked day's plan
   html += `<h2>План</h2><div class="daystrip" id="daystrip">${[...Array(14)].map((_, i) => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' || planItems(o).length ? ' has' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
   // the picked day right under the strip: what is planned + add to it (a meeting, anything — a sum is optional)
@@ -1082,16 +1093,16 @@ function ideaForm() {
 function renderModal() {
   const m = $('#modal'); if (!m) return;
   const ms = data && data.money ? moneyState() : null, cash = !!(ms && ms.cash);
-  const kind = !data || !localStorage.getItem(LS.key) ? '' : planOpen ? 'plan' : ideaOpen ? 'idea' : spendEdit && ms ? 'spend' : cashEdit && cash ? 'cash' : incomeOpen && cash ? 'income' : moveOpen && cash ? 'move' : '';
-  const key = kind && {plan: `plan|${planOpen}|${planMoney}|${planCur}`, idea: 'idea', spend: `spend|${spendEdit}|${spendCur}|${spendCat}`, cash: `cash|${cashEdit}`, income: `income|${incomeTo}|${incomeCur}`, move: `move|${moveDir}`}[kind];
+  const kind = !data || !localStorage.getItem(LS.key) ? '' : planOpen ? 'plan' : ideaOpen ? 'idea' : voiceOpen ? 'voice' : affordOpen && ms ? 'afford' : spendEdit && ms ? 'spend' : cashEdit && cash ? 'cash' : incomeOpen && cash ? 'income' : moveOpen && cash ? 'move' : '';
+  const key = kind && {plan: `plan|${planOpen}|${planMoney}|${planCur}`, idea: 'idea', voice: `voice|${voiceType}|${listening}`, afford: `afford|${affordCur}`, spend: `spend|${spendEdit}|${spendCur}|${spendCat}`, cash: `cash|${cashEdit}`, income: `income|${incomeTo}|${incomeCur}`, move: `move|${moveDir}`}[kind];
   document.body.classList.toggle('modal-open', !!key);
   if (m.dataset.key === (key || '')) return;  // unchanged: keep what is being typed
   const keep = {}; m.querySelectorAll('input[id], textarea[id]').forEach(el => { keep[el.id] = el.value; });
   m.dataset.key = key || ''; m.hidden = !key;
-  m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
+  m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'voice' ? voiceForm() : kind === 'afford' ? affordForm(ms) : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
-function closeModal() { planOpen = null; planMoney = false; ideaOpen = false; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
+function closeModal() { stopListen(); planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceType = null; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1354,9 +1365,6 @@ function moneyToday(ms) {
     if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="mv-open">${ic('swap')}Снял наличные / положил на карту</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить карту и наличные с банком</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}План трат по зарплатам</button><button class="btn ghost" data-acc="revolut">${ic('doc')}Выписка Revolut: операции</button></div>`;
   }
   h += spendForm(ms);  // fixing a spend happens in the window (its own fields)
-  h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
-    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
-    <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
   const recent = ms.spends.filter(s => s.day >= isoAdd(today, -6)).reverse();  // a week: tap one to fix or delete it
   if (recent.length) h += `<h2>Траты за неделю</h2><div class="card">${recent.map(s => spendRow(ms, s, s.day !== today)).join('')}</div>`;
   const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => planItems(d).filter(it => it.amount != null).map(it => ({d, it})));
@@ -1390,12 +1398,139 @@ function spendForm(ms, edit) {
     <button class="btn" id="sp-edit-save">Сохранить</button><button class="btn ghost" id="sp-edit-cancel">Отмена</button></div>`;
   return `<div class="card" id="spform"><b>Записать трату</b>
     <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
-    <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
+    <div class="muted small sphint">Впишите сумму — потом выберете, на что и чем платили.</div>
+    <div class="spmore"><div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
     <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно): шаурма, Bolt…" autocomplete="off">
     <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'card' ? 'on' : ''}" data-wallet="card">💳 Карта</button><button class="chipbtn ${spendWallet === 'nal' ? 'on' : ''}" data-wallet="nal">💵 Наличные</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
-    <button class="btn" id="sp-save">Записать</button></div>`;
+    <button class="btn" id="sp-save">Записать</button></div></div>`;
 }
 // 17 Dec, Denis: «как обычное айфоновское приложение» — the money forms open as a window over the page (no jumping)
+let affordOpen = false, voiceOpen = false, voiceText = '', voiceType = null, listening = false, recog = null;
+function affordForm(ms) {
+  return `<div class="card"><div class="mh">🤔 Потяну трату?<button class="mx" id="afford-close" aria-label="Закрыть">×</button></div><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
+    <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
+}
+/* ---------- 🎙 voice (17 Dec, Denis: «нажал на микрофон, продиктовал — и он сам всё записал») ----------
+   The phone turns speech into text (Safari speech recognition, or the 🎤 on the keyboard); this reads the text right here —
+   no server, works offline — and shows what it understood before anything is saved. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voiceNoSR = false;
+const V_MON = {янв: 1, фев: 2, мар: 3, апр: 4, мая: 5, май: 5, июн: 6, июл: 7, авг: 8, сен: 9, окт: 10, ноя: 11, дек: 12};
+const V_WD = [['воскресень', 0], ['понедельник', 1], ['вторник', 2], ['сред', 3], ['четверг', 4], ['пятниц', 5], ['суббот', 6]];
+const V_CAT = [[/такси|bolt|uber|убер|болт|метро|автобус|проезд/i, 'taxi'], [/кофе|кафе|шаурм|доставк|glovo|wolt|ресторан|пицц|бургер|суши/i, 'cafe'],
+  [/продукт|магазин|еда|еду|penny|пенни|lidl|лидл|kaufland|кауфланд|mega|мега|carrefour|каррефур/i, 'food'], [/сигарет|стики|iqos|айкос/i, 'cig'],
+  [/аптек|лекарств|врач|таблет/i, 'health'], [/одежд|кроссовк|куртк|футболк|джинс/i, 'clothes'], [/подар/i, 'gifts'], [/зал|спорт|абонемент/i, 'sport'],
+  [/телефон|интернет|подписк|youtube|ютуб|icloud/i, 'subs'], [/кино|клуб|бар|концерт/i, 'fun'], [/маникюр|эпиляц|стрижк|барбер|красот/i, 'beauty'], [/коммунал|аренд|квартир|дом/i, 'home']];
+function parseVoice(raw) {
+  let t = ' ' + String(raw || '').replace(/\s+/g, ' ').trim() + ' ';
+  const low = t.toLowerCase(), today = todayISO();
+  const cut = re => { const m = t.match(re); if (m) t = t.replace(m[0], ' ').replace(/\s+/g, ' '); return m; };
+  const E = '(?=[\\s.,:!?—-]|$)';  // a word end: \b does not work for Russian letters
+  const r = {day: null, s: null, e: null, amount: null, cur: 'лей', wallet: 'card', cat: 'other'};
+  let m = cut(/\s(\d+(?:[.,]\d+)?)\s*(лей|леев|лея|lei|ron|евро|eur|€)(?=[\s.,!?]|$)/i);
+  if (m) { r.amount = num(m[1]); r.cur = /евро|eur|€/i.test(m[2]) ? '€' : 'лей'; }
+  if (cut(/\sпослезавтра(?=[\s.,!?])/i)) r.day = isoAdd(today, 2);
+  else if (cut(/\sзавтра(?=[\s.,!?])/i)) r.day = isoAdd(today, 1);
+  else if (cut(/\sсегодня(?=[\s.,!?])/i)) r.day = today;
+  else if (cut(/\sвчера(?=[\s.,!?])/i)) r.day = isoAdd(today, -1);
+  if (!r.day && (m = cut(/\sчерез\s(\d+|неделю)\s?(дн\S*|день)?(?=[\s.,!?])/i))) r.day = isoAdd(today, m[1] === 'неделю' ? 7 : +m[1]);
+  if (!r.day && (m = cut(/\s(\d{1,2})\s(янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек)[а-я]*(?=[\s.,!?])/i))) {
+    let y = +today.slice(0, 4); const pad = x => String(x).padStart(2, '0'), mk = () => `${y}-${pad(V_MON[m[2].toLowerCase()])}-${pad(+m[1])}`;
+    if (mk() < today) y++; r.day = mk();
+  }
+  if (!r.day && (m = cut(/\s(\d{1,2})\.(\d{1,2})(?=[\s.,!?])/))) {
+    let y = +today.slice(0, 4); const pad = x => String(x).padStart(2, '0'), mk = () => `${y}-${pad(+m[2])}-${pad(+m[1])}`;
+    if (+m[2] >= 1 && +m[2] <= 12) { if (mk() < today) y++; r.day = mk(); }
+  }
+  if (!r.day) for (const [w, n] of V_WD) { if ((m = cut(new RegExp(`\\s(?:в|во)?\\s?${w}[а-я]*(?=[\\s.,!?])`, 'i')))) { const d0 = new Date(today + 'T12:00:00Z').getUTCDay(); r.day = isoAdd(today, ((n - d0 + 7) % 7) || 7); break; } }
+  const T = '(\\d{1,2})(?:[:.\\s](\\d{2}))?', part = '(?:\\s(утра|дня|вечера|ночи))?';
+  const hh = (h, mm, p) => { h = +h; mm = +mm || 0; if (p && /дня|вечера/i.test(p) && h < 12) h += 12; if (p && /ночи/i.test(p) && h === 12) h = 0; return h < 24 && mm < 60 ? String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0') : null; };
+  if ((m = cut(new RegExp(`\\sс\\s${T}(?:\\sчас\\S*)?\\sдо\\s${T}(?:\\sчас\\S*)?${part}(?=[\\s.,!?])`, 'i')))) { r.s = hh(m[1], m[2], m[5]); r.e = hh(m[3], m[4], m[5]); }
+  if (!r.s && (m = cut(new RegExp(`\\sв\\s${T}(?:\\sчас\\S*)?${part}(?=[\\s.,!?])`, 'i')))) r.s = hh(m[1], m[2], m[3]);
+  if (!r.s && cut(/\s(?:в\s)?полдень(?=[\s.,!?])/i)) r.s = '12:00';
+  if (cut(/\s(?:наличн\S*|кэшем)(?=[\s.,!?])/i)) r.wallet = 'nal';
+  else if (cut(/\s(?:с\s|по\s)?(?:edenred\S*|эденред\S*|еденред\S*)(?=[\s.,!?])/i)) r.wallet = 'edenred';
+  else cut(/\s(?:с\s)?карт(?:ой|ы)(?=[\s.,!?])/i);
+  const head = low.trim();
+  const at = w => new RegExp('^(?:' + w + ')' + E, 'i').test(head);
+  r.type = at('иде[яюи]') ? 'idea'
+    : at('задач[аиу]') ? 'task'
+    : /(потратил|потратила|заплатил|заплатила|трата|расход|купил|купила|отдал за)/.test(low) && r.amount ? 'spend'
+    : at('купить|покупк[аи]') && !r.s && !r.day ? 'shop'
+    : at('надо|нужно|не забыть|сделать') && !r.s && !r.day ? 'task' : 'plan';
+  if (r.type === 'spend') for (const [re, c] of V_CAT) if (re.test(low)) { r.cat = c; break; }
+  t = t.replace(/^\s*(?:иде[яюи]|задач[аиу]|план|трата|расход|напомни(?:\sмне)?|запиши|добавь|покупк[аи])\s*[:,.\-—]?\s*/i, ' ')
+    .replace(/\s(?:я\s)?(?:потратил|потратила|заплатил|заплатила|купил|купила)\s(?:на\s|за\s)?/i, ' ').replace(/\s(?:на|за)\s*$/i, ' ');
+  r.title = t.replace(/\s+/g, ' ').replace(/^[\s,.:\-—]+|[\s,.:\-—]+$/g, '');
+  if (r.type === 'shop') r.title = r.title.replace(/^купить\s+/i, '');
+  if (r.type === 'task') r.title = r.title.replace(/^(?:надо|нужно|не забыть)\s+/i, '');
+  r.title = r.title.charAt(0).toUpperCase() + r.title.slice(1);
+  return r;
+}
+const V_TYPES = [['plan', '🗓 План'], ['spend', '💸 Трата'], ['idea', '💡 Идея'], ['task', '✅ Задача'], ['shop', '🛒 Купить']];
+function voiceParsed() { const r = parseVoice(voiceText); if (voiceType) r.type = voiceType; return r; }
+function voicePreview() {
+  if (!voiceText.trim()) return '<span class="muted">Здесь появится, что я понял.</span>';
+  const r = voiceParsed(), ms = data.money ? moneyState() : null;
+  const dayName = d => d === todayISO() ? 'сегодня' : d === isoAdd(todayISO(), 1) ? 'завтра' : d === isoAdd(todayISO(), -1) ? 'вчера' : wdShort(d) + ' · ' + dmy(d);
+  const row = (k, v) => `<div class="r"><span>${k}</span><b>${v}</b></div>`;
+  let h = `<div class="chips" style="margin:0 0 8px">${V_TYPES.map(([k, v]) => `<button class="chipbtn ${r.type === k ? 'on' : ''}" data-vtype="${k}">${v}</button>`).join('')}</div>`;
+  h += row(r.type === 'spend' ? 'На что' : 'Что', r.title ? esc(r.title) : '<span class="muted">—</span>');
+  if (r.type === 'plan') h += row('Когда', esc(dayName(r.day || todayISO())) + (r.s ? ` · ${esc(r.s)}${r.e ? '–' + esc(r.e) : ''}` : ' · без времени'));
+  if (r.type === 'plan' && r.amount) h += row('Сумма', `${money(r.amount)} ${esc(r.cur)}`);
+  if (r.type === 'spend') {
+    h += row('Сумма', r.amount ? `${money(r.amount)} ${esc(r.cur)}` : '<span class="muted">скажите сумму, например «45 лей»</span>');
+    h += row('Куда', esc(ms ? ms.cats[r.cat] || r.cat : r.cat)) + row('Чем', {card: '💳 карта', nal: '💵 наличные', edenred: '🍽 Edenred'}[r.wallet]);
+    h += row('День', esc(dayName(r.day === isoAdd(todayISO(), -1) ? r.day : todayISO())));
+  }
+  return h;
+}
+function voiceForm() {
+  const canSR = SR && !voiceNoSR;
+  return `<div class="card"><div class="mh">🎙 Скажите, что добавить<button class="mx" id="vc-close" aria-label="Закрыть">×</button></div>
+    <div class="muted small" style="margin-top:4px">Например: «завтра в 15:30 встреча с Костей», «потратил 45 лей на такси», «идея канал про ИИ», «купить молоко».</div>
+    ${canSR ? `<button class="rec${listening ? ' on' : ''}" id="vc-rec">${listening ? '<i></i>Слушаю… нажмите, чтобы остановить' : ic('mic') + 'Говорить'}</button>` : `<div class="muted small" style="margin-top:8px">Нажмите 🎤 на клавиатуре и говорите.</div>`}
+    <textarea id="vc-text" rows="3" maxlength="300" placeholder="Или впишите текстом">${esc(voiceText)}</textarea>
+    <div class="vc-out" id="vc-out">${voicePreview()}</div>
+    <button class="btn" id="vc-save">Сохранить</button></div>`;
+}
+function startListen() {
+  if (!SR || voiceNoSR) return false;
+  try {
+    const base = voiceText.trim() ? voiceText.trim() + ' ' : '';
+    recog = new SR(); recog.lang = 'ru-RU'; recog.interimResults = true; recog.continuous = false;
+    recog.onresult = e => { let x = ''; for (const res of e.results) x += res[0].transcript; voiceText = (base + x).trim(); const ta = $('#vc-text'); if (ta) ta.value = voiceText; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); };
+    recog.onend = () => { listening = false; recog = null; renderModal(); };
+    recog.onerror = ev => { listening = false; recog = null; if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error || '')) { voiceNoSR = true; toast('Голос в приложении недоступен — нажмите 🎤 на клавиатуре.'); } renderModal(); if (voiceNoSR) { const ta = $('#vc-text'); if (ta) ta.focus(); } };
+    recog.start(); listening = true; return true;
+  } catch { voiceNoSR = true; return false; }
+}
+function stopListen() { if (recog) { try { recog.stop(); } catch {} } recog = null; listening = false; }
+async function voiceSave() {
+  const r = voiceParsed();
+  if (!r.title && r.type !== 'spend') { toast('Не расслышал, что добавить. Скажите ещё раз или впишите.'); return; }
+  let m, msg;
+  if (r.type === 'plan') {
+    m = {a: 'plan_add', day: r.day || todayISO(), title: r.title.slice(0, 120)};
+    if (m.day < isoAdd(todayISO(), -7) || m.day > isoAdd(todayISO(), 400)) { toast('Дата слишком далеко — скажите ближе.'); return; }
+    if (r.s) m.s = r.s; if (r.s && r.e) m.e = r.e;
+    if (r.amount) { m.amount = r.amount; m.cur = r.cur; }
+    msg = `🗓 План: ${r.title}`;
+  } else if (r.type === 'spend') {
+    if (!(r.amount > 0)) { toast('Скажите сумму, например «45 лей».'); return; }
+    m = {a: 'spend', amount: r.amount, cur: r.cur, cat: r.cat, note: r.title.slice(0, 80), wallet: r.wallet, day: r.day === isoAdd(todayISO(), -1) ? r.day : todayISO()};
+    msg = `💸 Записано: ${money(r.amount)} ${r.cur}`;
+  } else {
+    m = {a: 'list_add', list: {idea: 'idea', task: 'task', shop: 'shop'}[r.type], text: r.title.slice(0, 160)};
+    msg = {idea: '💡 Идея сохранена', task: '✅ Задача добавлена', shop: '🛒 Добавил в покупки'}[r.type] + `: ${r.title}`;
+  }
+  stopListen(); voiceOpen = false; voiceText = ''; voiceType = null;
+  const sent = await sendMark(m);
+  if (m.a === 'plan_add' && m.day !== todayISO() && dayObj(m.day)) homeDay = m.day;
+  render();
+  toast(msg, m.a === 'spend' ? 'Отменить' : undefined, m.a === 'spend' ? () => sendMark({a: 'spend_del', ref: sent.id}).then(render) : undefined);
+}
 function cashForm(ms) {
   let h = '';
   const fmtP = v => v == null ? '—' : fmtLei(v);
@@ -1861,7 +1996,8 @@ document.addEventListener('click', e => {
   if (b.dataset.ptick) { const t = readJSON(PT_KEY, {}); if (t[b.dataset.ptick]) delete t[b.dataset.ptick]; else t[b.dataset.ptick] = 1; localStorage.setItem(PT_KEY, JSON.stringify(t)); render(); return; }
   if (b.dataset.bopen) { budgetOpen = budgetOpen === b.dataset.bopen ? null : b.dataset.bopen; render(); return; }
   if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
-  if (b.dataset.acur) { affordCur = b.dataset.acur; render(); return; }
+  if (b.dataset.acur) { affordCur = b.dataset.acur; render(); const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); return; }
+  if (b.dataset.vtype) { voiceType = b.dataset.vtype; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); return; }
   if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
   if (b.dataset.wallet) { spendWallet = b.dataset.wallet; render(); return; }
   if (b.dataset.ito) { incomeTo = b.dataset.ito; render(); return; }
@@ -1931,6 +2067,11 @@ document.addEventListener('click', e => {
     }
     case 'qa-idea': planOpen = null; ideaOpen = true; renderModal(); { const f = $('#id-text'); if (f) f.focus(); } break;
     case 'idea-cancel': closeModal(); break;
+    case 'qa-afford': affordOpen = true; render(); { const f = $('#afford-in'); if (f) f.focus(); } break;
+    case 'afford-close': case 'vc-close': closeModal(); break;
+    case 'mic': voiceOpen = true; voiceText = ''; voiceType = null; render(); if (startListen()) renderModal(); else { const f = $('#vc-text'); if (f) f.focus(); } break;
+    case 'vc-rec': if (listening) { stopListen(); renderModal(); } else if (startListen()) renderModal(); break;
+    case 'vc-save': voiceSave(); break;
     case 'idea-save': {
       const t = ($('#id-text').value || '').trim(), n = ($('#id-note').value || '').trim();
       if (!t) { toast('Напишите идею хотя бы парой слов.'); $('#id-text').focus(); return; }
@@ -2147,6 +2288,8 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'news-q') { newsQ = e.target.value; clearTimeout(window._nq); window._nq = setTimeout(render, 250); }
   if (e.target.id === 'fx-in') { fxVal = e.target.value; const o = $('#fx-out'); if (o) o.innerHTML = fxText(); }
+  if (e.target.id === 'sp-amount') { const f = e.target.closest('#spform'); if (f) f.classList.toggle('has', num(e.target.value) > 0); }
+  if (e.target.id === 'vc-text') { voiceText = e.target.value; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); }
   if (e.target.id === 'afford-in') { affordVal = e.target.value; const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (es && es.readyState === 2) { es = null; connectLive(); } load(); pollAlive(); flush(); } else flushPaint(); });
@@ -2208,6 +2351,7 @@ document.addEventListener('touchend', e => {
 // fixed scale: no pinch zoom (iOS gesture events), no double-tap zoom (touch-action in CSS)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), {passive: false}));
 try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+$('#mic').innerHTML = ic('mic');
 $('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'chat' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
 if (!['today', 'sched', 'money', 'hub', 'chat', ...SUBS].includes(tab)) tab = 'today';
