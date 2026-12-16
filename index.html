@@ -349,6 +349,38 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .avatar{width:44px;height:44px;border-radius:50%;border:1px solid rgba(165,138,216,.45);background:radial-gradient(circle at 30% 25%,#9C86E8,#3B2F7A);color:#fff;font-weight:650;font-size:17px;display:grid;place-items:center;box-shadow:0 0 14px rgba(119,116,248,.3)}
 .wordmark{font-weight:500;letter-spacing:.1em;font-size:25px}
 .ringcard{padding:16px 18px}
+/* «Дом», 17 Dec: colored tiles */
+.ttiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ht{--c:119,116,248;position:relative;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:3px;padding:14px 15px 15px;border-radius:22px;border:1px solid rgba(var(--c),.35);background:radial-gradient(120% 90% at 100% 0%,rgba(var(--c),.38),transparent 65%),linear-gradient(160deg,rgba(var(--c),.16),rgba(var(--c),.04)),var(--card);box-shadow:0 10px 26px rgba(var(--c),.12);font:inherit;min-height:122px;overflow:hidden}
+.ht .o{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(var(--c),.25);color:rgb(var(--c));margin-bottom:6px}
+.ht .o svg{width:19px;height:19px}
+.ht .k{font-size:13px;color:rgba(255,255,255,.62)}
+.ht .v{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht .s{font-size:13px;color:rgba(var(--c),1);filter:brightness(1.35);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ht.work{--c:150,128,255}.ht.task{--c:98,210,162}.ht.ev{--c:91,164,242}.ht.pay{--c:229,192,123}
+.ht:active{transform:scale(.97)}
+#qa-spend .o{color:#F08A8A;background:rgba(240,138,138,.16)}#qa-income .o{color:#62D2A2;background:rgba(98,210,162,.16)}#qa-plan .o{color:#A99CFF;background:rgba(150,128,255,.18)}#qa-note .o{color:#5BA4F2;background:rgba(91,164,242,.16)}
+.lform{display:flex;flex-direction:column;gap:10px}
+.lform label{display:flex;flex-direction:column;gap:6px}
+.lform .row2{display:flex;gap:10px}.lform .row2 .btn{flex:1;margin:0}
+.lform .btn{margin:0}
+.btn.danger{color:#F08A8A}
+.lcard{padding:6px 16px}
+.li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li.editing{display:block}
+.lchk{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid rgba(150,128,255,.6);background:transparent;display:grid;place-items:center;color:#fff;margin-top:1px}
+.li.done .lchk{background:#62D2A2;border-color:#62D2A2}
+.lchk svg{width:16px;height:16px}
+.lt{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--text);font:inherit;display:flex;flex-direction:column;gap:3px;padding:0}
+.lt b{font-size:17px;font-weight:600;line-height:1.35}
+.li.done .lt b{text-decoration:line-through;color:var(--muted)}
+.lt small{font-size:14.5px;color:var(--muted);line-height:1.4;white-space:pre-wrap}
+.due{font-size:13.5px;color:var(--muted)}.due.warn{color:#E5C07B}.due.bad{color:#F08A8A}
+.hubc{--c:150,128,255;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
+.hubc .o{background:rgba(var(--c),.2)!important;color:rgb(var(--c))!important}
+.hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:150,128,255}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}
+.nowc{background:radial-gradient(90% 100% at 100% 0%,rgba(91,164,242,.22),transparent 60%),var(--card)}
 .ringcard .ring{width:104px;height:104px}
 .ringcard .ring .c{font-size:22px}
 .io .o.in{background:rgba(98,210,162,.14);color:var(--ok)}
@@ -441,7 +473,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'd9e25b5ff5';
+const VERSION = '4ec77056fe';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -761,7 +793,7 @@ function render() {
   const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
   const radio = v.querySelector('input[type=radio]:checked');
   const strip = $('#daystrip'), stripX = strip ? strip.scrollLeft : 0;
-  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewSoon, shop: viewSoon, proj: viewSoon, acc: viewAcc}[tab] || viewToday)();
+  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewList, shop: viewList, proj: viewList, acc: viewAcc}[tab] || viewToday)();
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
@@ -818,11 +850,12 @@ function nowCard(day) {
   const parts = [];
   if (cur) parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${esc(cur.title)}</div><div class="when">${cur.end ? `до ${esc(cur.end)}${cur.end_next_day ? '' : ` · ещё ${span(toMin(cur.end) - m)}`}` : ''}</div></div>`);
   if (next) parts.push(`<div class="now"><div class="label">Дальше</div><div class="big">${esc(next.title)}</div><div class="when">в ${esc(next.time)} · через ${span(toMin(next.time) - m)}</div></div>`);
-  if (!parts.length) {
-    const any = planItems(day).some(it => !it.allday);
-    parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">${any ? 'На сегодня всё 🎉' : 'Свободно — в календаре пусто'}</div></div>`);
+  if (!next) {  // nothing more today: the next thing in the coming days, so the card is never empty
+    const up = nextUpcoming(day.date);
+    if (up) parts.push(`<div class="now"><div class="label">${cur ? 'Дальше' : planItems(day).some(it => !it.allday) ? 'На сегодня всё 🎉 Дальше' : 'Сегодня свободно. Дальше'}</div><div class="big">${esc(up.it.title)}</div><div class="when">${up.d === isoAdd(day.date, 1) ? 'завтра' : esc(wdShort(up.d))} в ${esc(up.it.time)}</div></div>`);
+    else if (!cur) parts.push(`<div class="now"><div class="label">Сейчас</div><div class="big">Свободно</div><div class="when">впереди ничего не запланировано — добавьте в план ↓</div></div>`);
   }
-  return `<div class="card">${parts.join('')}</div>`;
+  return `<div class="card nowc">${parts.join('')}</div>`;
 }
 
 function greet() { const h = +nowHM().slice(0, 2); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; }
@@ -841,15 +874,29 @@ const ring = (pct, size = 118) => {  // progress circle, lavender gradient
 };
 const WD_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 let homeDay = null;  // the day picked in the strip on «Дом» (null = today)
-function dayRing(day, isToday) {
-  const items = planItems(day), shift = items.find(it => it.type === 'shift');
+const wdShort = d => WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + (+d.slice(8));
+function nextShift(from) {  // the next working day after `from` (within the 14 days the phone has)
+  for (let i = 1; i <= 14; i++) { const d = isoAdd(from, i), o = dayObj(d); if (o && o.kind === 'work') return {d, o}; }
+  return null;
+}
+function nextUpcoming(iso) {  // the next timed thing after today: a shift or a plan
+  for (let i = 1; i <= 14; i++) { const d = isoAdd(iso, i), o = dayObj(d); if (!o) continue; const it = planItems(o).find(x => !x.allday && x.time); if (it) return {d, it}; }
+  return null;
+}
+// 17 Dec, Denis: «пусто и не очень красиво… добавь цветов» → four colored tiles instead of the empty ring; each opens something
+function todayTiles(day) {
+  const iso = day.date, items = planItems(day), shift = items.find(it => it.type === 'shift');
   const todo = items.filter(it => it.type !== 'shift'), timed = todo.filter(it => !it.allday && it.time), tasks = todo.filter(it => it.allday || !it.time);
-  const all = items.length, done = items.filter(it => statusOf(day.date, it.id)).length;
-  const pct = all ? done / all : 0;
-  const work = shift ? (statusOf(day.date, shift.id) === 'done' ? '<span class="ck">✓</span>' : esc((day.label || '').replace(/^Смена\s*/, '') || 'смена')) : '<span class="muted">выходной</span>';
-  return `<div class="card ringcard"><b>${isToday ? 'Сегодня' : esc(day.title)}</b>
-    <div class="ringrow" style="margin-top:8px"><div class="ring">${ring(pct)}<div class="c"><div>${all ? Math.round(pct * 100) + '%' : '—'}</div></div></div>
-    <div class="ringlist"><div><span>Работа</span><span>${work}</span></div><div><span>Задачи</span><span>${tasks.length}</span></div><div><span>События</span><span>${timed.length}</span></div></div></div></div>`;
+  const tasksLeft = tasks.filter(it => !statusOf(iso, it.id)).length, hm = nowHM();
+  const ns = nextShift(iso), nextEv = timed.find(it => it.time > hm && statusOf(iso, it.id) !== 'skip');
+  const work = shift ? esc((day.label || 'Смена').replace(/^Смена\s*/, 'Смена ')) : 'Выходной';
+  const workS = shift ? (statusOf(iso, shift.id) === 'done' ? 'отработал ✓' : 'сегодня работаешь') : ns ? `смена ${ns.d === isoAdd(iso, 1) ? 'завтра' : esc(wdShort(ns.d))}` : 'смен впереди нет';
+  const p = payNext();
+  return `<div class="ttiles">
+    <button class="ht work" data-goto="sched"><span class="o">${ic('cal')}</span><span class="k">Работа</span><span class="v">${work}</span><span class="s">${workS}</span></button>
+    <button class="ht task" data-plan-new="${iso}"><span class="o">${ic('check')}</span><span class="k">Задачи</span><span class="v">${tasks.length ? `${tasksLeft} из ${tasks.length}` : 'Нет'}</span><span class="s">${tasks.length ? (tasksLeft ? 'осталось сделать' : 'всё сделано 🎉') : '+ добавить дело'}</span></button>
+    <button class="ht ev" id="go-plan"><span class="o">${ic('bell')}</span><span class="k">События</span><span class="v">${timed.length ? timed.length + ' ' + plural(timed.length, 'событие', 'события', 'событий') : 'Нет'}</span><span class="s">${nextEv ? `в ${esc(nextEv.time)} · ${esc(nextEv.title)}` : timed.length ? 'на сегодня всё' : 'смотреть план'}</span></button>
+    <button class="ht pay" data-goto="sched"><span class="o">${ic('coin')}</span><span class="k">Зарплата</span><span class="v">${p && p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p ? (p.pd === iso ? 'сегодня' : dmy(p.pd)) + (p.n ? ` · ${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : '') : 'отметьте смены'}</span></button></div>`;
 }
 function viewToday() {
   const iso = todayISO(), today = dayObj(iso);
@@ -866,7 +913,7 @@ function viewToday() {
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте NEXUS с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
   const W = data.weather || {};
   if (W.t != null) html += `<div class="card weather"><span class="wi">${esc(W.icon || '')}</span><div><div class="t">${W.t > 0 ? '+' : ''}${esc(W.t)}°</div><div class="muted small">${esc(W.city || '')}</div></div><div class="r">${esc(W.text || '')}<br>Влажность ${esc(W.hum)}%</div></div>`;
-  html += dayRing(today, true);
+  html += todayTiles(today);
   if (data.money) {
     const ms = moneyState(), b = todayBudget(ms);
     const inc = (ms.incomes || []).filter(x => x.day === iso).reduce((a, x) => a + lei(x.amount, x.cur), 0);
@@ -888,10 +935,6 @@ function viewToday() {
     + (plans.length ? plans.map(it => itemRow(day, it)).join('') : `<div class="empty">${isToday ? 'На сегодня' : 'На этот день'} пока ничего нет.</div>`)
     + (planOpen ? '' : `<button class="btn ghost" id="plan-new" data-plan-new="${day.date}">${ic('plus')}Добавить в план</button>`) + `</div>`;
   if (planOpen) html += planForm(planOpen);
-  const p = payNext();
-  html += '<div class="tiles">';
-  if (p) html += `<button class="tile wide" data-goto="sched"><span class="k">${ic('coin')}Зарплата ${p.pd === iso ? 'сегодня' : dmy(p.pd)}</span><span class="v">${p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p.n ? `${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : 'отметьте смены'}</span></button>`;
-  html += '</div>';
   if (day.note || spend) html += `<div class="card">${day.note ? `<div class="note" style="margin:0">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline"${day.note ? '' : ' style="margin:0"'}>Траты по плану: ${spend}</div>` : ''}</div>`;
   if (isToday) html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
@@ -948,7 +991,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del', 'list_add', 'list_edit', 'list_done', 'list_del']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -1322,8 +1365,24 @@ function moneyList(ms) {
   if (list.length) {
     h += `<h2>По категориям</h2><div class="card">` + Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(ms.cats[k] || k)}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + '</div>';
     h += `<h2>Все траты</h2><div class="card">${list.slice().reverse().map(s => spendRow(ms, s, true)).join('')}</div>`;
-  } else h += `<div class="card empty">В этом месяце трат пока нет. Записать — во вкладке «Сегодня».</div>`;
+  } else h += `<div class="card empty">Вручную в этом месяце ничего не записано. Записать — «Обзор» → «Записать трату».</div>`;
+  h += bankBudget(ms, moneyMonth);
   return h;
+}
+// 17 Dec: what went through the card by the Revolut statement, by category (the Mac sorts merchants). Shown apart from the
+// spends typed by hand, so nothing is counted twice.
+function bankBudget(ms, mon) {
+  const R = (data.accounts || []).find(a => a.id === 'revolut');
+  if (!R || !R.has) return '';
+  const MOVE = ['SAVE', 'INVEST', 'EXCHANGE'];
+  const ops = (R.ops || []).filter(o => o.d.slice(0, 7) === mon && !o.pending && o.a < 0 && !MOVE.includes(o.k) && o.c === 'RON');
+  if (!ops.length) return `<h2>По выписке Revolut</h2><div class="card empty">В выписке за этот месяц трат нет.</div>`;
+  const by = {};
+  for (const o of ops) { const k = o.cat || 'other'; by[k] = (by[k] || 0) - o.a; }
+  const total = Object.values(by).reduce((a, v) => a + v, 0), max = Math.max(1, ...Object.values(by));
+  const name = k => k === 'transfer' ? '↗️ Переводы людям' : (ms.cats[k] || k);
+  return `<h2>По выписке Revolut</h2><button class="card money-hero" data-acc="revolut" style="display:block;width:100%;text-align:left;color:var(--text);font:inherit"><div class="label">Ушло с карты за ${MONTHS_NOM[+mon.slice(5) - 1].toLowerCase()}</div><div class="bignum" style="color:#F08A8A">${fmtLei(total)}</div><div class="muted small">${ops.length} ${plural(ops.length, 'операция', 'операции', 'операций')} · по выписке на ${esc(dmy(R.as_of.slice(0, 10)))} · без переводов в копилки и Robo ›</div></button>`
+    + `<div class="card">` + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(name(k))}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + `</div>`;
 }
 function moneyJars(ms) {
   const today = todayISO();
@@ -1408,6 +1467,9 @@ function tpadStep(cmd) {
   clearTimeout(TP.timer); TP.timer = setTimeout(tpadFlush, 220);
   const dot = $('#tpad-dot'); if (dot) { dot.className = 'go-' + cmd; void dot.offsetWidth; dot.className = 'go-' + cmd + ' on'; }
 }
+document.addEventListener('keydown', e => {  // «Ввод» on the keyboard adds to a list, like the button
+  if (e.key === 'Enter' && e.target && e.target.id === 'li-text') { e.preventDefault(); const b = $('#li-add'); if (b) b.click(); }
+});
 document.addEventListener('touchstart', e => {
   const pad = e.target.closest && e.target.closest('#tpad'); if (!pad || pad.classList.contains('off')) return;
   const t = e.touches[0]; Object.assign(TP, {x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t: Date.now(), moved: false});
@@ -1508,9 +1570,9 @@ function viewHub() {
     ['home', 'house', 'Мой дом', tv.ready ? 'пульт телевизора · расходы' : 'пульт · расходы на дом'],
     ['tech', 'chip', 'Техника', 'Mac, iPhone, телевизор…'],
     ['subs', 'repeat', 'Подписки', 'траты на связь и подписки'],
-    ['docs', 'doc', 'Документы', 'пока пусто'],
-    ['shop', 'bag', 'Покупки', 'пока пусто'],
-    ['proj', 'folder', 'Проекты', 'пока пусто'],
+    ['shop', 'bag', 'Покупки', listHubSub('shop')],
+    ['docs', 'doc', 'Документы', listHubSub('docs')],
+    ['proj', 'folder', 'Проекты', listHubSub('proj')],
   ];
   return header('Разделы') + `<div class="hub">${cards.map(([t, i, n, s]) => `<button class="hubc${s === 'пока пусто' ? ' soon' : ''}" data-tab="${t}"><span class="o">${ic(i)}</span><span><b>${n}</b><br><small>${s}</small></span></button>`).join('')}</div>`;
 }
@@ -1563,6 +1625,61 @@ function homeTop() {  // apartment card + Коммунальные / Аренд�
   const tile = (icon, name, x) => `<div class="tile"><span class="k">${ic(icon)}${name}</span><span class="v money-num">${x ? `${money(x.it.amount)} ${x.it.cur === '€' || x.it.cur === 'EUR' ? '€' : 'лей'}` : '—'}</span><span class="s">${x ? (x.d.date === today ? 'сегодня' : dmy(x.d.date)) + ' · по плану' : 'нет в плане'}</span></div>`;
   return `<div class="card hero housecard"><span class="o" style="position:absolute;top:18px;left:18px;color:#E7E3FA">${ic('house').replace('class="ic"', 'class="ic" style="width:34px;height:34px"')}</span><b>Квартира</b><span class="muted small">Бухарест</span></div>
     <div class="tiles">${tile('drop', 'Коммунальные', next(/коммун|свет|газ|вода|интернет|întreținere|utilit/i))}${tile('house', 'Аренда', next(/аренд|квартплат|chiri/i))}</div>`;
+}
+/* ---------- «Покупки», «Документы», «Проекты» (17 Dec): add, tick, edit, delete; queued offline like plans ---------- */
+const LIST_META = {
+  shop: {title: 'Покупки', sub: 'отмечайте прямо в магазине', add: 'Что купить?', note: 'Сколько, какой — необязательно', until: '', doneTitle: 'Куплено', empty: 'Список пуст. Впишите, что купить, — в магазине отмечайте кружком.'},
+  docs: {title: 'Документы', sub: 'сроки и где что лежит', add: 'Документ: паспорт, страховка, договор…', note: 'Номер, где лежит, что сделать', until: 'Действует до', doneTitle: 'Архив', empty: 'Добавьте документы со сроком — за 3 месяца до конца срок станет жёлтым, за месяц — красным.'},
+  proj: {title: 'Проекты', sub: 'что делаю и какой следующий шаг', add: 'Название проекта', note: 'Следующий шаг', until: 'Срок (необязательно)', doneTitle: 'Готово', empty: 'Добавьте проект и следующий шаг — так ничего не потеряется.'},
+};
+let listEdit = null, listDelArmed = null;
+function listState(L) {
+  let items = ((data.lists || {})[L] || []).map(x => ({...x}));
+  for (const p of pending()) {
+    if (p.a === 'list_add' && p.list === L) items.push({id: p.id, list: L, text: p.text, note: p.note, until: p.until, done: false, ts: p.ts, pending: true});
+    const it = items.find(x => x.id === p.ref);
+    if (!it) continue;
+    if (p.a === 'list_edit') for (const k of ['text', 'note', 'until']) if (k in p) { if (p[k]) it[k] = p[k]; else delete it[k]; }
+    if (p.a === 'list_done') it.done = !!p.done;
+    if (p.a === 'list_del') items = items.filter(x => x.id !== p.ref);
+  }
+  return items;
+}
+function dueTag(until) {
+  if (!until) return '';
+  const n = daysBetween(todayISO(), until);
+  const cls = n < 0 || n <= 30 ? 'bad' : n <= 90 ? 'warn' : '';
+  return `<span class="due ${cls}">${n < 0 ? 'срок прошёл ' + dmy(until) : n === 0 ? 'сегодня последний день' : `до ${dmy(until)} · ${n} ${plural(n, 'день', 'дня', 'дней')}`}</span>`;
+}
+function listForm(L, it) {
+  const M = LIST_META[L], e = it || {};
+  return `<div class="lform${it ? ' edit' : ''}">
+    <input type="text" id="${it ? 'le' : 'li'}-text" placeholder="${esc(M.add)}" maxlength="160" autocomplete="off" value="${esc(e.text || '')}">
+    ${M.until ? `<label class="small muted">${esc(M.until)}<input type="date" id="${it ? 'le' : 'li'}-until" value="${esc(e.until || '')}"></label>` : ''}
+    ${L !== 'shop' || it ? `<textarea id="${it ? 'le' : 'li'}-note" rows="2" maxlength="1500" placeholder="${esc(M.note)}">${esc(e.note || '')}</textarea>` : ''}
+    ${it ? `<div class="row2"><button class="btn" id="le-save">Сохранить</button><button class="btn ghost" id="le-cancel">Отмена</button></div><button class="btn ghost danger" id="le-del">${listDelArmed === it.id ? 'Точно удалить? Нажмите ещё раз' : 'Удалить'}</button>`
+      : `<button class="btn" id="li-add">${ic('plus')}Добавить</button>`}</div>`;
+}
+function listRow(L, it) {
+  if (listEdit === it.id) return `<div class="li editing">${listForm(L, it)}</div>`;
+  return `<div class="li${it.done ? ' done' : ''}"><button class="lchk" data-lchk="${esc(it.id)}" aria-label="${it.done ? 'Вернуть' : 'Отметить'}">${it.done ? ic('check') : ''}</button><button class="lt" data-ledit="${esc(it.id)}"><b>${esc(it.text)}${it.pending ? ' <small class="muted">⏳</small>' : ''}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}${L !== 'shop' ? dueTag(it.until) : ''}</button></div>`;
+}
+function viewList() {
+  const L = tab, M = LIST_META[L], items = listState(L);
+  const sorted = items.slice().sort((a, b) => L === 'docs' ? (a.until || '9999').localeCompare(b.until || '9999') : a.ts - b.ts);
+  const open = sorted.filter(x => !x.done), done = sorted.filter(x => x.done);
+  let h = header(M.title, M.sub, 'hub');
+  h += `<div class="card">${listForm(L)}</div>`;
+  h += open.length ? `<div class="card lcard">${open.map(it => listRow(L, it)).join('')}</div>` : `<div class="card empty">${esc(M.empty)}</div>`;
+  if (done.length) h += `<h2>${esc(M.doneTitle)} · ${done.length}</h2><div class="card lcard">${done.map(it => listRow(L, it)).join('')}${L === 'shop' ? `<button class="linkbtn" id="lclear">Убрать купленное</button>` : ''}</div>`;
+  return h;
+}
+function listHubSub(L) {
+  const it = listState(L), open = it.filter(x => !x.done);
+  if (!it.length) return {shop: 'список покупок', docs: 'сроки документов', proj: 'дела и следующий шаг'}[L];
+  if (L === 'shop') return open.length ? `${open.length} купить` : 'всё куплено ✓';
+  if (L === 'docs') { const soon = open.filter(x => x.until && daysBetween(todayISO(), x.until) <= 90).length; return `${open.length} ${plural(open.length, 'документ', 'документа', 'документов')}${soon ? ` · ${soon} скоро истекает` : ''}`; }
+  return `${open.length} в работе`;
 }
 function viewSoon() {
   const t = {docs: ['Документы', 'сроки паспорта, страховки, договоров'], shop: ['Покупки', 'список того, что купить'], proj: ['Проекты', 'PetLux, канал и другие дела']}[tab] || ['Раздел', ''];
@@ -1685,13 +1802,15 @@ document.addEventListener('click', e => {
   if (b.id === 'news-search') { newsSearch = !newsSearch; if (!newsSearch) newsQ = ''; render(); const f = $('#news-q'); if (f) f.focus(); return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.tvmode) { tvMode = b.dataset.tvmode; localStorage.setItem('den:tvmode', tvMode); render(); return; }
+  if (b.dataset.lchk) { const it = listState(tab).find(x => x.id === b.dataset.lchk); if (it) sendMark({a: 'list_done', ref: it.id, done: !it.done}).then(render); return; }
+  if (b.dataset.ledit) { listEdit = b.dataset.ledit; listDelArmed = null; render(); const f = $('#le-text'); if (f) f.focus(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
   if (b.dataset.icur) { incomeCur = b.dataset.icur; render(); return; }
   if (b.dataset.acc) { accId = b.dataset.acc; setTab('acc'); return; }
   if (b.dataset.hday) { homeDay = b.dataset.hday === todayISO() ? null : b.dataset.hday; planOpen = null; render(); return; }
   if (b.dataset.jarAct) { jarForm = {id: b.dataset.jar, mode: b.dataset.jarAct}; jarDelArmed = false; render(); const f = $('#jar-amount') || $('#jf-name'); if (f && b.dataset.jarAct !== 'edit') f.focus(); return; }
   /* Планы */
-  if (b.dataset.planNew) { planOpen = b.dataset.planNew; render(); const f = $('#pl-title'); if (f) f.focus(); return; }
+  if (b.dataset.planNew) { planOpen = b.dataset.planNew; homeDay = planOpen === todayISO() ? null : homeDay; render(); const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
   if (b.dataset.pcur) { planCur = b.dataset.pcur; render(); return; }
   if (b.dataset.planDel) {
     const ref = b.dataset.planDel;
@@ -1731,6 +1850,34 @@ document.addEventListener('click', e => {
     }
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'bell': if (pushState() === 'off') { enablePush(); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
+    case 'li-add': {
+      const L = tab, M = LIST_META[L], t = ($('#li-text').value || '').trim();
+      if (!t) { toast('Впишите, что добавить.'); $('#li-text').focus(); return; }
+      const m = {a: 'list_add', list: L, text: t};
+      const n = $('#li-note'), u = $('#li-until');
+      if (n && n.value.trim()) m.note = n.value.trim();
+      if (u && u.value) m.until = u.value;
+      $('#li-text').value = ''; if (n) n.value = ''; if (u) u.value = '';
+      sendMark(m).then(() => { render(); toast(`Добавил: ${t}`); const f = $('#li-text'); if (f && L === 'shop') f.focus(); });
+      break;
+    }
+    case 'le-cancel': listEdit = null; listDelArmed = null; render(); break;
+    case 'le-save': {
+      const t = ($('#le-text').value || '').trim();
+      if (!t) { toast('Название не может быть пустым.'); return; }
+      const m = {a: 'list_edit', ref: listEdit, text: t};
+      const n = $('#le-note'), u = $('#le-until');
+      if (n) m.note = n.value.trim();
+      if (u) m.until = u.value;
+      listEdit = null; sendMark(m).then(() => { render(); toast('Сохранил'); });
+      break;
+    }
+    case 'le-del':
+      if (listDelArmed !== listEdit) { listDelArmed = listEdit; render(); break; }
+      { const ref = listEdit; listEdit = null; listDelArmed = null; sendMark({a: 'list_del', ref}).then(() => { render(); toast('Удалил'); }); }
+      break;
+    case 'lclear': (async () => { for (const it of listState('shop').filter(x => x.done)) await sendMark({a: 'list_del', ref: it.id}); render(); toast('Купленное убрал'); })(); break;
+    case 'go-plan': homeDay = null; render(); { const el = $('.dayplan'); if (el) el.scrollIntoView({block: 'center', behavior: 'smooth'}); } break;
     case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'plan-new': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
     case 'plan-cancel': planOpen = null; planMoney = false; render(); break;
