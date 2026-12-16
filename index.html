@@ -378,6 +378,7 @@ body.modal-open{overflow:hidden}.toast{z-index:30}
 body.has-mic nav.tabs{right:80px;margin:0}
 #mic{position:fixed;right:12px;bottom:calc(13px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#A78BFA,#EC4899);box-shadow:0 10px 28px rgba(236,72,153,.45),0 0 0 1px rgba(255,255,255,.15) inset}
 #mic svg{width:26px;height:26px}#mic[hidden],body.typing #mic,body.modal-open #mic{display:none}body.typing.has-mic nav.tabs{right:12px}#mic:active{transform:scale(.94)}
+.vc-afford{margin-top:8px;font-size:15px;line-height:1.45}.vc-afford .ok{color:#4ade80;font-weight:700}.vc-afford .mid{color:#fbbf24;font-weight:700}.vc-afford .bad{color:#f87171;font-weight:700}
 .vc-item{position:relative}.vc-item+.vc-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vc-n{position:absolute;right:0;top:0;width:24px;height:24px;border-radius:50%;background:rgba(236,72,153,.25);color:#F9A8D4;font-size:13px;font-weight:700;display:grid;place-items:center}.vc-item+.vc-item .vc-n{top:12px}
 .vc-out{margin-top:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.vc-out .r{display:flex;gap:10px;padding:4px 0;font-size:15px}.vc-out .r span{color:var(--muted);min-width:74px}
 .rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:15px;border:1px solid rgba(236,72,153,.5);background:rgba(236,72,153,.14);color:var(--text);font:inherit;font-size:16px;font-weight:600;margin-top:10px}.rec.on{background:rgba(236,72,153,.32)}.rec.on i{width:10px;height:10px;border-radius:50%;background:#EC4899;animation:pulse 1s infinite}
@@ -508,7 +509,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'd05df312af';
+const VERSION = '46cf0c30dc';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1497,6 +1498,20 @@ function parseVoice(raw) {
   else cut(/\s(?:с\s)?карт(?:ой|ы)(?=[\s.,!?])/i);
   const head = low.trim();
   const at = w => new RegExp('^(?:' + w + ')' + E, 'i').test(head);
+  // 17 Dec, Denis: «голосом спрашивать „Потяну 200 лей?“, исправлять и удалять записи»
+  const act = at('удали(?:ть|те)?|убери|убрать|сотри|отмени(?:ть)?') ? 'del'
+    : at('исправь|измени|поменяй|поправь|перенеси') ? 'edit'
+    : r.amount && /(?:^|\s)(?:потяну|потянем|потянул бы|могу\s+(?:ли\s+)?(?:я\s+)?(?:себе\s+)?позволить|хватит\s+ли)/i.test(low) ? 'afford' : null;
+  if (act) {
+    r.type = act;
+    r.what = /трат|расход/i.test(low) ? 'spend' : /план|встреч/i.test(low) ? 'plan' : /иде[юяи]/i.test(low) ? 'idea' : /задач/i.test(low) ? 'task' : /покупк|из списка/i.test(low) ? 'shop' : null;
+    r.last = /последн/i.test(low);
+    if (act === 'edit' && !r.amount && (m = t.match(/\sна\s(\d+(?:[.,]\d+)?)(?=[\s.,!?]|$)/i))) r.bare = num(m[1]);
+    r.q = t.toLowerCase().replace(/[?!.,:;]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^\d/.test(w)
+      && !/^(?:удали\S*|убер\S*|убрать|сотри|отмени\S*|исправ\S*|измени|поменяй|поправь|перенеси|последн\S*|трат\S*|расход\S*|план\S*|иде[юяи]|задач\S*|покупк\S*|списка|потян\S*|могу|позволить|себе|хватит|что|это|мою|мой|мне|запис\S*)$/.test(w));
+    r.title = '';
+    return r;
+  }
   r.type = at('иде[яюи]') ? 'idea'
     : at('задач[аиу]') ? 'task'
     : /(потратил|потратила|заплатил|заплатила|трат[аую]|расход|купил|купила|отдал за)/.test(low) && r.amount ? 'spend'
@@ -1514,7 +1529,7 @@ function parseVoice(raw) {
 // 17 Dec, Denis: «запиши трату 50 лей и завтра план посмотреть сериал» = two things. Cut the phrase only where the next part
 // starts like a request of its own (a command, a day, a time): «купить хлеб и молоко» stays one.
 const V_SEP = /\s*[,.;]\s*(?:(?:и|а|потом|ещё|еще|плюс)\s+)?|\s+(?:и|а ещё|а еще|ещё|еще|потом|плюс|а также)\s+/gi;
-const V_START = /^(?:запиши|добавь|напомни|трат[аую]|расход|потратил|заплатил|купил|план|иде[яюи]|задач[аиу]|надо|нужно|не забыть|купить|сегодня|завтра|послезавтра|вчера|через\s|во?\s+(?:понедельник|вторник|сред|четверг|пятниц|суббот|воскресень)|\d{1,2}\s+(?:янв|фев|мар|апр|ма[яй]|июн|июл|авг|сен|окт|ноя|дек)|в\s+\d{1,2}(?:[:.]\d{2})?(?:\s|$))/i;
+const V_START = /^(?:удали|убери|сотри|отмени|исправь|измени|поменяй|перенеси|потяну|могу ли|запиши|добавь|напомни|трат[аую]|расход|потратил|заплатил|купил|план|иде[яюи]|задач[аиу]|надо|нужно|не забыть|купить|сегодня|завтра|послезавтра|вчера|через\s|во?\s+(?:понедельник|вторник|сред|четверг|пятниц|суббот|воскресень)|\d{1,2}\s+(?:янв|фев|мар|апр|ма[яй]|июн|июл|авг|сен|окт|ноя|дек)|в\s+\d{1,2}(?:[:.]\d{2})?(?:\s|$))/i;
 function splitVoice(text) {
   const t = String(text || '').trim(), parts = [];
   let from = 0, m;
@@ -1536,10 +1551,39 @@ function voicePreview() {
   return (items.length > 1 ? `<div class="muted small" style="margin-bottom:8px">Понял ${items.length} ${plural(items.length, 'просьбу', 'просьбы', 'просьб')}:</div>` : '')
     + items.map((r, i) => `<div class="vc-item">${items.length > 1 ? `<div class="vc-n">${i + 1}</div>` : ''}${voiceCard(r, i)}</div>`).join('');
 }
+const vDayName = d => d === todayISO() ? 'сегодня' : d === isoAdd(todayISO(), 1) ? 'завтра' : d === isoAdd(todayISO(), -1) ? 'вчера' : wdShort(d) + ' · ' + dmy(d);
+const vStem = w => w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w;
+function voiceFind(r) {  // «удали / исправь / перенеси …» → which record: by words, «последнюю» = the newest
+  const ms = data.money ? moneyState() : null, all = [], want = k => !r.what || r.what === k;
+  if (want('spend') && ms) for (const s of ms.spends) all.push({kind: 'spend', id: s.id, ts: s.ts || 0, it: s, text: `${s.note || ''} ${ms.cats[s.cat] || ''}`, label: `трата ${money(s.amount)} ${s.cur} · ${s.note || ms.cats[s.cat] || s.cat} · ${vDayName(s.day)}`});
+  if (want('plan')) for (const d of (data.days || [])) {
+    if (d.date < todayISO()) continue;
+    for (const it of planItems(d)) if (it.ref) all.push({kind: 'plan', id: it.ref, day: d.date, ts: -Date.parse(d.date + 'T' + (it.time || '00:00') + ':00'), it, text: it.title, label: `план «${it.title}» · ${vDayName(d.date)}${it.time ? ' ' + it.time : ''}`});
+  }
+  for (const L of ['idea', 'task', 'shop']) if (want(L)) for (const it of listState(L)) all.push({kind: L, id: it.id, ts: it.ts || 0, it, text: it.text, label: `${{idea: 'идея', task: 'задача', shop: 'покупка'}[L]} «${it.text}»`});
+  const byAmount = r.type === 'del' && r.amount;
+  if (!r.q.length && !r.last && !byAmount) return {err: 'скажите, что именно: например «удали последнюю трату»'};
+  let c = all.filter(x => r.q.every(w => x.text.toLowerCase().includes(vStem(w))));
+  if (byAmount) c = c.filter(x => x.kind === 'spend' && Math.abs(lei(x.it.amount, x.it.cur) - lei(r.amount, r.cur)) < 0.01);
+  if (!c.length) return {err: 'не нашёл такую запись'};
+  return c.sort((a, b) => b.ts - a.ts)[0];  // newest; for plans the nearest (ts is negative)
+}
 function voiceCard(r, i) {
   const ms = data.money ? moneyState() : null;
-  const dayName = d => d === todayISO() ? 'сегодня' : d === isoAdd(todayISO(), 1) ? 'завтра' : d === isoAdd(todayISO(), -1) ? 'вчера' : wdShort(d) + ' · ' + dmy(d);
+  const dayName = vDayName;
   const row = (k, v) => `<div class="r"><span>${k}</span><b>${v}</b></div>`;
+  if (r.type === 'afford') {
+    const prev = affordCur; affordCur = r.cur;
+    const ans = ms ? affordText(ms, r.amount) : 'Данные ещё не пришли.';
+    affordCur = prev;
+    return row('Вопрос', `Потяну ${money(r.amount)} ${esc(r.cur)}?`) + `<div class="vc-afford">${ans}</div>`;
+  }
+  if (r.type === 'del' || r.type === 'edit') {
+    const f = voiceFind(r), x = voiceMark(r), bad = t => `<span class="muted">${esc(t)}</span>`;
+    let h = row(r.type === 'del' ? '🗑 Удалить' : '✏️ Исправить', f.err ? bad(f.err) : esc(f.label));
+    if (r.type === 'edit' && !f.err) h += row('Станет', x.err ? bad(x.err) : esc(x.msg.replace(/^\S+\s/, '')));
+    return h;
+  }
   let h = `<div class="chips" style="margin:0 0 8px">${V_TYPES.map(([k, v]) => `<button class="chipbtn ${r.type === k ? 'on' : ''}" data-vtype="${i}:${k}">${v}</button>`).join('')}</div>`;
   h += row(r.type === 'spend' ? 'На что' : 'Что', r.title ? esc(r.title) : '<span class="muted">—</span>');
   if (r.type === 'plan') h += row('Когда', esc(dayName(r.day || todayISO())) + (r.s ? ` · ${esc(r.s)}${r.e ? '–' + esc(r.e) : ''}` : ' · без времени'));
@@ -1554,7 +1598,7 @@ function voiceCard(r, i) {
 function voiceForm() {
   const canSR = SR && !voiceNoSR;
   return `<div class="card"><div class="mh">🎙 Скажите, что добавить<button class="mx" id="vc-close" aria-label="Закрыть">×</button></div>
-    <div class="muted small" style="margin-top:4px">Например: «завтра в 15:30 встреча с Костей», «потратил 45 лей на такси», «идея канал про ИИ», «купить молоко».</div>
+    <div class="muted small" style="margin-top:4px">Например: «завтра в 15:30 встреча с Костей», «потратил 45 лей на такси», «идея канал про ИИ», «купить молоко». Можно и так: «потяну 200 лей?», «удали последнюю трату», «исправь последнюю трату на 60 лей», «перенеси встречу на завтра в 18».</div>
     ${canSR ? `<button class="rec${listening ? ' on' : ''}" id="vc-rec">${listening ? '<i></i>Слушаю… нажмите, чтобы остановить' : ic('mic') + 'Говорить'}</button>` : `<div class="muted small" style="margin-top:8px">Нажмите 🎤 на клавиатуре и говорите.</div>`}
     <textarea id="vc-text" rows="3" maxlength="300" placeholder="Или впишите текстом">${esc(voiceText)}</textarea>
     <div class="vc-out" id="vc-out">${voicePreview()}</div>
@@ -1573,6 +1617,28 @@ function startListen() {
 }
 function stopListen() { if (recog) { try { recog.stop(); } catch {} } recog = null; listening = false; }
 function voiceMark(r) {  // one understood request → the tap that saves it, or why not
+  if (r.type === 'afford') return {none: true};
+  if (r.type === 'del' || r.type === 'edit') {
+    const f = voiceFind(r);
+    if (f.err) return {err: f.err};
+    if (r.type === 'del') return {marks: [f.kind === 'spend' ? {a: 'spend_del', ref: f.id} : f.kind === 'plan' ? {a: 'plan_del', ref: f.id} : {a: 'list_del', ref: f.id}], msg: '🗑 ' + f.label};
+    if (f.kind === 'spend') {
+      const v = r.amount || r.bare, s = f.it;
+      if (!(v > 0)) return {err: 'скажите новую сумму, например «на 60 лей»'};
+      const cur = r.amount ? r.cur : s.cur;
+      return {marks: [{a: 'spend_edit', ref: s.id, amount: v, cur, cat: s.cat, note: s.note || ''}], msg: `✏️ ${money(v)} ${cur}`};
+    }
+    if (f.kind === 'plan') {
+      const it = f.it, bareH = r.bare && Number.isInteger(r.bare) && r.bare < 24 ? String(r.bare).padStart(2, '0') + ':00' : null;
+      if (!r.day && !r.s && !bareH) return {err: 'скажите, на когда перенести'};
+      const m = {a: 'plan_add', day: r.day || f.day, title: it.title}, st = r.s || bareH || it.time;
+      if (st) m.s = st;
+      if (r.s && r.e) m.e = r.e; else if (!r.s && !bareH && it.end) m.e = it.end;
+      if (it.amount) { m.amount = it.amount; m.cur = it.cur; }
+      return {marks: [{a: 'plan_del', ref: f.id}, m], msg: `🗓 ${it.title} → ${vDayName(m.day)}${m.s ? ' ' + m.s : ''}`};
+    }
+    return {err: 'это пока исправляется нажатием в списке'};
+  }
   if (!r.title && r.type !== 'spend') return {err: 'не расслышал, что добавить'};
   if (r.type === 'plan') {
     const m = {a: 'plan_add', day: r.day || todayISO(), title: r.title.slice(0, 120)};
@@ -1590,16 +1656,18 @@ function voiceMark(r) {  // one understood request → the tap that saves it, or
 async function voiceSave() {
   const items = voiceItems();
   if (!items.length) { toast('Не расслышал, что добавить. Скажите ещё раз или впишите.'); return; }
-  const out = items.map(voiceMark), bad = out.findIndex(x => x.err);
-  if (bad >= 0) { toast(items.length > 1 ? `Просьба ${bad + 1}: ${out[bad].err}.` : out[bad].err.charAt(0).toUpperCase() + out[bad].err.slice(1) + '.'); return; }
+  const all = items.map(voiceMark), bad = all.findIndex(x => x.err);
+  if (bad >= 0) { toast(items.length > 1 ? `Просьба ${bad + 1}: ${all[bad].err}.` : all[bad].err.charAt(0).toUpperCase() + all[bad].err.slice(1) + '.'); return; }
   stopListen(); voiceOpen = false; voiceText = ''; voiceTypes = {};
-  const sent = [];
-  for (const x of out) sent.push(await sendMark(x.m));
-  const plan = out.find(x => x.m.a === 'plan_add' && x.m.day !== todayISO() && dayObj(x.m.day));
-  if (plan) homeDay = plan.m.day;
+  const out = all.filter(x => !x.none);  // «потяну …?» is only a question: its answer was already on screen
+  if (!out.length) { closeModal(); return; }
+  const sent = [], ms = out.flatMap(x => x.marks || [x.m]);
+  for (const m of ms) sent.push(await sendMark(m));
+  const plan = ms.find(m => m.a === 'plan_add' && m.day !== todayISO() && dayObj(m.day));
+  if (plan) homeDay = plan.day;
   render();
-  const one = out.length === 1 && out[0].m.a === 'spend';
-  toast(out.length > 1 ? `Сохранено ${out.length}: ${out.map(x => x.msg).join(' · ')}` : 'Сохранено: ' + out[0].msg, one ? 'Отменить' : undefined, one ? () => sendMark({a: 'spend_del', ref: sent[0].id}).then(render) : undefined);
+  const one = ms.length === 1 && ms[0].a === 'spend';
+  toast(out.length > 1 ? `Готово ${out.length}: ${out.map(x => x.msg).join(' · ')}` : (out[0].marks ? 'Готово: ' : 'Сохранено: ') + out[0].msg, one ? 'Отменить' : undefined, one ? () => sendMark({a: 'spend_del', ref: sent[0].id}).then(render) : undefined);
 }
 function cashForm(ms) {
   let h = '';
