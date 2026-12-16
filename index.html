@@ -87,20 +87,103 @@ nav.tabs .badge{display:inline-block;min-width:16px;padding:0 4px;border-radius:
 .center{text-align:center;padding:40px 10px}
 .center .big{font-size:46px}
 .empty{color:var(--muted);padding:6px 0}
+/* ---- new tabs ---- */
+.c-blue{--c:#4f6bff}.c-violet{--c:#8b5cf6}.c-green{--c:#10b981}.c-orange{--c:#f59e0b}.c-red{--c:#ef4444}.c-teal{--c:#14b8a6}.c-gray{--c:#64748b}.c-none{--c:#2a3242}.c-add{--c:#2a3242}
+.brushes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
+.brush{min-width:0;text-align:left;border-radius:14px;border:2px solid transparent;background:color-mix(in srgb,var(--c) 22%,var(--card));padding:8px 11px;display:flex;flex-direction:column;gap:2px}
+.brush b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brush small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brush.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 40%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.brush.c-none.on,.brush.c-add.on{border-color:#cfd6e4}
+.linkbtn{background:none;border:0;color:#9cb0ff;font-size:14px;padding:8px 2px;text-align:left;display:block}
+.monthbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.monthbar b{font-size:19px}.icon-btn:disabled{opacity:.3}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.wdh,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wdh span{text-align:center;font-size:12px;color:var(--muted);padding-bottom:4px}
+.cell{position:relative;aspect-ratio:1/1.12;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-width:0}
+.cell .n{font-weight:700;font-size:15px}
+.cell .s{font-size:10px;line-height:1.1;color:#dfe5ff;white-space:nowrap;overflow:hidden;max-width:100%}
+.cell.work{background:var(--c);border-color:var(--c)}
+.cell.work .n,.cell.work .s{color:#fff}
+.cell.offt{background:color-mix(in srgb,var(--c) 30%,var(--card2));border-color:var(--c)}
+.cell.hol .n{color:#ff8a8a}.cell.work.hol .n{color:#fff;text-decoration:underline;text-decoration-color:#ffd0d0;text-underline-offset:2px}
+.cell.hol::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#ff5d5d}
+.cell.today{outline:2px solid #fff;outline-offset:1px}
+.cell.sel{outline:2px solid var(--warn);outline-offset:1px}
+.cell.past{opacity:.6}
+.cell .dot,.legend .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--warn);position:absolute;bottom:4px;left:50%;transform:translateX(-50%)}
+.legend .dot{position:static;transform:none;margin-right:4px;vertical-align:middle}
+.cell .pay{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend .lg.hol{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5d5d;margin-right:4px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
+.stat3 b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.stat3 span{font-size:12px;color:var(--muted)}
+.sum{color:var(--ok);font-size:17px}
+.head2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipbtn{border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:8px 12px;font-size:14px}
+.chipbtn.on{background:color-mix(in srgb,var(--c,#6e7bff) 45%,var(--card2));border-color:var(--c,#6e7bff);color:#fff;font-weight:650}
+.swatch{width:36px;height:36px;border-radius:50%;border:3px solid transparent;background:var(--c)}
+.swatch.on{border-color:#fff}
+.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input[type=date],input[type=time],select{width:100%;font-family:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 12px;-webkit-appearance:none;appearance:none;min-height:46px}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+.radio{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:15px}
+ul.plain{list-style:none;padding:0;margin:10px 0 0}ul.plain li{padding:3px 0}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:3px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg.small{margin:0;flex:none}.seg.small button{padding:9px 12px}
+.money-hero .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.bignum{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:#ff7b7b}
+.amountrow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.amountrow input{flex:1;font-size:22px;font-weight:700}
+.cats .chipbtn{padding:7px 10px;font-size:13.5px}
+.cats{margin-bottom:10px}
+.row.spend{align-items:center}
+.row.spend>span:last-child{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.xbtn{border:1px solid var(--line);background:var(--card2);border-radius:10px;min-width:34px;height:34px;color:var(--muted);font-size:13px;padding:0 8px}
+.catrow{padding:7px 0}.cr-top{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar{height:7px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6e7bff,#22d3ee);border-radius:5px}
+.bar.big{height:12px;margin:10px 0 6px}
+.bar.big i{background:linear-gradient(90deg,#34d399,#a3e635)}
+.why{margin-top:8px;font-size:14px;color:#cdd5e3;background:var(--card2);border-radius:10px;padding:8px 10px}
+.acts3{display:flex;gap:8px;margin-top:12px}
+.acts3 button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:650}
+.acts3 button:last-child{flex:0 0 52px}
+.btn.inline{width:auto;margin:0;padding:0 18px;min-height:48px}
+.card.mini{display:block;width:100%;text-align:left;font-size:15px;color:var(--text)}
+a.news{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+a.news:first-child{border-top:0}
+a.news .nt{font-weight:600;line-height:1.3}
+.remote{display:flex;flex-direction:column;gap:12px;padding:18px}
+.rrow{display:flex;gap:10px}
+.rk{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--card2);font-size:17px;font-weight:650}
+.rk:active{transform:scale(.96);background:#2b3550}
+.rk:disabled{opacity:.35}.rk.flash{background:#3a4a7a}
+.rk.power{flex:0 0 76px;background:#3b1820;border-color:#6b2533;color:#ff8a9a;font-size:24px}
+.rk.app.yt{background:#3a1414;color:#ff6b6b}.rk.app.nf{background:#2a0f12;color:#e50914}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". u ." "l ok r" ". d .";gap:8px;max-width:270px;margin:4px auto}
+.dpad .u{grid-area:u}.dpad .l{grid-area:l}.dpad .ok{grid-area:ok;border-radius:50%;aspect-ratio:1;background:#253055}.dpad .r{grid-area:r}.dpad .d{grid-area:d}
+nav.tabs button{font-size:11px}
 </style>
 </head>
 <body>
 <main id="view"><div class="center"><div class="big">📅</div><p class="muted">Загружаю день…</p></div></main>
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="today"><span class="i">☀️</span>Сегодня</button>
-  <button data-tab="week"><span class="i">🗓</span>Неделя</button>
-  <button data-tab="note"><span class="i">✍️</span>Записка</button>
+  <button data-tab="sched"><span class="i">📆</span>График</button>
+  <button data-tab="money"><span class="i">💰</span>Деньги</button>
+  <button data-tab="news"><span class="i">📰</span>Новости</button>
+  <button data-tab="home"><span class="i">📺</span>Дом</button>
   <button data-tab="more"><span class="i">⚙️</span><span>Ещё<span id="qbadge"></span></span></button>
 </nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3ef79b51b9';
+const VERSION = 'cf41a87729';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -217,6 +300,10 @@ function onPulse(ev) {
   if (!ev || ev.event !== 'message') return;
   let m = {}; try { m = JSON.parse(ev.message); } catch {}
   const t = (ev.time || 0) * 1000;
+  if (m.tv) {  // the Mac tells how a TV button went (only when it did not simply work)
+    if (Date.now() - t < 90e3 && readJSON('den:tvsent', []).includes(m.id)) toast(TV_MSG[m.tv] || '📺 Телевизор не ответил. Попробуйте ещё раз.');
+    return;
+  }
   if (t > Number(localStorage.getItem(LS.alive) || 0)) localStorage.setItem(LS.alive, String(t));
   if (m.h && data && m.h !== data.hash) scheduleLoad(800);
   else renderBanners();
@@ -240,7 +327,7 @@ function connectLive() {
 async function sendMark(payload, id = rid()) {
   const m = {id, ts: Date.now(), ...payload};
   const q = readJSON(LS.queue, []);
-  q.push({id, env: await encryptMark(m), ts: m.ts, sentAt: 0, a: m.a, text: m.text ? String(m.text).slice(0, 60) : undefined});
+  q.push({id, env: await encryptMark(m), ts: m.ts, sentAt: 0, a: m.a, text: m.text ? String(m.text).slice(0, 60) : undefined, p: OPT_A.has(m.a) ? m : undefined});
   writeJSON(LS.queue, q);
   flush();
   return m;
@@ -317,7 +404,9 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  tab = ['today', 'week', 'note', 'more'].includes(t) ? t : 'today';
+  t = {week: 'sched', note: 'more'}[t] || t;
+  if (t !== tab) flushPaint();
+  tab = ['today', 'sched', 'money', 'news', 'home', 'more'].includes(t) ? t : 'today';
   const u = new URL(location.href); u.searchParams.set('tab', tab);
   history.replaceState(null, '', u.pathname + u.search + (standalone() ? '' : location.hash));
   render();
@@ -334,7 +423,15 @@ function render() {
     return;
   }
   if (problem === 'badkey') { v.innerHTML = viewBadKey(); $('#tabs').hidden = true; return; }
-  v.innerHTML = ({today: viewToday, week: viewWeek, note: viewNote, more: viewMore}[tab] || viewToday)();
+  // a re-render (new data every minute) must not wipe what is being typed
+  const keep = {};
+  v.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => { if (el.type !== 'radio') keep[el.id] = el.value; });
+  const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
+  const radio = v.querySelector('input[type=radio]:checked');
+  v.innerHTML = ({today: viewToday, sched: viewSched, money: viewMoney, news: viewNews, home: viewHome, more: viewMore}[tab] || viewToday)();
+  for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
+  if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
+  if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
   renderBanners();
   renderQueueBadge();
 }
@@ -404,44 +501,20 @@ function viewToday() {
   if (isIOS && !standalone()) html += `<div class="card"><b>📲 Добавьте на экран «Домой»</b><div class="muted" style="margin-top:6px">В Safari нажмите «•••» рядом с адресом → «Поделиться» → «На экран „Домой“» (если не видно — пролистайте список вниз). Переключатель «Открыть как веб-приложение» оставьте включённым → «Добавить». Потом открывайте «БАЗУ» с иконки — так придут уведомления.</div><div class="muted small" style="margin-top:8px">Если приложение с иконки попросит ключ: нажмите кнопку ниже, откройте приложение и нажмите там «Вставить ключ».</div><button class="btn ghost" id="copykey">📋 Скопировать ключ</button></div>`;
   else if (pushState() === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   html += `<div class="card"><span class="chip ${day.kind}">${day.kind === 'work' ? '💼 ' + esc(day.label) : '🌿 Выходной'}</span>${day.note ? `<div class="note">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline">💸 Траты по плану: ${spend}</div>` : ''}</div>`;
+  html += moneyMini();
   html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">💬 От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
   html += `<h2>План на день</h2><div class="card">${plans.length ? plans.map(it => itemRow(day, it)).join('') : '<div class="empty">В календаре на сегодня ничего. Добавьте дела в Google Календарь — они появятся здесь.</div>'}</div>`;
   return html;
 }
 
-function viewWeek() {
-  const iso = todayISO();
-  let html = header('Неделя', '14 дней вперёд');
-  for (const d of (data.days || []).filter(x => x.date >= iso)) {
-    const items = d.items.filter(it => it.type !== 'shift');
-    const spend = d.spend ? Object.entries(d.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
-    const head = d.date === iso ? 'Сегодня' : `${d.wd}, ${d.title.split(', ')[1] || d.date}`;
-    html += `<div class="card day ${d.kind} ${d.date === iso ? 'today' : ''}"><div class="head"><span class="d">${esc(head)}</span><span class="lab">${d.kind === 'work' ? '💼 ' + esc(d.label) : '🌿 выходной'}</span></div>`;
-    if (d.note) html += `<div class="note small">${esc(d.note)}</div>`;
-    if (items.length) html += '<ul>' + items.map(it => {
-      const s = statusOf(d.date, it.id);
-      return `<li>${s === 'done' ? '✅ ' : s === 'skip' ? '✖️ ' : ''}<b>${it.allday ? '•' : esc(it.time)}</b>${it.amount != null ? `<span class="amt">${esc(it.title)}</span>` : esc(it.title)}</li>`;
-    }).join('') + '</ul>';
-    if (spend && items.length > 1) html += `<div class="small amt" style="margin-top:6px">Итого трат: ${spend}</div>`;
-    html += '</div>';
-  }
-  return html;
-}
-
-function viewNote() {
+function noteHistory() {
   const q = readJSON(LS.queue, []).filter(x => x.a === 'note');
-  let html = header('Записка для Claude', 'попадёт в файл «входящие.md» на Mac');
-  html += `<div class="card"><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу, купить корм коту… Можно надиктовать: микрофон на клавиатуре."></textarea><button class="btn" id="note-send">Отправить</button></div>`;
-  const notes = (data.notes || []).slice().reverse();
+  const notes = (data.notes || []).slice().reverse().slice(0, 3);
   const waiting = q.filter(x => !(data.got || []).includes(x.id));
-  if (waiting.length || notes.length) {
-    html += '<h2>Последние</h2><div class="card">';
-    html += waiting.map(x => `<div class="row"><span>${esc(x.text || '…')}</span><span>${x.sentAt ? '📨 отправлено' : '⏳ ждёт сети'}</span></div>`).join('');
-    html += notes.map(n => `<div class="row"><span>${esc(n.text)}</span><span>✓ ${esc(n.ts.slice(11, 16))}</span></div>`).join('');
-    html += '</div>';
-  }
-  return html;
+  if (!waiting.length && !notes.length) return '';
+  return '<div style="margin-top:12px">' + waiting.map(x => `<div class="row"><span>${esc(x.text || '…')}</span><span>${x.sentAt ? '📨 отправлено' : '⏳ ждёт сети'}</span></div>`).join('')
+    + notes.map(n => `<div class="row"><span>${esc(n.text)}</span><span>✓ ${esc(n.ts.slice(11, 16))}</span></div>`).join('') + '</div>';
 }
 
 function viewMore() {
@@ -450,6 +523,7 @@ function viewMore() {
   const unsent = q.filter(x => !x.sentAt).length, unconfirmed = q.filter(x => x.sentAt).length;
   const pushLine = {on: '🔔 включены', off: '🔕 выключены', denied: '🚫 запрещены в настройках iPhone', unsupported: isIOS && !standalone() ? 'только из приложения на экране «Домой»' : 'не поддерживаются'}[ps];
   let html = header('Ещё');
+  html += `<h2>✍️ Записка для Claude</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Попадёт в файл на Mac, Claude прочитает.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу… Можно надиктовать: микрофон на клавиатуре."></textarea><button class="btn" id="note-send">Отправить</button>${noteHistory()}</div>`;
   html += `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
   if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   if (ps === 'on') html += `<button class="btn ghost" id="push-test">Прислать пробное</button>`;
@@ -479,6 +553,347 @@ function viewOffline() {
   return `<div class="center"><div class="big">📴</div><h1>Нет интернета</h1><p class="muted">И сохранённого дня на этом телефоне пока нет. Подключитесь к сети — день загрузится сам.</p></div>`;
 }
 
+/* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
+const OPT_A = new Set(['spend', 'spend_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del']);
+const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+const dmy = iso => `${+iso.slice(8)} ${MONTHS_GEN[+iso.slice(5, 7) - 1]}`;
+const wdIdx = iso => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;
+const num = s => { const v = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
+function plural(n, a, b, c) { n = Math.abs(n) % 100; const n1 = n % 10; return n > 10 && n < 20 ? c : n1 > 1 && n1 < 5 ? b : n1 === 1 ? a : c; }
+function pending() { const got = new Set(data.got || []); return readJSON(LS.queue, []).filter(q => q.p && !got.has(q.id)).map(q => q.p); }
+
+/* ---------- График: the app's own shift calendar ---------- */
+let schedMonth = null, brush = null, selDay = null, paintBuf = {}, paintTimer = null, fillOpen = false, typeEdit = null, typeDelArmed = false;
+function shiftState() {
+  const S = data.sched || {};
+  const days = {};
+  for (const [k, v] of Object.entries(S.days || {})) days[k] = v.k;
+  const types = (S.types || []).map(t => ({...t}));
+  const put = (d, t) => { if (t == null) delete days[d]; else days[d] = t; };
+  for (const p of pending()) {
+    if (p.a === 'shift_set') for (const [d, t] of Object.entries(p.days || {})) put(d, t);
+    if (p.a === 'shift_fill') { let i = 0; for (let d = p.from; d <= p.until; d = isoAdd(d, 1), i++) put(d, p.pattern[i % p.pattern.length]); }
+    if (p.a === 'shift_type') { const t = {id: p.tid, name: p.name, s: p.s, e: p.e, pay: p.pay, color: p.color}; const o = types.find(x => x.id === p.tid); if (o) Object.assign(o, t); else types.push(t); }
+    if (p.a === 'shift_type_del') { const i = types.findIndex(x => x.id === p.tid); if (i >= 0) types.splice(i, 1); }
+  }
+  for (const [d, t] of Object.entries(paintBuf)) put(d, t);
+  return {days, types, hol: S.hol || {}, ev: S.ev || {}, from: S.from, to: S.to};
+}
+const typeOf = (st, id) => st.types.find(t => t.id === id);
+function shiftHours(t) { if (!t.s) return 0; let m = toMin(t.e) - toMin(t.s); if (m <= 0) m += 1440; return m / 60; }
+function payFor(st, a, b) {
+  let n = 0, sum = 0, h = 0;
+  for (const [d, id] of Object.entries(st.days)) {
+    if (d < a || d > b) continue;
+    const t = typeOf(st, id);
+    if (!t || !t.s) continue;
+    n++; sum += Number(t.pay) || 0; h += shiftHours(t);
+  }
+  return {n, sum: Math.round(sum * 100) / 100, h: Math.round(h * 10) / 10};
+}
+function payPeriod(pd) {
+  if (pd.slice(8) === '20') return [pd.slice(0, 8) + '01', pd.slice(0, 8) + '15'];
+  const prev = isoAdd(pd.slice(0, 8) + '01', -1);
+  return [prev.slice(0, 8) + '16', prev];
+}
+function nextPaydays(from, n) { const out = []; let d = from; while (out.length < n) { if (d.slice(8) === '10' || d.slice(8) === '20') out.push(d); d = isoAdd(d, 1); } return out; }
+function paint(iso, tid) {
+  const st = shiftState();
+  const cur = st.days[iso] || null;
+  paintBuf[iso] = (tid === cur) ? null : tid;   // tapping the same brush again clears the day
+  clearTimeout(paintTimer);
+  paintTimer = setTimeout(flushPaint, 2500);    // many taps in a row go as one message
+  render();
+}
+function flushPaint() {
+  clearTimeout(paintTimer);
+  if (!Object.keys(paintBuf).length) return;
+  const days = paintBuf; paintBuf = {};
+  sendMark({a: 'shift_set', days});
+}
+function viewSched() {
+  if (!data.sched || !data.sched.types) return header('График') + '<div class="card">Календарь смен появится после следующего обновления с компьютера.</div>';
+  const st = shiftState(), today = todayISO();
+  schedMonth = schedMonth || today.slice(0, 7);
+  const [y, m] = schedMonth.split('-').map(Number);
+  const first = schedMonth + '-01';
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = schedMonth + '-' + String(dim).padStart(2, '0');
+  const canPrev = !st.from || first > st.from, canNext = !st.to || last < st.to;
+  const bt = brush && brush !== '-' ? typeOf(st, brush) : null;
+  let html = header('График', brush ? (brush === '-' ? '🧽 стираю: нажимайте на дни' : `🖌 ставлю «${esc(bt ? bt.name : '')}»: нажимайте на дни`) : 'выберите кисточку и нажимайте на дни');
+  html += `<div class="brushes">` + st.types.map(t => `<button class="brush c-${esc(t.color)} ${brush === t.id ? 'on' : ''}" data-brush="${esc(t.id)}"><b>${esc(t.name)}</b><small>${t.s ? `${esc(t.s)}–${esc(t.e)}<br>${money(t.pay)} лей` : 'без часов'}</small></button>`).join('')
+    + `<button class="brush c-none ${brush === '-' ? 'on' : ''}" data-brush="-"><b>🧽 Стереть</b><small>выходной</small></button><button class="brush c-add" id="type-new"><b>＋ Своя</b><small>новая смена</small></button></div>`;
+  if (bt) html += `<button class="linkbtn" data-type-edit="${esc(bt.id)}">✏️ Изменить «${esc(bt.name)}»: часы, оплата, цвет</button>`;
+  if (typeEdit) html += typeForm(st);
+  html += `<div class="monthbar"><button class="icon-btn" data-mon="-1" ${canPrev ? '' : 'disabled'} aria-label="Прошлый месяц">‹</button><b>${MONTHS_NOM[m - 1]} ${y}</b><button class="icon-btn" data-mon="1" ${canNext ? '' : 'disabled'} aria-label="Следующий месяц">›</button></div>`;
+  html += `<div class="cal"><div class="wdh">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(x => `<span>${x}</span>`).join('')}</div><div class="grid">`;
+  for (let i = 0; i < wdIdx(first); i++) html += '<span></span>';
+  for (let d = 1; d <= dim; d++) {
+    const iso = schedMonth + '-' + String(d).padStart(2, '0');
+    const t = typeOf(st, st.days[iso]);
+    const cls = ['cell'];
+    if (t) cls.push('c-' + t.color, t.s ? 'work' : 'offt');
+    if (iso === today) cls.push('today');
+    if (st.hol[iso]) cls.push('hol');
+    if (iso === selDay && !brush) cls.push('sel');
+    if (iso < today) cls.push('past');
+    const sub = t ? (t.s ? `${t.s.slice(0, 2)}–${t.e.slice(0, 2)}` : esc(t.name.slice(0, 5))) : '';
+    const marks = (st.ev[iso] ? '<i class="dot"></i>' : '') + (iso.slice(8) === '10' || iso.slice(8) === '20' ? '<i class="pay">💰</i>' : '');
+    html += `<button class="${cls.join(' ')}" data-cell="${iso}" aria-label="${dmy(iso)}${t ? ', ' + esc(t.name) : ''}"><span class="n">${d}</span><span class="s">${sub}</span>${marks}</button>`;
+  }
+  html += '</div><div class="legend"><span><i class="lg hol"></i>госпраздник</span><span>💰 зарплата</span><span><i class="dot"></i>есть дела</span></div></div>';
+  if (selDay && !brush && selDay.slice(0, 7) === schedMonth) html += dayCard(st, selDay);
+  const ms = payFor(st, first, last);
+  html += `<div class="card"><div class="muted small">${MONTHS_NOM[m - 1]}: всё по отмеченным сменам</div><div class="stat3"><div><b>${ms.n}</b><span>${plural(ms.n, 'смена', 'смены', 'смен')}</span></div><div><b>${money(ms.h)}</b><span>часов</span></div><div><b>${money(ms.sum)}</b><span>лей</span></div></div></div>`;
+  html += `<h2>Зарплата</h2><div class="card">` + nextPaydays(today, 4).map(pd => {
+    const [a, b] = payPeriod(pd), p = payFor(st, a, b);
+    return `<div class="row"><span><b>${pd === today ? 'Сегодня' : dmy(pd)}</b><br><small class="muted">за ${+a.slice(8)}–${+b.slice(8)} ${MONTHS_GEN[+b.slice(5, 7) - 1]}</small></span><span>${p.n ? `<b class="sum">≈ ${money(p.sum)} лей</b><br><small>${p.n} ${plural(p.n, 'смена', 'смены', 'смен')} · ≈ ${money(Math.round(p.sum / ((data.money && data.money.eur) || 5)))} €</small>` : '<small>смены не отмечены —<br>отметьте их в календаре</small>'}</span></div>`;
+  }).join('') + `<div class="muted small" style="margin-top:8px">20-го платят за смены с 1 по 15 число, 10-го — с 16-го до конца прошлого месяца. Сумма = отмеченные смены × их оплата.</div></div>`;
+  const hw = Object.entries(st.days).filter(([d, id]) => st.hol[d] && (typeOf(st, id) || {}).s && d >= isoAdd(today, -30)).sort();
+  if (hw.length) html += `<h2>Работа в праздники</h2><div class="card">` + hw.map(([d]) => `<div class="row"><span><b>${dmy(d)}</b><br><small class="muted">${esc(st.hol[d])}</small></span><span>положен выходной<br>до ${dmy(isoAdd(d, 30))}</span></div>`).join('') + `<div class="muted small" style="margin-top:8px">По закону Румынии (статья 142 Трудового кодекса) за работу в госпраздник дают выходной в течение 30 дней, а если не дали — доплачивают не меньше +100%.</div></div>`;
+  html += fillCard(st);
+  html += `<h2>Ближайшие 14 дней</h2>` + weekList();
+  return html;
+}
+function dayCard(st, iso) {
+  const t = typeOf(st, st.days[iso]);
+  const d = dayObj(iso);
+  let h = `<div class="card"><div class="head2"><b>${esc(WD_RU[wdIdx(iso)])}, ${dmy(iso)}</b><span class="muted small">${t ? esc(t.name) + (t.s ? ` ${esc(t.s)}–${esc(t.e)}` : '') : 'выходной'}</span></div>`;
+  if (st.hol[iso]) h += `<div class="note small">🎌 ${esc(st.hol[iso])} — госпраздник</div>`;
+  h += `<div class="chips" style="margin-top:10px">` + st.types.map(x => `<button class="chipbtn c-${esc(x.color)} ${t && t.id === x.id ? 'on' : ''}" data-set="${esc(x.id)}" data-day="${iso}">${esc(x.name)}</button>`).join('') + `<button class="chipbtn ${t ? '' : 'on'}" data-set="-" data-day="${iso}">Выходной</button></div>`;
+  if (d && d.items.filter(it => it.type !== 'shift').length) h += '<ul class="plain">' + d.items.filter(it => it.type !== 'shift').map(it => `<li><b>${it.allday ? '•' : esc(it.time)}</b> ${esc(it.title)}</li>`).join('') + '</ul>';
+  h += `<button class="linkbtn" id="fill-from-day">🔁 Повторить график с этого дня</button></div>`;
+  return h;
+}
+const WD_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+const PATTERNS = {'4/2': [4, 2], '2/2': [2, 2], '5/2': [5, 2], '3/3': [3, 3], '1/2': [1, 2], '1/3': [1, 3]};
+function fillCard(st) {
+  if (!fillOpen) return `<button class="btn ghost" id="fill-open">🔁 Повторить график (4/2, 2/2, 5/2…)</button>`;
+  const from = (typeof fillOpen === 'string' ? fillOpen : null) || selDay || todayISO();
+  return `<div class="card"><b>🔁 Повторить график</b>
+    <label class="lbl">С какого дня (первый рабочий)</label><input type="date" id="fill-from" value="${esc(from)}">
+    <label class="lbl">Как</label><div class="chips">${Object.keys(PATTERNS).map((k, i) => `<label class="radio"><input type="radio" name="fill-pat" value="${k}" ${i === 0 ? 'checked' : ''}> ${k}</label>`).join('')}</div>
+    <label class="lbl">Какая смена</label><select id="fill-type">${st.types.filter(t => t.s).map(t => `<option value="${esc(t.id)}">${esc(t.name)} ${esc(t.s)}–${esc(t.e)}</option>`).join('')}</select>
+    <label class="lbl">На сколько вперёд</label><select id="fill-months"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6" selected>6 месяцев</option><option value="12">12 месяцев</option></select>
+    <div class="muted small" style="margin-top:8px">Всё, что уже стоит в эти дни, заменится. Отдельные дни потом можно поправить кисточкой.</div>
+    <button class="btn" id="fill-go">Заполнить</button><button class="btn ghost" id="fill-cancel">Отмена</button></div>`;
+}
+const COLORS = ['blue', 'violet', 'green', 'orange', 'red', 'teal', 'gray'];
+function typeForm(st) {
+  const t = typeEdit.id ? typeOf(st, typeEdit.id) || {} : {name: '', s: '11:00', e: '22:30', pay: 355, color: 'orange'};
+  const color = typeEdit.color || t.color || 'orange';
+  return `<div class="card"><b>${typeEdit.id ? 'Изменить смену' : 'Новая смена'}</b>
+    <label class="lbl">Название</label><input type="text" id="tf-name" maxlength="24" value="${esc(t.name || '')}" placeholder="Например: Короткая">
+    <div class="two"><div><label class="lbl">Начало</label><input type="time" id="tf-s" value="${esc(t.s || '')}"></div><div><label class="lbl">Конец</label><input type="time" id="tf-e" value="${esc(t.e || '')}"></div></div>
+    <div class="muted small">Без времени — это не рабочий день (например, «Отпуск» или «Больничный»).</div>
+    <label class="lbl">Оплата за смену, лей</label><input type="text" inputmode="decimal" id="tf-pay" value="${esc(t.pay ?? '')}">
+    <label class="lbl">Цвет</label><div class="chips">${COLORS.map(c => `<button class="swatch c-${c} ${c === color ? 'on' : ''}" data-color="${c}" aria-label="${c}"></button>`).join('')}</div>
+    <button class="btn" id="tf-save">Сохранить</button>
+    ${typeEdit.id ? `<button class="btn ghost" id="tf-del">${typeDelArmed ? 'Точно удалить? Нажмите ещё раз' : 'Удалить эту смену'}</button>` : ''}
+    <button class="btn ghost" id="tf-cancel">Отмена</button></div>`;
+}
+function weekList() {
+  const iso = todayISO();
+  let html = '';
+  for (const d of (data.days || []).filter(x => x.date >= iso)) {
+    const items = d.items.filter(it => it.type !== 'shift');
+    const spend = d.spend ? Object.entries(d.spend).map(([c, v]) => `${money(v)} ${esc(c)}`).join(', ') : '';
+    const head = d.date === iso ? 'Сегодня' : `${d.wd}, ${d.title.split(', ')[1] || d.date}`;
+    html += `<div class="card day ${d.kind} ${d.date === iso ? 'today' : ''}"><div class="head"><span class="d">${esc(head)}</span><span class="lab">${d.kind === 'work' ? '💼 ' + esc(d.label) : '🌿 выходной'}</span></div>`;
+    if (d.note) html += `<div class="note small">${esc(d.note)}</div>`;
+    if (items.length) html += '<ul>' + items.map(it => {
+      const s = statusOf(d.date, it.id);
+      return `<li>${s === 'done' ? '✅ ' : s === 'skip' ? '✖️ ' : ''}<b>${it.allday ? '•' : esc(it.time)}</b>${it.amount != null ? `<span class="amt">${esc(it.title)}</span>` : esc(it.title)}</li>`;
+    }).join('') + '</ul>';
+    if (spend && items.length > 1) html += `<div class="small amt" style="margin-top:6px">Итого трат: ${spend}</div>`;
+    html += '</div>';
+  }
+  return html;
+}
+
+/* ---------- Деньги: today, spending, jars ---------- */
+let moneyTab = 'today', spendCur = 'лей', spendCat = 'food', spendWallet = 'cash', spendDay = 'today', cashEdit = false, jarForm = null, jarDelArmed = false, moneyMonth = null;
+const rate = () => (data.money && data.money.eur) || 5;
+const lei = (a, c) => c === '€' ? a * rate() : a;
+const fmtLei = v => money(Math.round(v)) + ' лей';
+function moneyState() {
+  const M = data.money || {};
+  const st = {spends: (M.spends || []).slice(), jars: (M.jars || []).map(j => ({...j})), cash: M.cash ? {...M.cash} : null, cats: M.cats || {}};
+  let delta = 0;
+  for (const p of pending()) {
+    if (p.a === 'spend') { st.spends.push({...p, pending: true}); if (p.wallet === 'cash' && st.cash && p.ts > st.cash.at) delta -= lei(p.amount, p.cur); }
+    if (p.a === 'spend_del') {
+      const s = st.spends.find(x => x.id === p.ref);
+      if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); if (s.wallet === 'cash' && st.cash && s.ts > st.cash.at) delta += lei(s.amount, s.cur); }
+    }
+    if (p.a === 'cash') { st.cash = {amount: p.amount, at: p.ts, free: p.amount}; delta = 0; }
+    if (p.a === 'jar_move') { const j = st.jars.find(x => x.id === p.jar); if (j) { j.saved = Math.round((j.saved + p.n) * 100) / 100; if (st.cash && p.ts > st.cash.at) delta -= p.n; } }
+    if (p.a === 'jar_new') st.jars.push({id: 'j-' + p.id.slice(0, 10), name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why, saved: 0, pending: true});
+    if (p.a === 'jar_edit') { const j = st.jars.find(x => x.id === p.jar); if (j) Object.assign(j, {name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why}); }
+    if (p.a === 'jar_del') st.jars = st.jars.filter(x => x.id !== p.jar);
+  }
+  if (st.cash) st.cash.free = Math.round(((st.cash.free ?? st.cash.amount) + delta) * 100) / 100;
+  st.spends.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.ts - b.ts);
+  return st;
+}
+function nextPayday(t) { let d = isoAdd(t, 1); while (d.slice(8) !== '10' && d.slice(8) !== '20') d = isoAdd(d, 1); return d; }
+function todayBudget(ms) {
+  const today = todayISO();
+  const spentAll = ms.spends.filter(s => s.day === today).reduce((a, s) => a + lei(s.amount, s.cur), 0);
+  if (!ms.cash) return {spentAll};
+  const pd = nextPayday(today), left = Math.max(1, daysBetween(today, pd));
+  const spentCash = ms.spends.filter(s => s.day === today && s.wallet === 'cash' && s.ts > ms.cash.at).reduce((a, s) => a + lei(s.amount, s.cur), 0);
+  const budget = (ms.cash.free + spentCash) / left;
+  return {pd, left, budget, spentCash, spentAll, leftToday: budget - spentCash, free: ms.cash.free};
+}
+function moneyMini() {
+  if (!data.money) return '';
+  const b = todayBudget(moneyState());
+  if (b.leftToday == null) return `<button class="card mini" data-goto="money">💰 Укажите, сколько у вас денег — посчитаю, сколько можно тратить в день →</button>`;
+  return `<button class="card mini" data-goto="money">💰 Сегодня можно ещё <b class="${b.leftToday < 0 ? 'neg' : 'pos'}">${fmtLei(b.leftToday)}</b>${b.spentAll ? ` · потрачено ${fmtLei(b.spentAll)}` : ''} <span class="muted">→</span></button>`;
+}
+function viewMoney() {
+  if (!data.money || !data.money.cats) return header('Деньги') + '<div class="card">Раздел появится после следующего обновления с компьютера.</div>';
+  const ms = moneyState();
+  let html = header('Деньги', `1 € = ${money(rate())} лей${data.money.eur_date ? ' · курс ЕЦБ на ' + esc(dmy(data.money.eur_date)) : ' · примерно'}`);
+  html += `<div class="seg">${[['today', 'Сегодня'], ['list', 'Траты'], ['jars', 'Копилки']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyToday(ms);
+  return html;
+}
+function moneyToday(ms) {
+  const b = todayBudget(ms), today = todayISO();
+  let h = '';
+  if (!ms.cash || cashEdit) {
+    h += `<div class="card"><b>💳 Сколько у вас сейчас денег?</b><div class="muted small" style="margin:6px 0 10px">Карта + наличные вместе, без копилок и Edenred. Один раз — дальше считаю сам: каждая трата вычитается.</div>
+      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cashEdit && ms.cash ? esc(ms.cash.free) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
+  } else {
+    h += `<div class="card money-hero"><div class="label">Можно потратить сегодня</div><div class="bignum ${b.leftToday < 0 ? 'neg' : 'pos'}">${fmtLei(b.leftToday)}</div>
+      <div class="muted small">≈ ${money(Math.round(b.leftToday / rate()))} € · из ${fmtLei(b.budget)} на день</div>
+      <div class="stat3" style="margin-top:12px"><div><b>${fmtLei(b.spentAll)}</b><span>потрачено сегодня</span></div><div><b>${fmtLei(b.free)}</b><span>на руках</span></div><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div>
+      <button class="linkbtn" id="cash-edit">✏️ Поправить «на руках» (сверить с банком)</button></div>`;
+  }
+  h += spendForm(ms);
+  const todays = ms.spends.filter(s => s.day === today).reverse();
+  if (todays.length) h += `<h2>Сегодня</h2><div class="card">${todays.map(s => spendRow(ms, s)).join('')}</div>`;
+  const planned = (data.days || []).filter(d => d.date >= today).flatMap(d => d.items.filter(it => it.amount != null).map(it => ({d, it})));
+  if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
+  return h;
+}
+function spendForm(ms) {
+  const cats = Object.entries(ms.cats);
+  return `<div class="card"><b>➕ Записать трату</b>
+    <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
+    <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно): шаурма, Bolt…" autocomplete="off">
+    <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'cash' ? 'on' : ''}" data-wallet="cash">💳 Карта / нал</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
+    <button class="btn" id="sp-save">Записать</button></div>`;
+}
+function spendRow(ms, s, withDay) {
+  const cat = ms.cats[s.cat] || s.cat;
+  return `<div class="row spend"><span><b>${esc(cat.split(' ')[0])}</b> ${esc(s.note || cat.split(' ').slice(1).join(' '))}${s.wallet === 'edenred' ? ' <small class="muted">· Edenred</small>' : ''}${s.pending ? ' <small class="muted">· ⏳</small>' : ''}${withDay ? `<br><small class="muted">${dmy(s.day)}</small>` : ''}</span><span><b class="amt">${money(s.amount)} ${esc(s.cur)}</b><button class="xbtn" data-del-spend="${esc(s.id)}" aria-label="Удалить">${delArmedId === s.id ? 'Удалить?' : '✕'}</button></span></div>`;
+}
+let delArmedId = null;
+function moneyList(ms) {
+  const today = todayISO();
+  moneyMonth = moneyMonth || today.slice(0, 7);
+  const months = [...new Set([today.slice(0, 7), ...ms.spends.map(s => s.day.slice(0, 7))])].sort().reverse().slice(0, 3);
+  const list = ms.spends.filter(s => s.day.slice(0, 7) === moneyMonth);
+  const total = list.reduce((a, s) => a + lei(s.amount, s.cur), 0);
+  const byCat = {};
+  for (const s of list) byCat[s.cat] = (byCat[s.cat] || 0) + lei(s.amount, s.cur);
+  const max = Math.max(1, ...Object.values(byCat));
+  const [y, m] = moneyMonth.split('-').map(Number);
+  const daysIn = moneyMonth === today.slice(0, 7) ? +today.slice(8) : new Date(Date.UTC(y, m, 0)).getUTCDate();
+  let h = `<div class="seg">${months.map(k => `<button data-mmonth="${k}" class="${moneyMonth === k ? 'on' : ''}">${MONTHS_NOM[+k.slice(5) - 1]}</button>`).join('')}</div>`;
+  h += `<div class="card money-hero"><div class="label">Потрачено за ${MONTHS_NOM[m - 1].toLowerCase()}</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} € · в среднем ${fmtLei(total / Math.max(1, daysIn))} в день · записей: ${list.length}</div></div>`;
+  if (list.length) {
+    h += `<h2>По категориям</h2><div class="card">` + Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="catrow"><div class="cr-top"><span>${esc(ms.cats[k] || k)}</span><b>${fmtLei(v)}</b></div><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('') + '</div>';
+    h += `<h2>Все траты</h2><div class="card">${list.slice().reverse().map(s => spendRow(ms, s, true)).join('')}</div>`;
+  } else h += `<div class="card empty">В этом месяце трат пока нет. Записать — во вкладке «Сегодня».</div>`;
+  return h;
+}
+function moneyJars(ms) {
+  const today = todayISO();
+  const total = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
+  let h = `<div class="card money-hero"><div class="label">Всего в копилках</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} €</div></div>`;
+  for (const j of ms.jars) {
+    const pct = j.goal ? Math.min(100, Math.round(j.saved / j.goal * 100)) : 0;
+    const rest = Math.max(0, (j.goal || 0) - j.saved);
+    let plan = '';
+    if (j.goal && rest <= 0) plan = '🎉 Цель собрана!';
+    else if (j.until && j.until > today) {
+      const months = Math.max(1, daysBetween(today, j.until) / 30.4);
+      plan = `до ${dmy(j.until)} · откладывать ≈ ${fmtLei(rest / months)} в месяц`;
+    } else if (j.until) plan = `срок ${dmy(j.until)} прошёл`;
+    h += `<div class="card jar"><div class="head2"><b>${esc(j.emoji || '🐷')} ${esc(j.name)}</b><span><b>${money(j.saved)}</b> <span class="muted">/ ${money(j.goal || 0)} лей</span></span></div>
+      <div class="bar big"><i style="width:${pct}%"></i></div><div class="muted small">${pct}% · осталось ${fmtLei(rest)}${plan ? ' · ' + plan : ''}</div>
+      ${j.why ? `<div class="why">${esc(j.why)}</div>` : ''}`;
+    if (jarForm && jarForm.id === j.id && (jarForm.mode === 'in' || jarForm.mode === 'out')) {
+      h += `<div class="amountrow" style="margin-top:10px"><input type="text" inputmode="decimal" id="jar-amount" placeholder="Сколько, лей"><button class="btn inline" id="jar-move-save">${jarForm.mode === 'in' ? 'Положить' : 'Взять'}</button></div><div class="muted small">${jarForm.mode === 'in' ? 'Эти деньги вычтутся из «на руках».' : 'Эти деньги добавятся к «на руках».'}</div><button class="linkbtn" id="jar-cancel">Отмена</button>`;
+    } else if (jarForm && jarForm.id === j.id && jarForm.mode === 'edit') {
+      h += jarFields(j) + `<button class="btn" id="jar-save">Сохранить</button><button class="btn ghost" id="jar-del">${jarDelArmed ? 'Точно удалить копилку? Нажмите ещё раз' : 'Удалить копилку'}</button><button class="btn ghost" id="jar-cancel">Отмена</button>`;
+    } else if (!j.pending) {
+      h += `<div class="acts3"><button data-jar="${esc(j.id)}" data-jar-act="in">＋ Положить</button><button data-jar="${esc(j.id)}" data-jar-act="out">－ Взять</button><button data-jar="${esc(j.id)}" data-jar-act="edit">✏️</button></div>`;
+    }
+    h += '</div>';
+  }
+  if (jarForm && jarForm.mode === 'new') h += `<div class="card"><b>🐷 Новая копилка</b>${jarFields({})}<button class="btn" id="jar-save">Создать</button><button class="btn ghost" id="jar-cancel">Отмена</button></div>`;
+  else h += `<button class="btn ghost" id="jar-new">＋ Новая копилка</button>`;
+  return h;
+}
+function jarFields(j) {
+  return `<div class="two"><div style="flex:0 0 70px"><label class="lbl">Значок</label><input type="text" id="jf-emoji" maxlength="4" value="${esc(j.emoji || '🐷')}"></div><div><label class="lbl">Название</label><input type="text" id="jf-name" maxlength="30" value="${esc(j.name || '')}" placeholder="Например: Ноутбук"></div></div>
+    <div class="two"><div><label class="lbl">Цель, лей</label><input type="text" inputmode="decimal" id="jf-goal" value="${esc(j.goal ?? '')}"></div><div><label class="lbl">К какой дате</label><input type="date" id="jf-until" value="${esc(j.until || '')}"></div></div>
+    <label class="lbl">На что и зачем</label><input type="text" id="jf-why" maxlength="200" value="${esc(j.why || '')}" placeholder="Например: поездка в августе">`;
+}
+
+/* ---------- Новости ---------- */
+function ago(ts) { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return `${Math.max(1, m)} мин назад`; const h = Math.round(m / 60); return h < 24 ? `${h} ч назад` : `${Math.round(h / 24)} дн назад`; }
+function viewNews() {
+  const N = data.news || {};
+  let html = header('Новости', 'обновляются раз в час, пока Mac включён');
+  const keys = Object.keys(N);
+  if (!keys.length) return html + '<div class="card empty">Новостей пока нет — компьютер пришлёт их со следующим обновлением.</div>';
+  for (const k of keys) {
+    const t = N[k];
+    html += `<h2>${esc(t.title)}</h2><div class="card">` + (t.items || []).map(x => `<a class="news" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><span class="nt">${esc(x.title)}</span><span class="muted small">${esc(x.source)} · ${esc(ago(x.ts))}</span></a>`).join('') + '</div>';
+  }
+  return html;
+}
+
+/* ---------- Дом: Samsung TV remote ---------- */
+const TV_MSG = {woke: '📺 Включаю телевизор… Через 5–10 секунд он проснётся.', 'fail:off': '📺 Телевизор не отвечает: он выключен из розетки или не в Wi-Fi.', 'fail:not_paired': '📺 Телевизор ещё не подключён — нужна настройка дома (один раз).'};
+async function sendNow(payload) {
+  if (!data || !data.topic) return false;
+  const m = {id: rid(), ts: Date.now(), ...payload};
+  const sent = readJSON('den:tvsent', []); sent.push(m.id); writeJSON('den:tvsent', sent.slice(-30));
+  try {
+    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    return true;
+  } catch { toast('Нет интернета — команда не ушла.'); return false; }
+}
+function viewHome() {
+  const tv = (data.home && data.home.tv) || {};
+  let html = header('Дом', tv.ready ? `📺 ${esc(tv.name || 'Телевизор Samsung')}` : 'пульт для телевизора Samsung');
+  if (!tv.ready) html += `<div class="card"><b>📺 Телевизор ещё не подключён</b><div class="muted" style="margin-top:6px">Нужно один раз, когда вы дома: включите телевизор и напишите Claude «телевизор включён». На экране телевизора появится окно — нажмите пультом «Разрешить».</div></div>`;
+  const b = (cmd, label, cls = '') => `<button class="rk ${cls}" data-tv="${cmd}" ${tv.ready ? '' : 'disabled'} aria-label="${esc(label)}">${label}</button>`;
+  html += `<div class="card remote">
+    <div class="rrow">${b('power', '⏻', 'power')}${b('source', '⇄ Вход')}</div>
+    <div class="rrow">${b('vol_down', '🔉 −')}${b('mute', '🔇')}${b('vol_up', '🔊 +')}</div>
+    <div class="dpad">${b('up', '▲', 'u')}${b('left', '◀', 'l')}${b('ok', 'OK', 'ok')}${b('right', '▶', 'r')}${b('down', '▼', 'd')}</div>
+    <div class="rrow">${b('back', '↩ Назад')}${b('home', '⌂ Меню')}</div>
+    <div class="rrow">${b('ch_down', 'Канал −')}${b('ch_up', 'Канал +')}</div>
+    <div class="rrow">${b('play', '▶ Пуск')}${b('pause', '⏸ Пауза')}</div>
+    <div class="rrow">${b('youtube', 'YouTube', 'app yt')}${b('netflix', 'Netflix', 'app nf')}</div></div>
+    <div class="muted small" style="padding:0 6px">Работает откуда угодно: команду принимает Mac дома и передаёт телевизору. Если Mac выключен — пульт не работает. Между нажатием и действием — около секунды.</div>`;
+  return html;
+}
+
 /* ---------- toast with «Отменить» ---------- */
 let toastTimer = null;
 function toast(text, actionText, action) {
@@ -501,6 +916,34 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.dataset.hide) { const h = readJSON(LS.hidden, []); h.push(b.dataset.hide); writeJSON(LS.hidden, h.slice(-30)); render(); return; }
+  if (b.dataset.goto) { setTab(b.dataset.goto); return; }
+  /* График */
+  if (b.dataset.mon) { const [y, m] = (schedMonth || todayISO().slice(0, 7)).split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + Number(b.dataset.mon), 1)); schedMonth = d.toISOString().slice(0, 7); render(); return; }
+  if (b.dataset.brush) { brush = brush === b.dataset.brush ? null : b.dataset.brush; if (!brush) flushPaint(); typeEdit = null; selDay = null; render(); return; }
+  if (b.dataset.cell) {
+    if (brush) paint(b.dataset.cell, brush === '-' ? null : brush);
+    else { selDay = selDay === b.dataset.cell ? null : b.dataset.cell; render(); }
+    return;
+  }
+  if (b.dataset.set) { paint(b.dataset.day, b.dataset.set === '-' ? null : b.dataset.set); flushPaint(); return; }
+  if (b.dataset.typeEdit) { typeEdit = {id: b.dataset.typeEdit}; typeDelArmed = false; render(); return; }
+  if (b.dataset.color) { typeEdit = {...typeEdit, color: b.dataset.color}; render(); return; }
+  /* Деньги */
+  if (b.dataset.mtab) { moneyTab = b.dataset.mtab; jarForm = null; cashEdit = false; render(); return; }
+  if (b.dataset.mmonth) { moneyMonth = b.dataset.mmonth; render(); return; }
+  if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
+  if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
+  if (b.dataset.wallet) { spendWallet = b.dataset.wallet; render(); return; }
+  if (b.dataset.sday) { spendDay = b.dataset.sday; render(); return; }
+  if (b.dataset.delSpend) {
+    const id = b.dataset.delSpend;
+    if (delArmedId !== id) { delArmedId = id; render(); setTimeout(() => { if (delArmedId === id) { delArmedId = null; render(); } }, 4000); return; }
+    delArmedId = null; sendMark({a: 'spend_del', ref: id}).then(() => { render(); toast('Трата удалена'); });
+    return;
+  }
+  if (b.dataset.jarAct) { jarForm = {id: b.dataset.jar, mode: b.dataset.jarAct}; jarDelArmed = false; render(); const f = $('#jar-amount') || $('#jf-name'); if (f && b.dataset.jarAct !== 'edit') f.focus(); return; }
+  /* Дом */
+  if (b.dataset.tv) { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 300); sendNow({a: 'tv', cmd: b.dataset.tv}); return; }
   switch (b.id) {
     case 'reload': case 'reload2': load(); pollAlive(); break;
     case 'push-on': enablePush(); break;
@@ -533,6 +976,84 @@ document.addEventListener('click', e => {
       }, () => toast('Нет доступа к буферу — вставьте ссылку в поле ниже.'));
       break;
     }
+    case 'type-new': typeEdit = {id: null}; brush = null; flushPaint(); render(); break;
+    case 'tf-cancel': typeEdit = null; render(); break;
+    case 'tf-save': {
+      const st = shiftState(), name = $('#tf-name').value.trim(), sv = $('#tf-s').value, ev = $('#tf-e').value, pay = num($('#tf-pay').value || '0');
+      if (!name) { toast('Напишите название смены.'); return; }
+      if ((sv && !ev) || (!sv && ev)) { toast('Укажите и начало, и конец — или оставьте оба пустыми.'); return; }
+      if (!(pay >= 0)) { toast('Оплата — число, например 355.'); return; }
+      const old = typeEdit.id ? typeOf(st, typeEdit.id) : null;
+      const tid = typeEdit.id || ('t' + rid().replace(/[^A-Za-z0-9]/g, '').slice(0, 8));
+      sendMark({a: 'shift_type', tid, name, s: sv, e: ev, pay, color: typeEdit.color || (old && old.color) || 'orange'});
+      typeEdit = null; brush = tid; render(); toast(old ? 'Сохранено' : `Смена «${name}» готова — нажимайте на дни`);
+      break;
+    }
+    case 'tf-del': {
+      const st = shiftState();
+      if (Object.values(st.days).includes(typeEdit.id)) { toast('Эта смена стоит в календаре. Сначала сотрите её с дней кисточкой «Стереть».'); return; }
+      if (!typeDelArmed) { typeDelArmed = true; render(); return; }
+      sendMark({a: 'shift_type_del', tid: typeEdit.id}); if (brush === typeEdit.id) brush = null; typeEdit = null; typeDelArmed = false; render();
+      break;
+    }
+    case 'fill-open': fillOpen = true; render(); break;
+    case 'fill-from-day': fillOpen = selDay || true; render(); { const f = $('#fill-go'); if (f) f.scrollIntoView({block: 'center'}); } break;
+    case 'fill-cancel': fillOpen = false; render(); break;
+    case 'fill-go': {
+      const from = $('#fill-from').value, pat = (document.querySelector('input[name=fill-pat]:checked') || {}).value || '4/2', tid = $('#fill-type').value, months = Number($('#fill-months').value);
+      if (!from || !tid) { toast('Выберите день и смену.'); return; }
+      const [w, o] = PATTERNS[pat];
+      const until = isoAdd(new Date(Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1 + months, +from.slice(8))).toISOString().slice(0, 10), -1);
+      flushPaint();
+      sendMark({a: 'shift_fill', from, until, pattern: [...Array(w).fill(tid), ...Array(o).fill(null)]});
+      fillOpen = false; schedMonth = from.slice(0, 7); render(); toast(`Готово: ${pat} с ${dmy(from)} по ${dmy(until)}`);
+      break;
+    }
+    case 'cash-edit': cashEdit = true; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
+    case 'cash-cancel': cashEdit = false; render(); break;
+    case 'cash-save': {
+      const v = num($('#cash-in').value);
+      if (!(v >= 0)) { toast('Напишите сумму числом, например 650.'); return; }
+      $('#cash-in').value = '';
+      sendMark({a: 'cash', amount: v}).then(() => { cashEdit = false; render(); toast(`Запомнил: на руках ${fmtLei(v)}`); });
+      break;
+    }
+    case 'sp-save': {
+      const v = num($('#sp-amount').value);
+      if (!(v > 0)) { toast('Напишите сумму, например 45.'); $('#sp-amount').focus(); return; }
+      const note = $('#sp-note').value.trim().slice(0, 80);
+      const day = spendDay === 'yest' ? isoAdd(todayISO(), -1) : todayISO();
+      $('#sp-amount').value = ''; $('#sp-note').value = '';
+      sendMark({a: 'spend', amount: v, cur: spendCur, cat: spendCat, note, wallet: spendWallet, day}).then(m => {
+        spendDay = 'today'; render();
+        toast(`Записано: ${money(v)} ${spendCur}`, 'Отменить', () => sendMark({a: 'spend_del', ref: m.id}).then(render));
+      });
+      break;
+    }
+    case 'jar-cancel': jarForm = null; jarDelArmed = false; render(); break;
+    case 'jar-new': jarForm = {mode: 'new'}; render(); { const f = $('#jf-name'); if (f) f.focus(); } break;
+    case 'jar-move-save': {
+      const v = num($('#jar-amount').value);
+      if (!(v > 0)) { toast('Напишите сумму, например 200.'); return; }
+      const j = moneyState().jars.find(x => x.id === jarForm.id);
+      if (jarForm.mode === 'out' && j && v > j.saved) { toast(`В копилке только ${fmtLei(j.saved)}.`); return; }
+      const n = jarForm.mode === 'in' ? v : -v;
+      sendMark({a: 'jar_move', jar: jarForm.id, n}).then(() => { jarForm = null; render(); toast(n > 0 ? `В «${j ? j.name : 'копилку'}» +${fmtLei(v)}` : `Из «${j ? j.name : 'копилки'}» взято ${fmtLei(v)}`); });
+      break;
+    }
+    case 'jar-save': {
+      const name = $('#jf-name').value.trim(), goal = num($('#jf-goal').value || '0');
+      if (!name) { toast('Напишите название копилки.'); return; }
+      if (!(goal >= 0)) { toast('Цель — число, например 5000.'); return; }
+      const f = {name, emoji: $('#jf-emoji').value.trim() || '🐷', goal, until: $('#jf-until').value || '', why: $('#jf-why').value.trim()};
+      sendMark(jarForm.mode === 'new' ? {a: 'jar_new', ...f} : {a: 'jar_edit', jar: jarForm.id, ...f}).then(() => { jarForm = null; render(); toast('Сохранено'); });
+      break;
+    }
+    case 'jar-del': {
+      if (!jarDelArmed) { jarDelArmed = true; render(); return; }
+      sendMark({a: 'jar_del', jar: jarForm.id}).then(() => { jarForm = null; jarDelArmed = false; render(); toast('Копилка удалена'); });
+      break;
+    }
     case 'keysave': {
       const m = ($('#keylink').value || '').match(/k=([A-Za-z0-9_-]{40,50})/);
       if (!m) { toast('В ссылке нет ключа. Скопируйте ссылку целиком.'); return; }
@@ -541,7 +1062,7 @@ document.addEventListener('click', e => {
     }
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } else flushPaint(); });
 window.addEventListener('online', () => { flush(); load(); });
 window.addEventListener('offline', () => { offline = true; renderBanners(); });
 setInterval(() => { if (document.visibilityState === 'visible') { load(); flush(); } }, 60e3);
