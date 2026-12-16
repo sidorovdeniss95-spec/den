@@ -331,7 +331,7 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'b696c96d8c';
+const VERSION = '3288dd0039';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1025,8 +1025,6 @@ function viewShifts() {
     const [a, b] = payPeriod(pd), p = payFor(st, a, b);
     return `<div class="row"><span><b>${pd === today ? 'Сегодня' : dmy(pd)}</b><br><small class="muted">за ${+a.slice(8)}–${+b.slice(8)} ${MONTHS_GEN[+b.slice(5, 7) - 1]}</small></span><span>${p.n ? `<b class="sum">≈ ${money(p.sum)} лей</b><br><small>${p.n} ${plural(p.n, 'смена', 'смены', 'смен')} · ≈ ${money(Math.round(p.sum / ((data.money && data.money.eur) || 5)))} €</small>` : '<small>смены не отмечены —<br>отметьте их в календаре</small>'}</span></div>`;
   }).join('') + `<div class="muted small" style="margin-top:8px">20-го платят за смены с 1 по 15 число, 10-го — с 16-го до конца прошлого месяца. Сумма = отмеченные смены × их оплата.</div></div>`;
-  const hw = Object.entries(st.days).filter(([d, id]) => st.hol[d] && (typeOf(st, id) || {}).s && d >= isoAdd(today, -30)).sort();
-  if (hw.length) html += `<h2>Работа в праздники</h2><div class="card">` + hw.map(([d]) => `<div class="row"><span><b>${dmy(d)}</b><br><small class="muted">${esc(st.hol[d])}</small></span><span>положен выходной<br>до ${dmy(isoAdd(d, 30))}</span></div>`).join('') + `<div class="muted small" style="margin-top:8px">По закону Румынии (статья 142 Трудового кодекса) за работу в госпраздник дают выходной в течение 30 дней, а если не дали — доплачивают не меньше +100%.</div></div>`;
   html += fillCard(st);
   html += `<h2>Ближайшие 14 дней</h2>` + weekList();
   return html;
