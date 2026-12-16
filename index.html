@@ -499,7 +499,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '397465a950';
+const VERSION = 'f819446e15';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -625,13 +625,19 @@ function when(ts) {
 const money = v => Number(v).toLocaleString('ru-RU', {maximumFractionDigits: 2});
 
 /* ---------- loading the day ---------- */
+// 17 Dec: iOS sometimes never settles a request made right before the app went to the background. Without a time limit
+// `flushing`/`loading` stayed true for good: taps (a question to Claude) waited in the queue until the app was killed.
+function fetchT(url, opts = {}, ms = 15000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  return fetch(url, {...opts, signal: c.signal}).finally(() => clearTimeout(t));
+}
 async function load() {
   if (loading) return;
   if (!localStorage.getItem(LS.key)) { render(); return; }
   loading = true; spin(true);
   let txt = null;
   try {
-    const r = await fetch('data.enc?t=' + Date.now(), {cache: 'no-store'});
+    const r = await fetchT('data.enc?t=' + Date.now(), {cache: 'no-store'}, 20000);
     if (!r.ok) throw new Error('http ' + r.status);
     txt = await r.text();
     offline = r.headers.get('x-den-offline') === '1';  // the service worker answered from its cache
@@ -682,7 +688,7 @@ function aliveTs() { return Math.max(Date.parse(data && data.built) || 0, Number
 function onPulse(ev) {
   if (!ev || ev.event !== 'message') return;
   if (ev.attachment && ev.attachment.url && ev.attachment.url.startsWith('https://ntfy.sh/') && (ev.attachment.size || 0) < 200000) {
-    fetch(ev.attachment.url, {cache: 'no-store'}).then(r => r.text()).then(t => onPulse({...ev, attachment: null, message: t})).catch(() => {});
+    fetchT(ev.attachment.url, {cache: 'no-store'}).then(r => r.text()).then(t => onPulse({...ev, attachment: null, message: t})).catch(() => {});
     return;
   }
   let m = {}; try { m = JSON.parse(ev.message); } catch {}
@@ -699,7 +705,7 @@ function onPulse(ev) {
 async function pollAlive() {
   if (!data || !data.topic) return;
   try {
-    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/json?poll=1&since=3h`, {cache: 'no-store'});
+    const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/json?poll=1&since=3h`, {cache: 'no-store'});
     const t = await r.text();
     t.trim().split('\n').filter(Boolean).forEach(line => { try { onPulse(JSON.parse(line)); } catch {} });
   } catch {}
@@ -731,7 +737,7 @@ async function flush() {
     for (const it of items) {
       if (it.sentAt && Date.now() - it.sentAt < RESEND) continue;
       try {
-        const r = await fetch('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'});
+        const r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: it.env, cache: 'no-store'});
         if (!r.ok) throw new Error('http ' + r.status);
         // mark exactly this tap as sent (by id), re-reading the queue: new taps may have arrived meanwhile
         const cur = readJSON(LS.queue, []);
@@ -1082,7 +1088,7 @@ function renderModal() {
   if (m.dataset.key === (key || '')) return;  // unchanged: keep what is being typed
   const keep = {}; m.querySelectorAll('input[id], textarea[id]').forEach(el => { keep[el.id] = el.value; });
   m.dataset.key = key || ''; m.hidden = !key;
-  m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'spend' ? spendForm(ms) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
+  m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
 function closeModal() { planOpen = null; planMoney = false; ideaOpen = false; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
@@ -1347,7 +1353,7 @@ function moneyToday(ms) {
       <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
     if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="mv-open">${ic('swap')}Снял наличные / положил на карту</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить карту и наличные с банком</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}План трат по зарплатам</button><button class="btn ghost" data-acc="revolut">${ic('doc')}Выписка Revolut: операции</button></div>`;
   }
-  if (!spendEdit) h += spendForm(ms);  // fixing a spend happens in the window
+  h += spendForm(ms);  // fixing a spend happens in the window (its own fields)
   h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="afford-out" id="afford-out">${affordText(ms, num(affordVal))}</div></div>`;
@@ -1375,12 +1381,12 @@ function affordText(ms, raw) {
   const jar = ms.jars.filter(j => j.saved >= short).sort((a, c) => a.saved - c.saved)[0];
   return `<span class="no">❌ Не хватит${eur}.</span><br>На руках ${fmtLei(b.free)}, не хватает ${fmtLei(short)}.${jar ? `<br>Если очень нужно — в копилке «${esc(jar.name)}» есть ${fmtLei(jar.saved)}, но тогда она отстанет от цели.` : ''}`;
 }
-function spendForm(ms) {
-  const cats = Object.entries(ms.cats), ed = spendEdit && ms.spends.find(x => x.id === spendEdit);
-  if (ed) return `<div class="card" id="spform"><b>Исправить трату</b><div class="muted small" style="margin-top:4px">${esc(dmy(ed.day))} · ${{edenred: 'Edenred', nal: 'наличные'}[ed.wallet] || 'карта'}. Новое заменит старое.</div>
-    <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+function spendForm(ms, edit) {
+  const cats = Object.entries(ms.cats), ed = edit && spendEdit && ms.spends.find(x => x.id === spendEdit);
+  if (ed) return `<div class="card" id="spedit"><b>Исправить трату</b><div class="muted small" style="margin-top:4px">${esc(dmy(ed.day))} · ${{edenred: 'Edenred', nal: 'наличные'}[ed.wallet] || 'карта'}. Новое заменит старое.</div>
+    <div class="amountrow"><input type="text" inputmode="decimal" id="se-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
-    <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно)" autocomplete="off">
+    <input type="text" id="se-note" maxlength="80" placeholder="На что (необязательно)" autocomplete="off">
     <button class="btn" id="sp-edit-save">Сохранить</button><button class="btn ghost" id="sp-edit-cancel">Отмена</button></div>`;
   return `<div class="card" id="spform"><b>Записать трату</b>
     <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
@@ -1533,7 +1539,7 @@ async function sendNow(payload) {
   const m = {id: rid(), ts: Date.now(), ...payload};
   const sent = readJSON('den:tvsent', []); sent.push(m.id); writeJSON('den:tvsent', sent.slice(-30));
   try {
-    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'});
+    const r = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body: await encryptMark(m), cache: 'no-store'}, 10000);
     if (!r.ok) throw new Error('http ' + r.status);
     return true;
   } catch { toast('Нет интернета — команда не ушла.'); return false; }
@@ -1826,7 +1832,7 @@ document.addEventListener('click', e => {
     if (!x) return;
     spendEdit = x.id; spendCur = x.cur; spendCat = x.cat;
     render();
-    $('#sp-amount').value = String(x.amount); $('#sp-note').value = x.note || '';
+    $('#se-amount').value = String(x.amount); $('#se-note').value = x.note || '';
     return;
   }
   const b = e.target.closest('button');
@@ -1906,12 +1912,11 @@ document.addEventListener('click', e => {
     case 'me': setTab('more'); break;
     case 'qa-income': incomeOpen = true; render(); { const f = $('#inc-in') || $('#cash-card'); if (f) f.focus(); else { moneyTab = 'today'; setTab('money'); } } break;
     case 'inc-cancel': incomeOpen = false; render(); break;
-    case 'sp-edit-cancel': spendEdit = null; render(); break;
+    case 'sp-edit-cancel': closeModal(); break;
     case 'sp-edit-save': {
-      const v = num($('#sp-amount').value), id = spendEdit;
-      if (!(v > 0)) { toast('Напишите сумму, например 45.'); $('#sp-amount').focus(); return; }
-      const note = $('#sp-note').value.trim().slice(0, 80);
-      $('#sp-amount').value = ''; $('#sp-note').value = '';
+      const v = num($('#se-amount').value), id = spendEdit;
+      if (!(v > 0)) { toast('Напишите сумму, например 45.'); $('#se-amount').focus(); return; }
+      const note = $('#se-note').value.trim().slice(0, 80);
       sendMark({a: 'spend_edit', ref: id, amount: v, cur: spendCur, cat: spendCat, note}).then(() => { spendEdit = null; render(); toast(`Исправлено: ${money(v)} ${spendCur}`); });
       break;
     }
@@ -2144,7 +2149,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'fx-in') { fxVal = e.target.value; const o = $('#fx-out'); if (o) o.innerHTML = fxText(); }
   if (e.target.id === 'afford-in') { affordVal = e.target.value; const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollAlive(); flush(); } else flushPaint(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (es && es.readyState === 2) { es = null; connectLive(); } load(); pollAlive(); flush(); } else flushPaint(); });
 window.addEventListener('online', () => { flush(); load(); });
 window.addEventListener('offline', () => { offline = true; renderBanners(); });
 setInterval(() => { if (document.visibilityState === 'visible') { load(); flush(); } }, 60e3);
