@@ -380,6 +380,11 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .hubc{--c:150,128,255;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
 .hubc .o{background:rgba(var(--c),.2)!important;color:rgb(var(--c))!important}
 .hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:150,128,255}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}
+.editnum.eden{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(240,138,138,.08);border:1px solid rgba(240,138,138,.22);color:var(--text);text-align:left}
+.editnum.eden .ek{font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}
+.editnum.eden .es{font-size:12px;color:var(--muted)}
+.editnum.eden b{font-size:16px;margin-left:auto;white-space:nowrap}
+.editnum.eden svg{width:15px;height:15px;color:var(--muted);flex:0 0 15px}
 .nowc{background:radial-gradient(90% 100% at 100% 0%,rgba(91,164,242,.22),transparent 60%),var(--card)}
 .ringcard .ring{width:104px;height:104px}
 .ringcard .ring .c{font-size:22px}
@@ -473,7 +478,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '12e3c6a0b3';
+const VERSION = '2f02141775';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1216,16 +1221,18 @@ function moneyState() {
   const C = M.cash;
   // c.card / c.nal: as the Mac counted them (null = never typed); *_at: when Denis last typed that figure
   const c = !C ? {card: null, nal: null, card_at: 0, nal_at: 0} : C.card !== undefined ? {card: C.card, nal: C.nal, card_at: C.card_at || 0, nal_at: C.nal_at || 0} : {card: C.free ?? C.amount, nal: null, card_at: C.at, nal_at: 0};
+  c.edenred = C && C.edenred != null ? C.edenred : null; c.edenred_at = (C && C.edenred_at) || 0;  // shown apart, never in the total
+  const EP = w => w === 'edenred' ? 'edenred' : POOL_OF(w);
   const add = (pool, x, ts) => { if (pool && c[pool] != null && (ts == null || ts > c[pool + '_at'])) c[pool] = Math.round((c[pool] + x) * 100) / 100; };
   for (const p of pending()) {  // taps the Mac has not counted yet
-    if (p.a === 'spend') { st.spends.push({...p, pending: true}); add(POOL_OF(p.wallet), -lei(p.amount, p.cur)); }
+    if (p.a === 'spend') { st.spends.push({...p, pending: true}); add(EP(p.wallet), -lei(p.amount, p.cur)); }
     if (p.a === 'spend_del') {
       const s = st.spends.find(x => x.id === p.ref);
-      if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); add(POOL_OF(s.wallet), lei(s.amount, s.cur), s.pending ? null : s.ts); }
+      if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); add(EP(s.wallet), lei(s.amount, s.cur), s.pending ? null : s.ts); }
     }
     if (p.a === 'spend_edit') {
       const x = st.spends.find(y => y.id === p.ref);
-      if (x) { add(POOL_OF(x.wallet), lei(x.amount, x.cur) - lei(p.amount, p.cur), x.pending ? null : x.ts); Object.assign(x, {amount: p.amount, cur: p.cur, cat: p.cat, note: p.note}); }
+      if (x) { add(EP(x.wallet), lei(x.amount, x.cur) - lei(p.amount, p.cur), x.pending ? null : x.ts); Object.assign(x, {amount: p.amount, cur: p.cur, cat: p.cat, note: p.note}); }
     }
     if (p.a === 'income') { st.incomes.push({...p, day: todayISO(new Date(p.ts)), pending: true}); add(p.to || 'card', lei(p.amount, p.cur)); }
     if (p.a === 'income_del') { const x = st.incomes.find(i => i.id === p.ref); if (x) { st.incomes = st.incomes.filter(i => i.id !== p.ref); add(x.to || 'card', -lei(x.amount, x.cur), x.pending ? null : x.ts); } }
@@ -1281,13 +1288,14 @@ function moneyToday(ms) {
       <button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
   } else if (cashEdit) {  // one figure: total, card or notes
     const k = cashEdit, cur = k === 'total' ? ms.cash.free : ms.cash[k];
-    h += `<div class="card"><b>${{total: 'Общий баланс', card: 'Сейчас на карте', nal: 'Сейчас наличными'}[k]}</b><div class="muted small" style="margin:6px 0 10px">${k === 'total' ? `Карта + наличные, без копилок. Наличные (${fmtP(ms.cash.nal)}) не трогаю — поменяется сумма на карте. ` : ''}Новое число заменит старое. Это поправка: доходом или тратой она не запишется.</div>
+    h += `<div class="card"><b>${{total: 'Общий баланс', card: 'Сейчас на карте', nal: 'Сейчас наличными', edenred: 'Сейчас на Edenred'}[k]}</b><div class="muted small" style="margin:6px 0 10px">${k === 'total' ? `Карта + наличные, без копилок. Наличные (${fmtP(ms.cash.nal)}) не трогаю — поменяется сумма на карте. ` : ''}Новое число заменит старое. Это поправка: доходом или тратой она не запишется.</div>
       <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cur == null ? '' : esc(String(Math.round(cur * 100) / 100))}"><button class="btn" id="cash-save">Сохранить</button><button class="btn ghost" id="cash-cancel">Отмена</button></div>`;
   } else {
     const hid = localStorage.getItem('den:hide') === '1';
     h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><button class="editnum bignum money-num" data-cedit="total" aria-label="Изменить общий баланс">${fmtLei(b.free)}<span class="pen">${ic('pencil')}</span></button>
       <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span> <span class="muted">· ${b.left} ${plural(b.left, 'день', 'дня', 'дней')} до ${dmy(b.pd)}</span></div>
-      <div class="stat3" style="margin-top:14px"><button class="editnum" data-cedit="card" aria-label="Изменить: на карте"><b class="money-num">${fmtP(ms.cash.card)}</b><span>на карте${ic('pencil')}</span></button><button class="editnum" data-cedit="nal" aria-label="Изменить: наличными"><b class="money-num">${fmtP(ms.cash.nal)}</b><span>наличными${ic('pencil')}</span></button><button class="editnum" data-mtab="jars" aria-label="Копилки"><b class="money-num">${fmtLei(inJars)}</b><span>в копилках ›</span></button></div></div>`;
+      <div class="stat3" style="margin-top:14px"><button class="editnum" data-cedit="card" aria-label="Изменить: на карте"><b class="money-num">${fmtP(ms.cash.card)}</b><span>на карте${ic('pencil')}</span></button><button class="editnum" data-cedit="nal" aria-label="Изменить: наличными"><b class="money-num">${fmtP(ms.cash.nal)}</b><span>наличными${ic('pencil')}</span></button><button class="editnum" data-mtab="jars" aria-label="Копилки"><b class="money-num">${fmtLei(inJars)}</b><span>в копилках ›</span></button></div>
+      <button class="editnum eden" data-cedit="edenred" aria-label="Изменить: Edenred"><span class="ek">🍽 Edenred</span><span class="es">только еда · не в балансе</span><b class="money-num">${fmtP(ms.cash.edenred)}</b>${ic('pencil')}</button></div>`;
     h += `<div class="mact"><button id="ma-add">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
     if (fxOpen) h += `<div class="card"><b>Обмен лей ↔ €</b><div class="muted small" style="margin:6px 0 10px">По курсу ЕЦБ: 1 € = ${money(rate())} лей${data.money.eur_date ? ' (на ' + esc(dmy(data.money.eur_date)) + ')' : ''}. Только посчитать — ничего не меняет.</div>
       <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
@@ -1696,6 +1704,7 @@ function accountsCard(ms) {
 
   h += `<button class="acc" data-cedit="card"><span class="brand" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта<small>${bank ? 'Revolut, леи · по выписке, дальше минус траты' : ms.cash && ms.cash.card != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('card')}</span></button>`;
   h += `<button class="acc" data-cedit="nal"><span class="brand" style="background:rgba(229,192,123,.12);color:var(--warn)">${ic('coin')}</span><span class="b">Наличные<small>${ms.cash && ms.cash.nal != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('nal')}</span></button>`;
+  h += `<button class="acc" data-cedit="edenred"><span class="brand" style="background:rgba(240,138,138,.12);color:#F08A8A">🍽</span><span class="b">Edenred<small>${ms.cash && ms.cash.edenred != null ? 'только на еду · в общий баланс не входит' : 'впишите сумму · в баланс не входит'}</small></span><span class="v money-num">${P('edenred')}</span></button>`;
   for (const a of A) {
     const main = a.has ? Object.entries(a.pockets || {})[0] : null;
     h += `<button class="acc" data-acc="${esc(a.id)}"><span class="brand" style="background:linear-gradient(160deg,#F4F4F7,#BFC3CF);color:#111">${esc(a.name.slice(0, 1))}</span><span class="b">${esc(a.name)}<small>${a.has ? 'по выписке на ' + esc(dmy(a.as_of.slice(0, 10))) : 'пришлите выписку →'}</small></span><span class="v money-num">${main ? fmtCur(main[1], main[0]) : ''}</span></button>`;
@@ -2004,7 +2013,7 @@ document.addEventListener('click', e => {
       }
       const was = cashEdit;
       $('#cash-in').value = '';
-      sendMark({a: 'cash', pool, amount: v}).then(() => { cashEdit = false; render(); toast(was === 'total' ? `Запомнил: всего ${fmtLei(moneyState().cash.free)}, на карте ${fmtLei(v)}` : `Запомнил: ${pool === 'card' ? 'на карте' : 'наличными'} ${fmtLei(v)}`); });
+      sendMark({a: 'cash', pool, amount: v}).then(() => { cashEdit = false; render(); toast(was === 'total' ? `Запомнил: всего ${fmtLei(moneyState().cash.free)}, на карте ${fmtLei(v)}` : `Запомнил: ${{card: 'на карте', nal: 'наличными', edenred: 'на Edenred'}[pool]} ${fmtLei(v)}`); });
       break;
     }
     case 'sp-save': {
