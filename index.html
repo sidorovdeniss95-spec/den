@@ -508,7 +508,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '64ab26d4ef';
+const VERSION = '57f00439ae';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -725,6 +725,7 @@ function afterData() {
   writeJSON(LS.local, local);
   connectLive();
   flush();
+  ptMigrate();
 }
 
 /* ---------- is the Mac alive? (pulse in ntfy «<topic>-v») ---------- */
@@ -1085,7 +1086,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del', 'list_add', 'list_edit', 'list_done', 'list_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del', 'list_add', 'list_edit', 'list_done', 'list_del', 'ptick']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -1638,16 +1639,33 @@ function spendRow(ms, s, withDay) {
 }
 let delArmedId = null;
 // 17 Dec, Denis: «бюджет почистим… поставим план трат: получу зарплату — куда мне надо пооткидывать». The plan made with him
-// on 14 Dec (page «Банк»); the Mac sends it as data.moneyPlan. Ticks live on this phone only (den:ptick).
+// on 14 Dec (page «Банк»); the Mac sends it as data.moneyPlan. Ticks (17 Dec) live on the Mac: tap `ptick {k, on}`, key = payday|kind|line name;
+// unsent ones are mirrored from the queue. Old phone-only ticks (den:ptick, key by line number) are sent once by ptMigrate.
 let budgetOpen = null;
 const PT_KEY = 'den:ptick';
-function ptRow(key, r, kind) {
-  const on = !!readJSON(PT_KEY, {})[key], neg = r.v < 0;
+function ptTicks() {
+  const t = new Set((data.moneyPlan || {}).ticks || []);
+  for (const p of pending()) if (p.a === 'ptick') { if (p.on) t.add(p.k); else t.delete(p.k); }
+  return t;
+}
+async function ptMigrate() {
+  const old = readJSON(PT_KEY, null), stops = (data.moneyPlan || {}).stops || [];
+  if (!old || !stops.length) return;
+  localStorage.removeItem(PT_KEY);
+  const have = ptTicks();
+  for (const k of Object.keys(old)) {
+    const [d, kind, i] = k.split('|'), s = stops.find(x => x.d === d && !x.ev), r = s && (s[kind] || [])[Number(i)];
+    if (r && !have.has(`${d}|${kind}|${r.n}`)) await sendMark({a: 'ptick', k: `${d}|${kind}|${r.n}`, on: true});
+  }
+}
+function ptRow(key, r, kind, ticks) {
+  const on = ticks.has(key), neg = r.v < 0;
   const name = kind === 'save' ? (neg ? `Взять из «${esc(r.n)}»` : `В «${esc(r.n)}»`) : esc(r.n);
   return `<div class="li pt${on ? ' done' : ''}"><button class="lchk" data-ptick="${esc(key)}" aria-label="${on ? 'Снять отметку' : 'Отметить'}">${on ? ic('check') : ''}</button><div class="lt"><b>${name}${r.ed ? ' <span class="edtag">Edenred</span>' : ''}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><span class="ptv money-num${neg ? ' neg' : ''}">${neg ? '+' : ''}${fmtLei(Math.abs(r.v))}</span></div>`;
 }
 function stopBody(s, next) {
-  const sec = (title, kind, rows) => rows.length ? `<div class="pth">${title}</div><div class="card lcard">${rows.map((r, i) => ptRow(`${s.d}|${kind}|${i}`, r, kind)).join('')}</div>` : '';
+  const ticks = ptTicks();
+  const sec = (title, kind, rows) => rows.length ? `<div class="pth">${title}</div><div class="card lcard">${rows.map(r => ptRow(`${s.d}|${kind}|${r.n}`, r, kind, ticks)).join('')}</div>` : '';
   const sum = rows => rows.reduce((a, r) => a + r.v, 0), lifeCard = s.life.filter(r => !r.ed);
   let h = sec('🐷 Отложить в копилки', 'save', s.save) + sec('💳 Оплатить сразу', 'spend', s.spend) + sec(`🍲 На жизнь${next ? ' до ' + esc(next.label) : ''}`, 'life', s.life);
   h += `<div class="card ptsum"><div class="row"><span>Копилки</span><b>${fmtLei(sum(s.save))}</b></div>${s.spend.length ? `<div class="row"><span>Оплатить</span><b>${fmtLei(sum(s.spend))}</b></div>` : ''}<div class="row"><span>На жизнь (с карты)</span><b>${fmtLei(sum(lifeCard))}</b></div><div class="row tot"><span>Зарплата</span><b>${fmtLei(s.income)}</b></div>${Math.abs(s.left) >= 1 ? `<div class="row"><span>${s.left > 0 ? 'Остаётся свободным' : 'Не хватает'}</span><b class="${s.left > 0 ? '' : 'neg'}">${fmtLei(Math.abs(s.left))}</b></div>` : `<div class="muted small" style="margin-top:6px">✓ Сходится до лея: вся зарплата разложена.</div>`}</div>`;
@@ -1660,8 +1678,8 @@ function budgetPlan() {
   const nextOf = s => pays[pays.indexOf(s) + 1];
   const evs = (a, b) => all.filter(e => e.ev && e.d >= a.d && (!b || e.d < b.d));
   const evRows = list => list.length ? `<div class="pth">🎉 Из копилок до следующей зарплаты</div><div class="card">${list.map(e => `<div class="row"><span>${esc(e.what)} <small class="muted">· ${esc(e.label)}${e.why ? ' · ' + esc(e.why) : ''}</small></span><span style="white-space:nowrap">${e.from.map(f => `${fmtLei(f.v)} из «${esc(f.n)}»`).join(', ')}</span></div>`).join('')}</div>` : '';
-  const ticks = readJSON(PT_KEY, {}), nRows = cur.save.length + cur.spend.length + cur.life.length;
-  const done = Object.keys(ticks).filter(k => k.startsWith(cur.d + '|')).length;
+  const nRows = cur.save.length + cur.spend.length + cur.life.length;
+  const done = [...ptTicks()].filter(k => k.startsWith(cur.d + '|')).length;
   const days = daysBetween(today, cur.d);
   let h = `<div class="card money-hero"><div class="label">Следующая зарплата · ${cur.d === today ? 'сегодня' : esc(dmy(cur.d)) + ` · через ${days} ${plural(days, 'день', 'дня', 'дней')}`}</div><div class="bignum">${fmtLei(cur.income)}</div><div class="muted small">≈ ${money(Math.round(cur.income / rate()))} € · ${esc(cur.what)}${cur.note ? ' · ' + esc(cur.note) : ''}</div>${done ? `<div class="muted small" style="margin-top:6px">Отмечено: ${done} из ${nRows}</div>` : ''}</div>`;
   h += `<div class="muted small" style="padding:0 6px 4px">Получили зарплату — разложите по списку и отмечайте кружком.</div>`;
@@ -2060,7 +2078,7 @@ document.addEventListener('click', e => {
   if (b.dataset.color) { typeEdit = {...typeEdit, color: b.dataset.color}; render(); return; }
   /* Деньги */
   if (b.dataset.mtab) { moneyTab = b.dataset.mtab; jarForm = null; cashEdit = false; render(); return; }
-  if (b.dataset.ptick) { const t = readJSON(PT_KEY, {}); if (t[b.dataset.ptick]) delete t[b.dataset.ptick]; else t[b.dataset.ptick] = 1; localStorage.setItem(PT_KEY, JSON.stringify(t)); render(); return; }
+  if (b.dataset.ptick) { const k = b.dataset.ptick; sendMark({a: 'ptick', k, on: !ptTicks().has(k)}).then(render); return; }
   if (b.dataset.bopen) { budgetOpen = budgetOpen === b.dataset.bopen ? null : b.dataset.bopen; render(); return; }
   if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
   if (b.dataset.acur) { affordCur = b.dataset.acur; render(); const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); return; }
