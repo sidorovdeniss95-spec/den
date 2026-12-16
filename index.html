@@ -419,7 +419,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '39a149619e';
+const VERSION = 'd171936506';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -638,9 +638,12 @@ async function sendMark(payload, id = rid()) {
   flush();
   return m;
 }
+let flushAgain = false;
 async function flush() {
-  if (flushing || !data || !data.topic) return;
-  flushing = true;
+  if (!data || !data.topic) return;
+  if (flushing) { flushAgain = true; return; }  // a tap made while sending goes right after, not a minute later
+  flushing = true; flushAgain = false;
+  let failed = false;
   try {
     const items = readJSON(LS.queue, []);
     for (const it of items) {
@@ -652,9 +655,9 @@ async function flush() {
         const cur = readJSON(LS.queue, []);
         const x = cur.find(y => y.id === it.id);
         if (x) { x.sentAt = Date.now(); writeJSON(LS.queue, cur); }
-      } catch { break; }  // no network: everything waits and goes later
+      } catch { failed = true; break; }  // no network: everything waits and goes later
     }
-  } finally { flushing = false; renderQueueBadge(); }
+  } finally { flushing = false; renderQueueBadge(); if (flushAgain && !failed) flush(); }
 }
 function setLocal(day, item, s, id) { const l = readJSON(LS.local, {}); l[day + '|' + item] = {s, id, ts: Date.now()}; writeJSON(LS.local, l); }
 function statusOf(day, item) {
@@ -922,7 +925,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -1195,43 +1198,54 @@ function weekList() {
 }
 
 /* ---------- Деньги: today, spending, jars ---------- */
-let moneyTab = 'today', spendCur = 'лей', spendCat = 'food', spendWallet = 'cash', spendDay = 'today', cashEdit = false, jarForm = null, jarDelArmed = false, moneyMonth = null;
+let moneyTab = 'today', spendCur = 'лей', spendCat = 'food', spendWallet = 'card', spendDay = 'today', cashEdit = false, jarForm = null, jarDelArmed = false, moneyMonth = null;
 const rate = () => (data.money && data.money.eur) || 5;
 const lei = (a, c) => c === '€' ? a * rate() : a;
 const fmtLei = v => money(Math.round(v)) + ' лей';
+// card and notes are kept apart (17 Dec): a spend comes off the pool it was paid from; Edenred is neither
+const POOL_OF = w => w === 'nal' ? 'nal' : w === 'edenred' ? null : 'card';  // 'cash' = before 17 Dec → card
 function moneyState() {
   const M = data.money || {};
-  const st = {spends: (M.spends || []).slice(), incomes: (M.incomes || []).slice(), jars: (M.jars || []).map(j => ({...j})), cash: M.cash ? {...M.cash} : null, cats: M.cats || {}};
-  let delta = 0;
-  for (const p of pending()) {
-    if (p.a === 'spend') { st.spends.push({...p, pending: true}); if (p.wallet === 'cash' && st.cash && p.ts > st.cash.at) delta -= lei(p.amount, p.cur); }
+  const st = {spends: (M.spends || []).slice(), incomes: (M.incomes || []).slice(), moves: (M.moves || []).slice(), jars: (M.jars || []).map(j => ({...j})), cash: null, cats: M.cats || {}};
+  const C = M.cash;
+  // c.card / c.nal: as the Mac counted them (null = never typed); *_at: when Denis last typed that figure
+  const c = !C ? {card: null, nal: null, card_at: 0, nal_at: 0} : C.card !== undefined ? {card: C.card, nal: C.nal, card_at: C.card_at || 0, nal_at: C.nal_at || 0} : {card: C.free ?? C.amount, nal: null, card_at: C.at, nal_at: 0};
+  const add = (pool, x, ts) => { if (pool && c[pool] != null && (ts == null || ts > c[pool + '_at'])) c[pool] = Math.round((c[pool] + x) * 100) / 100; };
+  for (const p of pending()) {  // taps the Mac has not counted yet
+    if (p.a === 'spend') { st.spends.push({...p, pending: true}); add(POOL_OF(p.wallet), -lei(p.amount, p.cur)); }
     if (p.a === 'spend_del') {
       const s = st.spends.find(x => x.id === p.ref);
-      if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); if (s.wallet === 'cash' && st.cash && s.ts > st.cash.at) delta += lei(s.amount, s.cur); }
+      if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); add(POOL_OF(s.wallet), lei(s.amount, s.cur), s.pending ? null : s.ts); }
     }
     if (p.a === 'spend_edit') {
       const x = st.spends.find(y => y.id === p.ref);
-      if (x) { if (x.wallet === 'cash' && st.cash && x.ts > st.cash.at) delta += lei(x.amount, x.cur) - lei(p.amount, p.cur); Object.assign(x, {amount: p.amount, cur: p.cur, cat: p.cat, note: p.note}); }
+      if (x) { add(POOL_OF(x.wallet), lei(x.amount, x.cur) - lei(p.amount, p.cur), x.pending ? null : x.ts); Object.assign(x, {amount: p.amount, cur: p.cur, cat: p.cat, note: p.note}); }
     }
-    if (p.a === 'income') { st.incomes.push({...p, day: todayISO(new Date(p.ts)), pending: true}); if (st.cash && p.ts > st.cash.at) delta += lei(p.amount, p.cur); }
-    if (p.a === 'income_del') { const x = st.incomes.find(i => i.id === p.ref); if (x) { st.incomes = st.incomes.filter(i => i.id !== p.ref); if (st.cash && x.ts > st.cash.at) delta -= lei(x.amount, x.cur); } }
-    if (p.a === 'cash') { st.cash = {amount: p.amount, at: p.ts, free: p.amount}; delta = 0; }
-    if (p.a === 'jar_move') { const j = st.jars.find(x => x.id === p.jar); if (j) { j.saved = Math.round((j.saved + p.n) * 100) / 100; if (st.cash && p.ts > st.cash.at) delta -= p.n; } }
+    if (p.a === 'income') { st.incomes.push({...p, day: todayISO(new Date(p.ts)), pending: true}); add(p.to || 'card', lei(p.amount, p.cur)); }
+    if (p.a === 'income_del') { const x = st.incomes.find(i => i.id === p.ref); if (x) { st.incomes = st.incomes.filter(i => i.id !== p.ref); add(x.to || 'card', -lei(x.amount, x.cur), x.pending ? null : x.ts); } }
+    if (p.a === 'cash') {
+      if (p.pool) { c[p.pool] = p.amount; c[p.pool + '_at'] = p.ts; }
+      else { c.card = p.amount; c.nal = 0; c.card_at = c.nal_at = p.ts; }
+    }
+    if (p.a === 'cash_move') { st.moves.push({...p, pending: true}); add(p.from, -lei(p.amount, p.cur)); add(p.to, lei(p.amount, p.cur)); }
+    if (p.a === 'cash_move_del') { const x = st.moves.find(y => y.id === p.ref); if (x) { st.moves = st.moves.filter(y => y.id !== p.ref); add(x.from, lei(x.amount, x.cur), x.pending ? null : x.ts); add(x.to, -lei(x.amount, x.cur), x.pending ? null : x.ts); } }
+    if (p.a === 'jar_move') { const j = st.jars.find(x => x.id === p.jar); if (j) { j.saved = Math.round((j.saved + p.n) * 100) / 100; add('card', -p.n); } }
     if (p.a === 'jar_new') st.jars.push({id: 'j-' + p.id.slice(0, 10), name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why, saved: p.saved || 0, pending: true});
     if (p.a === 'jar_edit') { const j = st.jars.find(x => x.id === p.jar); if (j) { Object.assign(j, {name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why}); if (p.saved != null) j.saved = p.saved; } }
     if (p.a === 'jar_del') st.jars = st.jars.filter(x => x.id !== p.jar);
   }
-  if (st.cash) st.cash.free = Math.round(((st.cash.free ?? st.cash.amount) + delta) * 100) / 100;
+  if (c.card != null || c.nal != null) st.cash = {...c, free: Math.round(((c.card || 0) + (c.nal || 0)) * 100) / 100};
   st.spends.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.ts - b.ts);
   return st;
 }
+const poolAt = (ms, s) => { const p = POOL_OF(s.wallet); return p && ms.cash && ms.cash[p] != null && s.ts > ms.cash[p + '_at']; };
 function nextPayday(t) { let d = isoAdd(t, 1); while (d.slice(8) !== '10' && d.slice(8) !== '20') d = isoAdd(d, 1); return d; }
 function todayBudget(ms) {
   const today = todayISO();
   const spentAll = ms.spends.filter(s => s.day === today).reduce((a, s) => a + lei(s.amount, s.cur), 0);
   if (!ms.cash) return {spentAll};
   const pd = nextPayday(today), left = Math.max(1, daysBetween(today, pd));
-  const spentCash = ms.spends.filter(s => s.day === today && s.wallet === 'cash' && s.ts > ms.cash.at).reduce((a, s) => a + lei(s.amount, s.cur), 0);
+  const spentCash = ms.spends.filter(s => s.day === today && poolAt(ms, s)).reduce((a, s) => a + lei(s.amount, s.cur), 0);
   const budget = (ms.cash.free + spentCash) / left;
   return {pd, left, budget, spentCash, spentAll, leftToday: budget - spentCash, free: ms.cash.free};
 }
@@ -1253,21 +1267,31 @@ function moneyToday(ms) {
   const b = todayBudget(ms), today = todayISO();
   let h = '';
   const inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
-  if (!ms.cash || cashEdit) {
-    const tot = cashEdit === 'total' && ms.cash;
-    h += `<div class="card"><b>${tot ? 'Общий баланс' : ms.cash ? 'Сколько денег на руках' : '💳 Сколько у вас сейчас денег?'}</b><div class="muted small" style="margin:6px 0 10px">${tot ? `Впишите, сколько у вас всего вместе с копилками. Копилки (${fmtLei(inJars)}) не трогаю — поменяется «на руках». Это поправка: доходом или тратой она не запишется.` : ms.cash ? 'Карта + наличные вместе, без копилок и Edenred. Новое число заменит старое. Это поправка: доходом или тратой она не запишется.' : 'Карта + наличные вместе, без копилок и Edenred. Один раз — дальше считаю сам: каждая трата вычитается.'}</div>
-      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${ms.cash && cashEdit ? esc(String(Math.round((tot ? ms.cash.free + inJars : ms.cash.free) * 100) / 100)) : ''}"><button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
+  const fmtP = v => v == null ? '—' : fmtLei(v);
+  if (!ms.cash || cashEdit === 'both') {  // first time (or «сверить с банком»): both figures at once
+    const c = ms.cash || {};
+    h += `<div class="card"><b>${ms.cash ? 'Сверить с банком и кошельком' : 'Сколько у вас сейчас денег?'}</b><div class="muted small" style="margin:6px 0 10px">${ms.cash ? 'Новые числа заменят старые. Это поправка: доходом или тратой она не запишется.' : 'Отдельно: сколько на карте и сколько наличными (без копилок и Edenred). Один раз — дальше считаю сам: трата вычитается оттуда, чем платили.'}</div>
+      <div class="two"><div><label class="lbl">На карте, лей</label><input type="text" inputmode="decimal" id="cash-card" placeholder="Например: 600" value="${ms.cash && c.card != null ? esc(String(c.card)) : ''}"></div><div><label class="lbl">Наличными, лей</label><input type="text" inputmode="decimal" id="cash-nal" placeholder="Например: 50" value="${ms.cash && c.nal != null ? esc(String(c.nal)) : ''}"></div></div>
+      <button class="btn" id="cash-save">Сохранить</button>${cashEdit ? '<button class="btn ghost" id="cash-cancel">Отмена</button>' : ''}</div>`;
+  } else if (cashEdit) {  // one figure: total, card or notes
+    const k = cashEdit, cur = k === 'total' ? ms.cash.free + inJars : ms.cash[k];
+    h += `<div class="card"><b>${{total: 'Общий баланс', card: 'Сейчас на карте', nal: 'Сейчас наличными'}[k]}</b><div class="muted small" style="margin:6px 0 10px">${k === 'total' ? `Сколько у вас всего вместе с копилками. Копилки (${fmtLei(inJars)}) и наличные (${fmtP(ms.cash.nal)}) не трогаю — поменяется сумма на карте. ` : ''}Новое число заменит старое. Это поправка: доходом или тратой она не запишется.</div>
+      <input type="text" inputmode="decimal" id="cash-in" placeholder="Например: 650" value="${cur == null ? '' : esc(String(Math.round(cur * 100) / 100))}"><button class="btn" id="cash-save">Сохранить</button><button class="btn ghost" id="cash-cancel">Отмена</button></div>`;
   } else {
     const hid = localStorage.getItem('den:hide') === '1';
     h += `<div class="card money-hero hero${hid ? ' hide' : ''}"><button class="eye" id="eye" aria-label="${hid ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hid ? 'eyeoff' : 'eye')}</button><div class="label">Общий баланс</div><button class="editnum bignum money-num" data-cedit="total" aria-label="Изменить общий баланс">${fmtLei(b.free + inJars)}<span class="pen">${ic('pencil')}</span></button>
-      <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span></div>
-      <div class="stat3" style="margin-top:14px"><button class="editnum" data-cedit="free" aria-label="Изменить: на руках"><b class="money-num">${fmtLei(b.free)}</b><span>на руках${ic('pencil')}</span></button><button class="editnum" data-mtab="jars" aria-label="Копилки"><b class="money-num">${fmtLei(inJars)}</b><span>в копилках ›</span></button><div><b>${b.left} ${plural(b.left, 'день', 'дня', 'дней')}</b><span>до ${dmy(b.pd)}</span></div></div></div>`;
+      <div class="delta ${b.leftToday < 0 ? 'neg' : 'pos'}">Можно потратить сегодня: <span class="money-num">${fmtLei(b.leftToday)}</span> <span class="muted">· ${b.left} ${plural(b.left, 'день', 'дня', 'дней')} до ${dmy(b.pd)}</span></div>
+      <div class="stat3" style="margin-top:14px"><button class="editnum" data-cedit="card" aria-label="Изменить: на карте"><b class="money-num">${fmtP(ms.cash.card)}</b><span>на карте${ic('pencil')}</span></button><button class="editnum" data-cedit="nal" aria-label="Изменить: наличными"><b class="money-num">${fmtP(ms.cash.nal)}</b><span>наличными${ic('pencil')}</span></button><button class="editnum" data-mtab="jars" aria-label="Копилки"><b class="money-num">${fmtLei(inJars)}</b><span>в копилках ›</span></button></div></div>`;
     h += `<div class="mact"><button id="ma-add">${ic('plus')}Добавить</button><button data-mtab="jars">${ic('up')}Перевести</button><button id="ma-fx" class="${fxOpen ? 'on' : ''}">${ic('swap')}Обмен</button><button id="ma-more" class="${moreOpen ? 'on' : ''}">${ic('more')}Ещё</button></div>`;
     if (fxOpen) h += `<div class="card"><b>Обмен лей ↔ €</b><div class="muted small" style="margin:6px 0 10px">По курсу ЕЦБ: 1 € = ${money(rate())} лей${data.money.eur_date ? ' (на ' + esc(dmy(data.money.eur_date)) + ')' : ''}. Только посчитать — ничего не меняет.</div>
       <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="fx-in" placeholder="Сумма" autocomplete="off" value="${esc(fxVal)}"><div class="seg small">${['лей', '€'].map(c => `<button data-fxcur="${c}" class="${fxCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div><div class="afford-out" id="fx-out">${fxText()}</div></div>`;
-    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Изменить «на руках» (сверить с банком)</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
+    if (moreOpen) h += `<div class="card sheet"><button class="btn ghost" id="qa-income2">${ic('up')}Пришли деньги (доход)</button><button class="btn ghost" id="mv-open">${ic('swap')}Снял наличные / положил на карту</button><button class="btn ghost" id="cash-edit">${ic('pencil')}Сверить карту и наличные с банком</button><button class="btn ghost" data-cedit="total">${ic('pencil')}Изменить общий баланс</button><button class="btn ghost" data-mtab="list">${ic('chart')}Бюджет: траты по категориям</button></div>`;
   }
-  if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат — прибавлю к «на руках». Сейчас на руках ${fmtLei(ms.cash.free)}.</div>
+  if (moveOpen && ms.cash) h += `<div class="card" id="mvform"><b>${moveDir === 'card' ? 'Снял наличные' : 'Положил наличные на карту'}</b><div class="seg small" style="margin:8px 0">${[['card', 'С карты → в наличные'], ['nal', 'Наличные → на карту']].map(([k, v]) => `<button data-mvdir="${k}" class="${moveDir === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="muted small" style="margin-bottom:8px">Всего денег не меняется — они просто переходят. Сейчас: на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
+    <input type="text" inputmode="decimal" id="mv-in" placeholder="Сколько, лей" autocomplete="off"><button class="btn" id="mv-save">Записать</button><button class="btn ghost" id="mv-cancel">Отмена</button></div>`;
+  if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат. Сейчас на карте ${fmtP(ms.cash.card)}, наличными ${fmtP(ms.cash.nal)}.</div>
+    <div class="chips" style="margin-bottom:8px"><button class="chipbtn ${incomeTo === 'card' ? 'on' : ''}" data-ito="card">💳 На карту</button><button class="chipbtn ${incomeTo === 'nal' ? 'on' : ''}" data-ito="nal">💵 Наличными</button></div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <input type="text" id="inc-note" maxlength="80" placeholder="Откуда (необязательно): зарплата, перевод…" style="margin-top:8px">
     <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
@@ -1282,7 +1306,7 @@ function moneyToday(ms) {
   if (planned.length) h += `<h2>По плану (из календаря)</h2><div class="card">${planned.map(({d, it}) => `<div class="row"><span>${esc(it.title)}</span><span>${d.date === today ? 'сегодня' : dmy(d.date)}</span></div>`).join('')}</div>`;
   return h;
 }
-let spendEdit = null, affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей', fxOpen = false, moreOpen = false, fxCur = 'лей', fxVal = '';
+let moveOpen = false, moveDir = 'card', incomeTo = 'card', spendEdit = null, affordCur = 'лей', affordVal = '', incomeOpen = false, incomeCur = 'лей', fxOpen = false, moreOpen = false, fxCur = 'лей', fxVal = '';
 function fxText() { const v = num(fxVal); if (!(v > 0)) return '<span class="muted">Впишите сумму.</span>'; return fxCur === 'лей' ? `${money(v)} лей = <b>${money(Math.round(v / rate() * 100) / 100)} €</b>` : `${money(v)} € = <b>${money(Math.round(v * rate() * 100) / 100)} лей</b>`; }
 function affordText(ms, raw) {
   if (!(raw > 0)) return '';
@@ -1302,7 +1326,7 @@ function affordText(ms, raw) {
 }
 function spendForm(ms) {
   const cats = Object.entries(ms.cats), ed = spendEdit && ms.spends.find(x => x.id === spendEdit);
-  if (ed) return `<div class="card" id="spform"><b>Исправить трату</b><div class="muted small" style="margin-top:4px">${esc(dmy(ed.day))} · ${ed.wallet === 'edenred' ? 'Edenred' : 'карта / нал'}. Новое заменит старое.</div>
+  if (ed) return `<div class="card" id="spform"><b>Исправить трату</b><div class="muted small" style="margin-top:4px">${esc(dmy(ed.day))} · ${{edenred: 'Edenred', nal: 'наличные'}[ed.wallet] || 'карта'}. Новое заменит старое.</div>
     <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
     <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно)" autocomplete="off">
@@ -1311,7 +1335,7 @@ function spendForm(ms) {
     <div class="amountrow"><input type="text" inputmode="decimal" id="sp-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-cur="${c}" class="${spendCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
     <div class="chips cats">${cats.map(([k, v]) => `<button class="chipbtn ${spendCat === k ? 'on' : ''}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>
     <input type="text" id="sp-note" maxlength="80" placeholder="На что (необязательно): шаурма, Bolt…" autocomplete="off">
-    <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'cash' ? 'on' : ''}" data-wallet="cash">💳 Карта / нал</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
+    <div class="chips" style="margin-top:10px"><button class="chipbtn ${spendWallet === 'card' ? 'on' : ''}" data-wallet="card">💳 Карта</button><button class="chipbtn ${spendWallet === 'nal' ? 'on' : ''}" data-wallet="nal">💵 Наличные</button><button class="chipbtn ${spendWallet === 'edenred' ? 'on' : ''}" data-wallet="edenred">🍽 Edenred</button><button class="chipbtn ${spendDay === 'today' ? 'on' : ''}" data-sday="today">Сегодня</button><button class="chipbtn ${spendDay === 'yest' ? 'on' : ''}" data-sday="yest">Вчера</button></div>
     <button class="btn" id="sp-save">Записать</button></div>`;
 }
 function spendRow(ms, s, withDay) {
@@ -1554,7 +1578,9 @@ const OFF_ACC = {t212: {name: 'Trading 212', l: 'T', bg: 'linear-gradient(160deg
 function accountsCard(ms) {
   const A = data.accounts || [];
   let h = `<h2>Мои счета</h2><div class="accl">`;
-  h += `<div class="acc" style="cursor:default"><span class="brand" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта + наличные<small>${ms.cash ? 'на руках, считаю сам' : 'впишите сумму выше'}</small></span><span class="v money-num">${ms.cash ? fmtLei(ms.cash.free) : '—'}</span></div>`;
+  const P = k => ms.cash && ms.cash[k] != null ? fmtLei(ms.cash[k]) : '—';
+  h += `<button class="acc" data-cedit="card"><span class="brand" style="background:rgba(98,210,162,.12);color:var(--ok)">${ic('wallet')}</span><span class="b">Карта<small>${ms.cash && ms.cash.card != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('card')}</span></button>`;
+  h += `<button class="acc" data-cedit="nal"><span class="brand" style="background:rgba(229,192,123,.12);color:var(--warn)">${ic('coin')}</span><span class="b">Наличные<small>${ms.cash && ms.cash.nal != null ? 'считаю сам · нажмите, чтобы поправить' : 'впишите сумму'}</small></span><span class="v money-num">${P('nal')}</span></button>`;
   for (const a of A) {
     const main = a.has ? Object.entries(a.pockets || {})[0] : null;
     h += `<button class="acc" data-acc="${esc(a.id)}"><span class="brand" style="background:linear-gradient(160deg,#F4F4F7,#BFC3CF);color:#111">${esc(a.name.slice(0, 1))}</span><span class="b">${esc(a.name)}<small>${a.has ? 'по выписке на ' + esc(dmy(a.as_of.slice(0, 10))) : 'пришлите выписку →'}</small></span><span class="v money-num">${main ? fmtCur(main[1], main[0]) : ''}</span></button>`;
@@ -1572,7 +1598,7 @@ function viewAcc() {
     return h + `<div class="card"><b>Как добавить ${esc(a.name)}</b><ol class="muted" style="padding-left:20px;margin:10px 0 0;line-height:1.6">
       <li>Откройте приложение ${esc(a.name)} → нажмите на счёт (баланс в лей).</li>
       <li>«•••» (Ещё) → «Выписка» → формат <b>Excel</b>, период — например, 3 месяца → получить.</li>
-      <li>«Поделиться» → «Сохранить в Файлы» → iCloud Drive → папка <b>«NEXUS — выписки»</b> → «Сохранить».</li>
+      <li>«Поделиться» → <b>AirDrop</b> → ваш Mac. (Или «Сохранить в Файлы» → iCloud Drive → папка «NEXUS — выписки», если в iCloud есть место.)</li>
       <li>Всё. Mac сам заметит файл, и минут через 10 здесь будут баланс и все операции.</li></ol>
       <div class="muted small" style="margin-top:10px">Доступа к банку у приложения нет: только то, что вы сохранили сами.</div></div>`;
   }
@@ -1589,7 +1615,7 @@ function viewAcc() {
     lastDay = d;
     return head + `<div class="row"><span>${esc(o.t || o.k)}${o.pending ? ' <small class="muted">· в обработке</small>' : ''}</span><span class="${o.a > 0 ? 'pos' : ''}" style="white-space:nowrap">${o.a > 0 ? '+' : ''}${fmtCur(o.a, o.c)}</span></div>`;
   }).join('') : '<div class="empty">В выписке нет операций.</div>') + `</div>`;
-  h += `<div class="muted small" style="padding:0 4px">Обновить: сохраните новую выписку в iCloud Drive → «NEXUS — выписки». Mac подхватит сам.</div>`;
+  h += `<div class="muted small" style="padding:0 4px">Обновить: пришлите новую выписку на Mac через AirDrop (или в iCloud Drive → «NEXUS — выписки»). Mac подхватит сам.</div>`;
   return h;
 }
 
@@ -1644,6 +1670,8 @@ document.addEventListener('click', e => {
   if (b.dataset.acur) { affordCur = b.dataset.acur; render(); return; }
   if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
   if (b.dataset.wallet) { spendWallet = b.dataset.wallet; render(); return; }
+  if (b.dataset.ito) { incomeTo = b.dataset.ito; render(); return; }
+  if (b.dataset.mvdir) { moveDir = b.dataset.mvdir; render(); return; }
   if (b.dataset.sday) { spendDay = b.dataset.sday; render(); return; }
   if (b.dataset.delSpend) {
     const id = b.dataset.delSpend;
@@ -1653,7 +1681,7 @@ document.addEventListener('click', e => {
   }
   if (b.id === 'eye') { localStorage.setItem('den:hide', localStorage.getItem('den:hide') === '1' ? '0' : '1'); render(); return; }
   if (b.id === 'ma-add') { spendEdit = null; render(); const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
-  if (b.dataset.cedit) { cashEdit = b.dataset.cedit; moreOpen = false; render(); const f = $('#cash-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); f.select(); } return; }
+  if (b.dataset.cedit) { cashEdit = b.dataset.cedit; moreOpen = false; moneyTab = 'today'; render(); const f = $('#cash-in') || $('#cash-' + b.dataset.cedit) || $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); f.select(); } return; }
   if (b.id === 'ma-fx') { fxOpen = !fxOpen; moreOpen = false; render(); const f = $('#fx-in'); if (f && fxOpen) f.focus(); return; }
   if (b.id === 'ma-more') { moreOpen = !moreOpen; fxOpen = false; render(); return; }
   if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
@@ -1687,7 +1715,7 @@ document.addEventListener('click', e => {
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'me': setTab('chat'); { const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Настройки')); if (h) h.scrollIntoView({block: 'start'}); } break;
-    case 'qa-income': moneyTab = 'today'; incomeOpen = true; setTab('money'); { const f = $('#inc-in') || $('#cash-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'qa-income': moneyTab = 'today'; incomeOpen = true; setTab('money'); { const f = $('#inc-in') || $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'inc-cancel': incomeOpen = false; render(); break;
     case 'sp-edit-cancel': spendEdit = null; render(); break;
     case 'sp-edit-save': {
@@ -1704,7 +1732,7 @@ document.addEventListener('click', e => {
       if (!ms.cash) { toast('Сначала впишите, сколько у вас денег сейчас.'); return; }
       const note = ($('#inc-note') ? $('#inc-note').value : '').trim().slice(0, 80);
       $('#inc-in').value = '';
-      sendMark({a: 'income', amount: v, cur: incomeCur, note}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur} записан`); });
+      sendMark({a: 'income', amount: v, cur: incomeCur, note, to: incomeTo}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur} записан`); });
       break;
     }
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
@@ -1800,15 +1828,40 @@ document.addEventListener('click', e => {
       fillOpen = false; schedMonth = from.slice(0, 7); render(); toast(`Готово: ${pat} с ${dmy(from)} по ${dmy(until)}`);
       break;
     }
-    case 'cash-edit': cashEdit = 'free'; moreOpen = false; render(); { const f = $('#cash-in'); if (f) f.focus(); } break;
+    case 'mv-open': moveOpen = true; moreOpen = false; render(); { const f = $('#mv-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'mv-cancel': moveOpen = false; render(); break;
+    case 'mv-save': {
+      const v = num($('#mv-in').value);
+      if (!(v > 0)) { toast('Напишите сумму, например 200.'); return; }
+      const to = moveDir === 'card' ? 'nal' : 'card';
+      $('#mv-in').value = '';
+      sendMark({a: 'cash_move', from: moveDir, to, amount: v}).then(m => { moveOpen = false; render(); toast(moveDir === 'card' ? `Снял ${fmtLei(v)}: карта → наличные` : `Положил ${fmtLei(v)} на карту`, 'Отменить', () => sendMark({a: 'cash_move_del', ref: m.id}).then(render)); });
+      break;
+    }
+    case 'cash-edit': cashEdit = 'both'; moreOpen = false; render(); { const f = $('#cash-card'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'cash-cancel': cashEdit = false; render(); break;
     case 'cash-save': {
-      let v = num($('#cash-in').value);
+      const ms = moneyState(), inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
+      if (!ms.cash || cashEdit === 'both') {
+        const rc = $('#cash-card').value.trim(), rn = $('#cash-nal').value.trim(), vc = num(rc), vn = num(rn);
+        if (!rc && !rn) { toast('Впишите хотя бы одно: сколько на карте или наличными.'); return; }
+        if ((rc && !(vc >= 0)) || (rn && !(vn >= 0))) { toast('Суммы — просто числа, например 600 и 50.'); return; }
+        const ms2 = [];
+        if (rc) ms2.push({a: 'cash', pool: 'card', amount: vc});
+        if (rn) ms2.push({a: 'cash', pool: 'nal', amount: vn});
+        (async () => { for (const x of ms2) await sendMark(x); cashEdit = false; render(); toast(`Запомнил: на карте ${rc ? fmtLei(vc) : '—'}, наличными ${rn ? fmtLei(vn) : '—'}`); })();
+        break;
+      }
+      let v = num($('#cash-in').value), pool = cashEdit === 'total' ? 'card' : cashEdit;
       if (!(v >= 0)) { toast('Напишите сумму числом, например 650.'); return; }
-      const ms = moneyState(), inJars = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0), tot = cashEdit === 'total' && ms.cash;
-      if (tot) { if (v < inJars) { toast(`Это меньше, чем в копилках (${fmtLei(inJars)}). Поправьте копилки во вкладке «Цели».`); return; } v = Math.round((v - inJars) * 100) / 100; }
+      if (cashEdit === 'total') {
+        const rest = inJars + (ms.cash.nal || 0);
+        if (v < rest) { toast(`Это меньше, чем в копилках и наличными (${fmtLei(rest)}). Поправьте их отдельно.`); return; }
+        v = Math.round((v - rest) * 100) / 100;
+      }
+      const was = cashEdit;
       $('#cash-in').value = '';
-      sendMark({a: 'cash', amount: v}).then(() => { cashEdit = false; render(); toast(tot ? `Запомнил: всего ${fmtLei(v + inJars)}, на руках ${fmtLei(v)}` : `Запомнил: на руках ${fmtLei(v)}`); });
+      sendMark({a: 'cash', pool, amount: v}).then(() => { cashEdit = false; render(); toast(was === 'total' ? `Запомнил: всего ${fmtLei(moneyState().cash.free + inJars)}, на карте ${fmtLei(v)}` : `Запомнил: ${pool === 'card' ? 'на карте' : 'наличными'} ${fmtLei(v)}`); });
       break;
     }
     case 'sp-save': {
