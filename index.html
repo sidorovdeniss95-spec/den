@@ -13,7 +13,6 @@
 <meta name="apple-mobile-web-app-title" content="NEXUS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="nexus-180.png">
-<link rel="icon" href="nexus-icon.svg" type="image/svg+xml">
 <link rel="icon" href="nexus-192.png" sizes="192x192">
 <title>NEXUS</title>
 <style>
@@ -332,7 +331,7 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '6115911208';
+const VERSION = 'b696c96d8c';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
