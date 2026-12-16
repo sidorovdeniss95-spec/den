@@ -378,6 +378,7 @@ body.modal-open{overflow:hidden}.toast{z-index:30}
 body.has-mic nav.tabs{right:80px;margin:0}
 #mic{position:fixed;right:12px;bottom:calc(13px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#A78BFA,#EC4899);box-shadow:0 10px 28px rgba(236,72,153,.45),0 0 0 1px rgba(255,255,255,.15) inset}
 #mic svg{width:26px;height:26px}#mic[hidden],body.typing #mic,body.modal-open #mic{display:none}body.typing.has-mic nav.tabs{right:12px}#mic:active{transform:scale(.94)}
+.vc-item{position:relative}.vc-item+.vc-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vc-n{position:absolute;right:0;top:0;width:24px;height:24px;border-radius:50%;background:rgba(236,72,153,.25);color:#F9A8D4;font-size:13px;font-weight:700;display:grid;place-items:center}.vc-item+.vc-item .vc-n{top:12px}
 .vc-out{margin-top:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.vc-out .r{display:flex;gap:10px;padding:4px 0;font-size:15px}.vc-out .r span{color:var(--muted);min-width:74px}
 .rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:15px;border:1px solid rgba(236,72,153,.5);background:rgba(236,72,153,.14);color:var(--text);font:inherit;font-size:16px;font-weight:600;margin-top:10px}.rec.on{background:rgba(236,72,153,.32)}.rec.on i{width:10px;height:10px;border-radius:50%;background:#EC4899;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
@@ -507,7 +508,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '15d8b81f23';
+const VERSION = '0802935a33';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1108,7 +1109,7 @@ function renderModal() {
   const m = $('#modal'); if (!m) return;
   const ms = data && data.money ? moneyState() : null, cash = !!(ms && ms.cash);
   const kind = !data || !localStorage.getItem(LS.key) ? '' : planOpen ? 'plan' : ideaOpen ? 'idea' : voiceOpen ? 'voice' : affordOpen && ms ? 'afford' : spendEdit && ms ? 'spend' : cashEdit && cash ? 'cash' : incomeOpen && cash ? 'income' : moveOpen && cash ? 'move' : '';
-  const key = kind && {plan: `plan|${planOpen}|${planMoney}|${planCur}`, idea: 'idea', voice: `voice|${voiceType}|${listening}`, afford: `afford|${affordCur}`, spend: `spend|${spendEdit}|${spendCur}|${spendCat}`, cash: `cash|${cashEdit}`, income: `income|${incomeTo}|${incomeCur}`, move: `move|${moveDir}`}[kind];
+  const key = kind && {plan: `plan|${planOpen}|${planMoney}|${planCur}`, idea: 'idea', voice: `voice|${listening}`, afford: `afford|${affordCur}`, spend: `spend|${spendEdit}|${spendCur}|${spendCat}`, cash: `cash|${cashEdit}`, income: `income|${incomeTo}|${incomeCur}`, move: `move|${moveDir}`}[kind];
   document.body.classList.toggle('modal-open', !!key);
   if (m.dataset.key === (key || '')) return;  // unchanged: keep what is being typed
   const keep = {}; m.querySelectorAll('input[id], textarea[id]').forEach(el => { keep[el.id] = el.value; });
@@ -1116,7 +1117,7 @@ function renderModal() {
   m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'voice' ? voiceForm() : kind === 'afford' ? affordForm(ms) : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
-function closeModal() { stopListen(); planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceType = null; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
+function closeModal() { stopListen(); planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceTypes = {}; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1419,7 +1420,7 @@ function spendForm(ms, edit) {
     <button class="btn" id="sp-save">Записать</button></div></div>`;
 }
 // 17 Dec, Denis: «как обычное айфоновское приложение» — the money forms open as a window over the page (no jumping)
-let affordOpen = false, voiceOpen = false, voiceText = '', voiceType = null, listening = false, recog = null;
+let affordOpen = false, voiceOpen = false, voiceText = '', listening = false, recog = null;
 function affordForm(ms) {
   return `<div class="card"><div class="mh">🤔 Потяну трату?<button class="mx" id="afford-close" aria-label="Закрыть">×</button></div><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="afford-in" placeholder="Например: 300" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-acur="${c}" class="${affordCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
@@ -1470,11 +1471,11 @@ function parseVoice(raw) {
   const at = w => new RegExp('^(?:' + w + ')' + E, 'i').test(head);
   r.type = at('иде[яюи]') ? 'idea'
     : at('задач[аиу]') ? 'task'
-    : /(потратил|потратила|заплатил|заплатила|трата|расход|купил|купила|отдал за)/.test(low) && r.amount ? 'spend'
+    : /(потратил|потратила|заплатил|заплатила|трат[аую]|расход|купил|купила|отдал за)/.test(low) && r.amount ? 'spend'
     : at('купить|покупк[аи]') && !r.s && !r.day ? 'shop'
     : at('надо|нужно|не забыть|сделать') && !r.s && !r.day ? 'task' : 'plan';
   if (r.type === 'spend') for (const [re, c] of V_CAT) if (re.test(low)) { r.cat = c; break; }
-  t = t.replace(/^\s*(?:иде[яюи]|задач[аиу]|план|трата|расход|напомни(?:\sмне)?|запиши|добавь|покупк[аи])\s*[:,.\-—]?\s*/i, ' ')
+  t = t.replace(/^\s*(?:(?:запиши(?:те)?|добавь(?:те)?|напомни(?:\sмне)?|сделай)\s+)?(?:иде[яюи]|задач[аиу]|план|трат[аую]|расход|покупк[аи]|запиши(?:те)?|добавь(?:те)?|напомни(?:\sмне)?)?\s*[:,.\-—]?\s*/i, ' ')
     .replace(/\s(?:я\s)?(?:потратил|потратила|заплатил|заплатила|купил|купила)\s(?:на\s|за\s)?/i, ' ').replace(/\s(?:на|за)\s*$/i, ' ');
   r.title = t.replace(/\s+/g, ' ').replace(/^[\s,.:\-—]+|[\s,.:\-—]+$/g, '');
   if (r.type === 'shop') r.title = r.title.replace(/^купить\s+/i, '');
@@ -1482,14 +1483,36 @@ function parseVoice(raw) {
   r.title = r.title.charAt(0).toUpperCase() + r.title.slice(1);
   return r;
 }
+// 17 Dec, Denis: «запиши трату 50 лей и завтра план посмотреть сериал» = two things. Cut the phrase only where the next part
+// starts like a request of its own (a command, a day, a time): «купить хлеб и молоко» stays one.
+const V_SEP = /\s*[,.;]\s*(?:(?:и|а|потом|ещё|еще|плюс)\s+)?|\s+(?:и|а ещё|а еще|ещё|еще|потом|плюс|а также)\s+/gi;
+const V_START = /^(?:запиши|добавь|напомни|трат[аую]|расход|потратил|заплатил|купил|план|иде[яюи]|задач[аиу]|надо|нужно|не забыть|купить|сегодня|завтра|послезавтра|вчера|через\s|во?\s+(?:понедельник|вторник|сред|четверг|пятниц|суббот|воскресень)|\d{1,2}\s+(?:янв|фев|мар|апр|ма[яй]|июн|июл|авг|сен|окт|ноя|дек)|в\s+\d{1,2}(?:[:.]\d{2})?(?:\s|$))/i;
+function splitVoice(text) {
+  const t = String(text || '').trim(), parts = [];
+  let from = 0, m;
+  V_SEP.lastIndex = 0;
+  while ((m = V_SEP.exec(t))) {
+    if (!m[0]) { V_SEP.lastIndex++; continue; }
+    const after = t.slice(m.index + m[0].length);
+    if (m.index > from && V_START.test(after)) { parts.push(t.slice(from, m.index)); from = m.index + m[0].length; }
+  }
+  parts.push(t.slice(from));
+  return parts.map(x => x.trim()).filter(Boolean).slice(0, 5);
+}
+let voiceTypes = {};
+function voiceItems() { return splitVoice(voiceText).map((x, i) => { const r = parseVoice(x); if (voiceTypes[i]) r.type = voiceTypes[i]; return r; }); }
 const V_TYPES = [['plan', '🗓 План'], ['spend', '💸 Трата'], ['idea', '💡 Идея'], ['task', '✅ Задача'], ['shop', '🛒 Купить']];
-function voiceParsed() { const r = parseVoice(voiceText); if (voiceType) r.type = voiceType; return r; }
 function voicePreview() {
   if (!voiceText.trim()) return '<span class="muted">Здесь появится, что я понял.</span>';
-  const r = voiceParsed(), ms = data.money ? moneyState() : null;
+  const items = voiceItems();
+  return (items.length > 1 ? `<div class="muted small" style="margin-bottom:8px">Понял ${items.length} ${plural(items.length, 'просьбу', 'просьбы', 'просьб')}:</div>` : '')
+    + items.map((r, i) => `<div class="vc-item">${items.length > 1 ? `<div class="vc-n">${i + 1}</div>` : ''}${voiceCard(r, i)}</div>`).join('');
+}
+function voiceCard(r, i) {
+  const ms = data.money ? moneyState() : null;
   const dayName = d => d === todayISO() ? 'сегодня' : d === isoAdd(todayISO(), 1) ? 'завтра' : d === isoAdd(todayISO(), -1) ? 'вчера' : wdShort(d) + ' · ' + dmy(d);
   const row = (k, v) => `<div class="r"><span>${k}</span><b>${v}</b></div>`;
-  let h = `<div class="chips" style="margin:0 0 8px">${V_TYPES.map(([k, v]) => `<button class="chipbtn ${r.type === k ? 'on' : ''}" data-vtype="${k}">${v}</button>`).join('')}</div>`;
+  let h = `<div class="chips" style="margin:0 0 8px">${V_TYPES.map(([k, v]) => `<button class="chipbtn ${r.type === k ? 'on' : ''}" data-vtype="${i}:${k}">${v}</button>`).join('')}</div>`;
   h += row(r.type === 'spend' ? 'На что' : 'Что', r.title ? esc(r.title) : '<span class="muted">—</span>');
   if (r.type === 'plan') h += row('Когда', esc(dayName(r.day || todayISO())) + (r.s ? ` · ${esc(r.s)}${r.e ? '–' + esc(r.e) : ''}` : ' · без времени'));
   if (r.type === 'plan' && r.amount) h += row('Сумма', `${money(r.amount)} ${esc(r.cur)}`);
@@ -1521,29 +1544,34 @@ function startListen() {
   } catch { voiceNoSR = true; return false; }
 }
 function stopListen() { if (recog) { try { recog.stop(); } catch {} } recog = null; listening = false; }
-async function voiceSave() {
-  const r = voiceParsed();
-  if (!r.title && r.type !== 'spend') { toast('Не расслышал, что добавить. Скажите ещё раз или впишите.'); return; }
-  let m, msg;
+function voiceMark(r) {  // one understood request → the tap that saves it, or why not
+  if (!r.title && r.type !== 'spend') return {err: 'не расслышал, что добавить'};
   if (r.type === 'plan') {
-    m = {a: 'plan_add', day: r.day || todayISO(), title: r.title.slice(0, 120)};
-    if (m.day < isoAdd(todayISO(), -7) || m.day > isoAdd(todayISO(), 400)) { toast('Дата слишком далеко — скажите ближе.'); return; }
+    const m = {a: 'plan_add', day: r.day || todayISO(), title: r.title.slice(0, 120)};
+    if (m.day < isoAdd(todayISO(), -7) || m.day > isoAdd(todayISO(), 400)) return {err: 'дата слишком далеко'};
     if (r.s) m.s = r.s; if (r.s && r.e) m.e = r.e;
     if (r.amount) { m.amount = r.amount; m.cur = r.cur; }
-    msg = `🗓 План: ${r.title}`;
-  } else if (r.type === 'spend') {
-    if (!(r.amount > 0)) { toast('Скажите сумму, например «45 лей».'); return; }
-    m = {a: 'spend', amount: r.amount, cur: r.cur, cat: r.cat, note: r.title.slice(0, 80), wallet: r.wallet, day: r.day === isoAdd(todayISO(), -1) ? r.day : todayISO()};
-    msg = `💸 Записано: ${money(r.amount)} ${r.cur}`;
-  } else {
-    m = {a: 'list_add', list: {idea: 'idea', task: 'task', shop: 'shop'}[r.type], text: r.title.slice(0, 160)};
-    msg = {idea: '💡 Идея сохранена', task: '✅ Задача добавлена', shop: '🛒 Добавил в покупки'}[r.type] + `: ${r.title}`;
+    return {m, msg: `🗓 ${r.title}`};
   }
-  stopListen(); voiceOpen = false; voiceText = ''; voiceType = null;
-  const sent = await sendMark(m);
-  if (m.a === 'plan_add' && m.day !== todayISO() && dayObj(m.day)) homeDay = m.day;
+  if (r.type === 'spend') {
+    if (!(r.amount > 0)) return {err: 'скажите сумму, например «45 лей»'};
+    return {m: {a: 'spend', amount: r.amount, cur: r.cur, cat: r.cat, note: r.title.slice(0, 80), wallet: r.wallet, day: r.day === isoAdd(todayISO(), -1) ? r.day : todayISO()}, msg: `💸 ${money(r.amount)} ${r.cur}`};
+  }
+  return {m: {a: 'list_add', list: {idea: 'idea', task: 'task', shop: 'shop'}[r.type], text: r.title.slice(0, 160)}, msg: {idea: '💡 ', task: '✅ ', shop: '🛒 '}[r.type] + r.title};
+}
+async function voiceSave() {
+  const items = voiceItems();
+  if (!items.length) { toast('Не расслышал, что добавить. Скажите ещё раз или впишите.'); return; }
+  const out = items.map(voiceMark), bad = out.findIndex(x => x.err);
+  if (bad >= 0) { toast(items.length > 1 ? `Просьба ${bad + 1}: ${out[bad].err}.` : out[bad].err.charAt(0).toUpperCase() + out[bad].err.slice(1) + '.'); return; }
+  stopListen(); voiceOpen = false; voiceText = ''; voiceTypes = {};
+  const sent = [];
+  for (const x of out) sent.push(await sendMark(x.m));
+  const plan = out.find(x => x.m.a === 'plan_add' && x.m.day !== todayISO() && dayObj(x.m.day));
+  if (plan) homeDay = plan.m.day;
   render();
-  toast(msg, m.a === 'spend' ? 'Отменить' : undefined, m.a === 'spend' ? () => sendMark({a: 'spend_del', ref: sent.id}).then(render) : undefined);
+  const one = out.length === 1 && out[0].m.a === 'spend';
+  toast(out.length > 1 ? `Сохранено ${out.length}: ${out.map(x => x.msg).join(' · ')}` : 'Сохранено: ' + out[0].msg, one ? 'Отменить' : undefined, one ? () => sendMark({a: 'spend_del', ref: sent[0].id}).then(render) : undefined);
 }
 function cashForm(ms) {
   let h = '';
@@ -2012,7 +2040,7 @@ document.addEventListener('click', e => {
   if (b.dataset.bopen) { budgetOpen = budgetOpen === b.dataset.bopen ? null : b.dataset.bopen; render(); return; }
   if (b.dataset.cur) { spendCur = b.dataset.cur; render(); return; }
   if (b.dataset.acur) { affordCur = b.dataset.acur; render(); const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); return; }
-  if (b.dataset.vtype) { voiceType = b.dataset.vtype; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); return; }
+  if (b.dataset.vtype) { const [i, k] = b.dataset.vtype.split(':'); voiceTypes[i] = k; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); return; }
   if (b.dataset.cat) { spendCat = b.dataset.cat; render(); return; }
   if (b.dataset.wallet) { spendWallet = b.dataset.wallet; render(); return; }
   if (b.dataset.ito) { incomeTo = b.dataset.ito; render(); return; }
@@ -2085,7 +2113,7 @@ document.addEventListener('click', e => {
     case 'idea-cancel': closeModal(); break;
     case 'qa-afford': affordOpen = true; render(); { const f = $('#afford-in'); if (f) f.focus(); } break;
     case 'afford-close': case 'vc-close': closeModal(); break;
-    case 'mic': voiceOpen = true; voiceText = ''; voiceType = null; render(); if (startListen()) renderModal(); else { const f = $('#vc-text'); if (f) f.focus(); } break;
+    case 'mic': voiceOpen = true; voiceText = ''; voiceTypes = {}; render(); if (startListen()) renderModal(); else { const f = $('#vc-text'); if (f) f.focus(); } break;
     case 'vc-rec': if (listening) { stopListen(); renderModal(); } else if (startListen()) renderModal(); break;
     case 'vc-save': voiceSave(); break;
     case 'idea-save': {
