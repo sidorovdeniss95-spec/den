@@ -357,9 +357,21 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .ht .k{font-size:13px;color:rgba(255,255,255,.62)}
 .ht .v{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ht .s{font-size:13px;color:rgba(var(--c),1);filter:brightness(1.35);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.ht.work{--c:150,128,255}.ht.task{--c:98,210,162}.ht.ev{--c:91,164,242}.ht.pay{--c:229,192,123}
+.ht.work{--c:139,92,246}.ht.idea{--c:236,72,153}.ht.ev{--c:251,113,133}.ht.pay{--c:251,146,60}
+/* 17 Dec, Denis: «тусклые… хочется ярче» → «Закат»: saturated fill, white text */
+.ht{border-color:rgba(var(--c),.65);background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(150deg,rgba(var(--c),.78),rgba(var(--c),.30) 75%),var(--card);box-shadow:0 12px 30px rgba(var(--c),.30)}
+.ht .o{background:rgba(255,255,255,.2);color:#fff}.ht .k{color:rgba(255,255,255,.85)}.ht .s{color:rgba(255,255,255,.9);filter:none}
+.ht .hr{position:absolute;top:12px;right:12px;width:50px;height:50px}.ht .hr svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ht .hr b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.ht .hr .arc{filter:drop-shadow(0 0 4px rgba(255,255,255,.7))}.ht .hr.anim .arc{animation:hrfill 1.1s cubic-bezier(.3,.7,.2,1) both}
+@keyframes hrfill{from{stroke-dashoffset:var(--full)}}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(4,5,9,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 12px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#modal[hidden]{display:none}#modal>.card{width:100%;max-width:520px;margin:0;border-color:rgba(150,128,255,.35);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:mpop .2s ease-out}
+#modal .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;font-weight:700}#modal .mx{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:20px;line-height:1}
+@keyframes mpop{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+body.modal-open{overflow:hidden}.toast{z-index:30}
 .ht:active{transform:scale(.97)}
-#qa-spend .o{color:#F08A8A;background:rgba(240,138,138,.16)}#qa-income .o{color:#62D2A2;background:rgba(98,210,162,.16)}#qa-plan .o{color:#A99CFF;background:rgba(150,128,255,.18)}#qa-note .o{color:#5BA4F2;background:rgba(91,164,242,.16)}
+#qa-spend .o{color:#FB7185}#qa-income .o{color:#FB923C}#qa-plan .o{color:#A78BFA}#qa-idea .o{color:#F472B6}
 .lform{display:flex;flex-direction:column;gap:10px}
 .lform label{display:flex;flex-direction:column;gap:6px}
 .lform .row2{display:flex;gap:10px}.lform .row2 .btn{flex:1;margin:0}
@@ -379,7 +391,7 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .due{font-size:13.5px;color:var(--muted)}.due.warn{color:#E5C07B}.due.bad{color:#F08A8A}
 .hubc{--c:150,128,255;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
 .hubc .o{background:rgba(var(--c),.2)!important;color:rgb(var(--c))!important}
-.hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:150,128,255}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}
+.hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:150,128,255}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}.hubc[data-tab=idea]{--c:236,72,153}.hubc[data-tab=task]{--c:139,92,246}
 .editnum.eden{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(240,138,138,.08);border:1px solid rgba(240,138,138,.22);color:var(--text);text-align:left}
 .editnum.eden .ek{font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}
 .editnum.eden .es{font-size:12px;color:var(--muted)}
@@ -474,11 +486,12 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>NEXUS работает только вертикально.<br>Поверните телефон.</div>
 <main id="view"><div class="splash"><img src="nexus-192.png" alt=""><div class="w">NEXUS</div><div class="s">Personal Hub</div></div></main>
+<div id="modal" hidden></div>
 <nav class="tabs" id="tabs" hidden></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '2f02141775';
+const VERSION = 'c25b15ebbc';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -537,7 +550,7 @@ const IC = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const NAV = [['today', 'home', 'Дом'], ['sched', 'cal', 'Графики'], ['money', 'wallet', 'Деньги'], ['hub', 'grid', 'Разделы'], ['chat', 'cloud', 'Cloud']];
-const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'acc'];  // pages inside «Разделы» / «Деньги»
+const SUBS = ['news', 'home', 'tech', 'subs', 'docs', 'shop', 'proj', 'idea', 'task', 'acc'];  // pages inside «Разделы» / «Деньги»
 const navOf = t => SUBS.includes(t) ? (t === 'acc' ? 'money' : 'hub') : t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -798,13 +811,15 @@ function render() {
   const focusId = v.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : null;
   const radio = v.querySelector('input[type=radio]:checked');
   const strip = $('#daystrip'), stripX = strip ? strip.scrollLeft : 0;
-  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewList, shop: viewList, proj: viewList, acc: viewAcc}[tab] || viewToday)();
+  v.innerHTML = ({today: viewToday, sched: viewSched, work: viewWork, money: viewMoney, hub: viewHub, chat: viewChat, news: viewNews, home: viewHome, tech: viewTech, subs: viewSubs, docs: viewList, shop: viewList, proj: viewList, idea: viewList, task: viewList, acc: viewAcc}[tab] || viewToday)();
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.dataset.fresh == null) el.value = val; }
   if (radio) { const r = v.querySelector(`input[type=radio][name="${radio.name}"][value="${radio.value}"]`); if (r) r.checked = true; }
   if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll: true}); }
   if (stripX && $('#daystrip')) $('#daystrip').scrollLeft = stripX;
   renderBanners();
   renderQueueBadge();
+  renderModal();
+  if (tab === 'today' && !ringShown) setTimeout(() => { ringShown = true; }, 1300);
 }
 function header(title, sub, back, right = '') {  // like the mockups: a bold title, no subtitle clutter, no refresh button (it lives in settings)
   return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
@@ -889,17 +904,24 @@ function nextUpcoming(iso) {  // the next timed thing after today: a shift or a 
   return null;
 }
 // 17 Dec, Denis: «пусто и не очень красиво… добавь цветов» → four colored tiles instead of the empty ring; each opens something
+// 17 Dec evening: the «Задачи» tile became «Идеи» with a ring = how many ideas are done; it opens Разделы → Идеи
+let ringShown = false;
+function ideaTile() {
+  const all = listState('idea'), n = all.length, d = all.filter(x => x.done).length, v = n ? d / n : 0;
+  const r = 20, c = 2 * Math.PI * r, off = (c * (1 - v)).toFixed(1);
+  const hr = `<span class="hr${ringShown ? '' : ' anim'}" style="--full:${c.toFixed(1)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle class="arc" cx="25" cy="25" r="${r}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}"${v > 0 ? '' : ' opacity="0"'}/></svg><b>${Math.round(v * 100)}%</b></span>`;
+  return `<button class="ht idea" data-tab="idea">${hr}<span class="o">${ic('bulb')}</span><span class="k">Идеи</span><span class="v">${n ? `${d} из ${n}` : 'Нет'}</span><span class="s">${n ? (d === n ? 'все сделаны 🎉' : 'сделано') : '+ записать идею'}</span></button>`;
+}
 function todayTiles(day) {
   const iso = day.date, items = planItems(day), shift = items.find(it => it.type === 'shift');
-  const todo = items.filter(it => it.type !== 'shift'), timed = todo.filter(it => !it.allday && it.time), tasks = todo.filter(it => it.allday || !it.time);
-  const tasksLeft = tasks.filter(it => !statusOf(iso, it.id)).length, hm = nowHM();
+  const todo = items.filter(it => it.type !== 'shift'), timed = todo.filter(it => !it.allday && it.time), hm = nowHM();
   const ns = nextShift(iso), nextEv = timed.find(it => it.time > hm && statusOf(iso, it.id) !== 'skip');
   const work = shift ? esc((day.label || 'Смена').replace(/^Смена\s*/, 'Смена ')) : 'Выходной';
   const workS = shift ? (statusOf(iso, shift.id) === 'done' ? 'отработал ✓' : 'сегодня работаешь') : ns ? `смена ${ns.d === isoAdd(iso, 1) ? 'завтра' : esc(wdShort(ns.d))}` : 'смен впереди нет';
   const p = payNext();
   return `<div class="ttiles">
     <button class="ht work" data-goto="sched"><span class="o">${ic('cal')}</span><span class="k">Работа</span><span class="v">${work}</span><span class="s">${workS}</span></button>
-    <button class="ht task" data-plan-new="${iso}"><span class="o">${ic('check')}</span><span class="k">Задачи</span><span class="v">${tasks.length ? `${tasksLeft} из ${tasks.length}` : 'Нет'}</span><span class="s">${tasks.length ? (tasksLeft ? 'осталось сделать' : 'всё сделано 🎉') : '+ добавить дело'}</span></button>
+    ${ideaTile()}
     <button class="ht ev" id="go-plan"><span class="o">${ic('bell')}</span><span class="k">События</span><span class="v">${timed.length ? timed.length + ' ' + plural(timed.length, 'событие', 'события', 'событий') : 'Нет'}</span><span class="s">${nextEv ? `в ${esc(nextEv.time)} · ${esc(nextEv.title)}` : timed.length ? 'на сегодня всё' : 'смотреть план'}</span></button>
     <button class="ht pay" data-goto="sched"><span class="o">${ic('coin')}</span><span class="k">Зарплата</span><span class="v">${p && p.n ? '≈ ' + fmtLei(p.sum) : '—'}</span><span class="s">${p ? (p.pd === iso ? 'сегодня' : dmy(p.pd)) + (p.n ? ` · ${p.n} ${plural(p.n, 'смена', 'смены', 'смен')}` : '') : 'отметьте смены'}</span></button></div>`;
 }
@@ -930,16 +952,15 @@ function viewToday() {
   html += `<h2>Быстрые действия</h2><div class="qas">
     <button class="qa" id="qa-spend"><span class="o">${ic('plus')}</span>Расход</button>
     <button class="qa" id="qa-income"><span class="o">${ic('up')}</span>Доход</button>
-    <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>Задача</button>
-    <button class="qa" id="qa-note"><span class="o">${ic('note')}</span>Заметка</button></div>`;
+    <button class="qa" id="qa-plan"><span class="o">${ic('check')}</span>План</button>
+    <button class="qa" id="qa-idea"><span class="o">${ic('bulb')}</span>Идея</button></div>`;
   // below the fold: the next 5 days and the picked day's plan
   html += `<h2>План</h2><div class="daystrip" id="daystrip">${[...Array(14)].map((_, i) => { const d = isoAdd(iso, i), o = dayObj(d); return o ? `<button class="dayc${d === day.date ? ' on' : ''}${o.kind === 'work' || planItems(o).length ? ' has' : ''}" data-hday="${d}" aria-label="${esc(o.title)}">${WD_SHORT[new Date(d + 'T12:00:00Z').getUTCDay()]}<b>${+d.slice(8)}</b><i></i></button>` : ''; }).join('')}</div>`;
   // the picked day right under the strip: what is planned + add to it (a meeting, anything — a sum is optional)
   const dname = isToday ? 'Сегодня' : day.date === isoAdd(iso, 1) ? 'Завтра' : esc(day.title);
   html += `<div class="card dayplan"><div class="head2"><b>${dname}</b><span class="muted small">${isToday || day.date === isoAdd(iso, 1) ? esc(day.title.replace(/^(\S+),/, (m, w) => w.slice(0, 2) + ',')) : ''}</span></div>`
     + (plans.length ? plans.map(it => itemRow(day, it)).join('') : `<div class="empty">${isToday ? 'На сегодня' : 'На этот день'} пока ничего нет.</div>`)
-    + (planOpen ? '' : `<button class="btn ghost" id="plan-new" data-plan-new="${day.date}">${ic('plus')}Добавить в план</button>`) + `</div>`;
-  if (planOpen) html += planForm(planOpen);
+    + `<button class="btn ghost" id="plan-new" data-plan-new="${day.date}">${ic('plus')}Добавить в план</button></div>`;
   if (day.note || spend) html += `<div class="card">${day.note ? `<div class="note" style="margin:0">${esc(day.note)}</div>` : ''}${spend ? `<div class="spendline"${day.note ? '' : ' style="margin:0"'}>Траты по плану: ${spend}</div>` : ''}</div>`;
   if (isToday) html += nowCard(day);
   for (const x of msgs.slice(-2)) html += `<div class="card msg"><button class="x" data-hide="${esc(x.ts)}" aria-label="Скрыть">×</button><div class="who">От Claude · ${esc(when(Date.parse(x.ts)))}</div><div>${esc(x.text)}</div></div>`;
@@ -1024,15 +1045,35 @@ function planItems(day) {
   return items.sort((a, b) => (a.allday ? 0 : 1) - (b.allday ? 0 : 1) || String(a.time || '').localeCompare(String(b.time || '')) || a.title.localeCompare(b.title));
 }
 function planForm(iso) {
-  return `<div class="card" id="plan-card"><b>Новый план</b>
+  return `<div class="card" id="plan-card"><div class="mh">Новый план<button class="mx" id="plan-cancel" aria-label="Закрыть">×</button></div>
     <label class="lbl">Что</label><input type="text" id="pl-title" maxlength="120" placeholder="Например: встреча с Костей, врач, позвонить маме" autocomplete="off">
     <label class="lbl">Когда</label><input type="date" id="pl-day" value="${esc(iso)}">
     <div class="two"><div><label class="lbl">Во сколько (можно пусто)</label><input type="time" id="pl-s"></div><div><label class="lbl">До (можно пусто)</label><input type="time" id="pl-e"></div></div>
     ${planMoney ? `<label class="lbl">Сумма, если это трата</label>
     <div class="amountrow"><input type="text" inputmode="decimal" id="pl-amount" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-pcur="${c}" class="${planCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>` : `<button class="linkbtn" id="pl-money">＋ Это трата — указать сумму</button>`}
     <div class="muted small" style="margin-top:8px">Работает и без интернета: план сразу появится здесь, а на компьютер уйдёт, когда будет связь. Напоминание придёт, только когда компьютер его получит.</div>
-    <button class="btn" id="plan-save">Сохранить</button><button class="btn ghost" id="plan-cancel">Отмена</button></div>`;
+    <button class="btn" id="plan-save">Сохранить</button></div>`;
 }
+// 17 Dec, Denis: «чтобы передо мной открывалось как окно» — «План» and «Идея» open in a window over the page
+let ideaOpen = false;
+function ideaForm() {
+  return `<div class="card" id="idea-card"><div class="mh">💡 Новая идея<button class="mx" id="idea-cancel" aria-label="Закрыть">×</button></div>
+    <label class="lbl">Идея</label><input type="text" id="id-text" maxlength="160" placeholder="Коротко: что пришло в голову" autocomplete="off">
+    <label class="lbl">Подробнее (можно пусто)</label><textarea id="id-note" rows="4" maxlength="1500" placeholder="Детали, ссылки, первый шаг"></textarea>
+    <div class="muted small" style="margin-top:8px">Сохранится в «Разделы» → «Идеи». Там её можно поправить или отметить сделанной.</div>
+    <button class="btn" id="idea-save">Сохранить</button></div>`;
+}
+function renderModal() {
+  const m = $('#modal'); if (!m) return;
+  const key = !data ? '' : planOpen ? `plan|${planOpen}|${planMoney}|${planCur}` : ideaOpen ? 'idea' : '';
+  document.body.classList.toggle('modal-open', !!key);
+  if (m.dataset.key === key) return;  // unchanged: keep what is being typed
+  const keep = {}; m.querySelectorAll('input[id], textarea[id]').forEach(el => { keep[el.id] = el.value; });
+  m.dataset.key = key; m.hidden = !key;
+  m.innerHTML = key ? (planOpen ? planForm(planOpen) : ideaForm()) : '';
+  for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
+}
+function closeModal() { planOpen = null; planMoney = false; ideaOpen = false; renderModal(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1158,7 +1199,7 @@ function dayCard(st, iso) {
   h += `<div class="chips" style="margin-top:10px">` + st.types.map(x => `<button class="chipbtn c-${esc(x.color)} ${t && t.id === x.id ? 'on' : ''}" data-set="${esc(x.id)}" data-day="${iso}">${esc(x.name)}</button>`).join('') + `<button class="chipbtn ${t ? '' : 'on'}" data-set="-" data-day="${iso}">Выходной</button></div>`;
   const its = planItems(d || {date: iso, items: []}).filter(it => it.type !== 'shift');
   if (its.length) h += '<ul class="plain">' + its.map(it => `<li><b>${it.allday ? '•' : esc(it.time)}</b> ${esc(it.title)}${it.pending ? ' ⏳' : ''} ${planDelBtn(it)}</li>`).join('') + '</ul>';
-  h += planOpen === iso ? planForm(iso) : `<button class="linkbtn" data-plan-new="${iso}">＋ План на этот день</button>`;
+  h += `<button class="linkbtn" data-plan-new="${iso}">＋ План на этот день</button>`;
   h += `<button class="linkbtn" id="fill-from-day">🔁 Повторить график с этого дня</button></div>`;
   return h;
 }
@@ -1580,9 +1621,11 @@ function viewHub() {
     ['home', 'house', 'Мой дом', tv.ready ? 'пульт телевизора · расходы' : 'пульт · расходы на дом'],
     ['tech', 'chip', 'Техника', 'Mac, iPhone, телевизор…'],
     ['subs', 'repeat', 'Подписки', 'траты на связь и подписки'],
+    ['task', 'check', 'Задачи', listHubSub('task')],
     ['shop', 'bag', 'Покупки', listHubSub('shop')],
     ['docs', 'doc', 'Документы', listHubSub('docs')],
     ['proj', 'folder', 'Проекты', listHubSub('proj')],
+    ['idea', 'bulb', 'Идеи', listHubSub('idea')],
   ];
   return header('Разделы') + `<div class="hub">${cards.map(([t, i, n, s]) => `<button class="hubc${s === 'пока пусто' ? ' soon' : ''}" data-tab="${t}"><span class="o">${ic(i)}</span><span><b>${n}</b><br><small>${s}</small></span></button>`).join('')}</div>`;
 }
@@ -1640,6 +1683,8 @@ function homeTop() {  // apartment card + Коммунальные / Аренд�
 const LIST_META = {
   shop: {title: 'Покупки', sub: 'отмечайте прямо в магазине', add: 'Что купить?', note: 'Сколько, какой — необязательно', until: '', doneTitle: 'Куплено', empty: 'Список пуст. Впишите, что купить, — в магазине отмечайте кружком.'},
   docs: {title: 'Документы', sub: 'сроки и где что лежит', add: 'Документ: паспорт, страховка, договор…', note: 'Номер, где лежит, что сделать', until: 'Действует до', doneTitle: 'Архив', empty: 'Добавьте документы со сроком — за 3 месяца до конца срок станет жёлтым, за месяц — красным.'},
+  task: {title: 'Задачи', sub: 'дела без времени — отмечайте кружком', add: 'Что сделать?', note: 'Подробнее — необязательно', until: '', doneTitle: 'Сделано', empty: 'Пока задач нет. Впишите, что нужно сделать, — потом отметите кружком слева.'},
+  idea: {title: 'Идеи', sub: 'всё, что пришло в голову', add: 'Идея', note: 'Подробнее — необязательно', until: '', doneTitle: 'Сделано', empty: 'Пока нет идей. Нажмите «Идея» на главном экране или впишите здесь.'},
   proj: {title: 'Проекты', sub: 'что делаю и какой следующий шаг', add: 'Название проекта', note: 'Следующий шаг', until: 'Срок (необязательно)', doneTitle: 'Готово', empty: 'Добавьте проект и следующий шаг — так ничего не потеряется.'},
 };
 let listEdit = null, listDelArmed = null;
@@ -1666,7 +1711,7 @@ function listForm(L, it) {
   return `<div class="lform${it ? ' edit' : ''}">
     <input type="text" id="${it ? 'le' : 'li'}-text" placeholder="${esc(M.add)}" maxlength="160" autocomplete="off" value="${esc(e.text || '')}">
     ${M.until ? `<label class="small muted">${esc(M.until)}<input type="date" id="${it ? 'le' : 'li'}-until" value="${esc(e.until || '')}"></label>` : ''}
-    ${L !== 'shop' || it ? `<textarea id="${it ? 'le' : 'li'}-note" rows="2" maxlength="1500" placeholder="${esc(M.note)}">${esc(e.note || '')}</textarea>` : ''}
+    ${(L !== 'shop' && L !== 'task') || it ? `<textarea id="${it ? 'le' : 'li'}-note" rows="2" maxlength="1500" placeholder="${esc(M.note)}">${esc(e.note || '')}</textarea>` : ''}
     ${it ? `<div class="row2"><button class="btn" id="le-save">Сохранить</button><button class="btn ghost" id="le-cancel">Отмена</button></div><button class="btn ghost danger" id="le-del">${listDelArmed === it.id ? 'Точно удалить? Нажмите ещё раз' : 'Удалить'}</button>`
       : `<button class="btn" id="li-add">${ic('plus')}Добавить</button>`}</div>`;
 }
@@ -1676,17 +1721,19 @@ function listRow(L, it) {
 }
 function viewList() {
   const L = tab, M = LIST_META[L], items = listState(L);
-  const sorted = items.slice().sort((a, b) => L === 'docs' ? (a.until || '9999').localeCompare(b.until || '9999') : a.ts - b.ts);
+  const sorted = items.slice().sort((a, b) => L === 'docs' ? (a.until || '9999').localeCompare(b.until || '9999') : L === 'idea' ? b.ts - a.ts : a.ts - b.ts);
   const open = sorted.filter(x => !x.done), done = sorted.filter(x => x.done);
   let h = header(M.title, M.sub, 'hub');
   h += `<div class="card">${listForm(L)}</div>`;
   h += open.length ? `<div class="card lcard">${open.map(it => listRow(L, it)).join('')}</div>` : `<div class="card empty">${esc(M.empty)}</div>`;
-  if (done.length) h += `<h2>${esc(M.doneTitle)} · ${done.length}</h2><div class="card lcard">${done.map(it => listRow(L, it)).join('')}${L === 'shop' ? `<button class="linkbtn" id="lclear">Убрать купленное</button>` : ''}</div>`;
+  if (done.length) h += `<h2>${esc(M.doneTitle)} · ${done.length}</h2><div class="card lcard">${done.map(it => listRow(L, it)).join('')}${L === 'shop' || L === 'task' ? `<button class="linkbtn" id="lclear">${L === 'shop' ? 'Убрать купленное' : 'Убрать сделанное'}</button>` : ''}</div>`;
   return h;
 }
 function listHubSub(L) {
   const it = listState(L), open = it.filter(x => !x.done);
-  if (!it.length) return {shop: 'список покупок', docs: 'сроки документов', proj: 'дела и следующий шаг'}[L];
+  if (!it.length) return {shop: 'список покупок', docs: 'сроки документов', proj: 'дела и следующий шаг', idea: 'записывайте мысли', task: 'дела без времени'}[L];
+  if (L === 'task') return open.length ? `${open.length} ${plural(open.length, 'задача', 'задачи', 'задач')}` : 'всё сделано ✓';
+  if (L === 'idea') { const d = it.length - open.length; return `${it.length} ${plural(it.length, 'идея', 'идеи', 'идей')}${d ? ` · ${d} сделано` : ''}`; }
   if (L === 'shop') return open.length ? `${open.length} купить` : 'всё куплено ✓';
   if (L === 'docs') { const soon = open.filter(x => x.until && daysBetween(todayISO(), x.until) <= 90).length; return `${open.length} ${plural(open.length, 'документ', 'документа', 'документов')}${soon ? ` · ${soon} скоро истекает` : ''}`; }
   return `${open.length} в работе`;
@@ -1755,6 +1802,7 @@ function toast(text, actionText, action) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  if (e.target.id === 'modal') { closeModal(); return; }
   const se = e.target.closest('[data-edit-spend]');
   if (se) {
     const x = moneyState().spends.find(y => y.id === se.dataset.editSpend);
@@ -1821,7 +1869,7 @@ document.addEventListener('click', e => {
   if (b.dataset.hday) { homeDay = b.dataset.hday === todayISO() ? null : b.dataset.hday; planOpen = null; render(); return; }
   if (b.dataset.jarAct) { jarForm = {id: b.dataset.jar, mode: b.dataset.jarAct}; jarDelArmed = false; render(); const f = $('#jar-amount') || $('#jf-name'); if (f && b.dataset.jarAct !== 'edit') f.focus(); return; }
   /* Планы */
-  if (b.dataset.planNew) { planOpen = b.dataset.planNew; homeDay = planOpen === todayISO() ? null : homeDay; render(); const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
+  if (b.dataset.planNew) { planOpen = b.dataset.planNew; ideaOpen = false; homeDay = planOpen === todayISO() ? null : homeDay; render(); const f = $('#pl-title'); if (f) f.focus(); return; }
   if (b.dataset.pcur) { planCur = b.dataset.pcur; render(); return; }
   if (b.dataset.planDel) {
     const ref = b.dataset.planDel;
@@ -1859,7 +1907,17 @@ document.addEventListener('click', e => {
       sendMark({a: 'income', amount: v, cur: incomeCur, note, to: incomeTo}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur} записан`); });
       break;
     }
-    case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
+    case 'qa-idea': planOpen = null; ideaOpen = true; renderModal(); { const f = $('#id-text'); if (f) f.focus(); } break;
+    case 'idea-cancel': closeModal(); break;
+    case 'idea-save': {
+      const t = ($('#id-text').value || '').trim(), n = ($('#id-note').value || '').trim();
+      if (!t) { toast('Напишите идею хотя бы парой слов.'); $('#id-text').focus(); return; }
+      const m = {a: 'list_add', list: 'idea', text: t};
+      if (n) m.note = n;
+      ideaOpen = false;
+      sendMark(m).then(() => { render(); toast('💡 Идея сохранена — «Разделы» → «Идеи»'); });
+      break;
+    }
     case 'bell': if (pushState() === 'off') { enablePush(); } else { setTab('chat'); const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Уведомления')); if (h) h.scrollIntoView({block: 'start'}); } break;
     case 'li-add': {
       const L = tab, M = LIST_META[L], t = ($('#li-text').value || '').trim();
@@ -1869,7 +1927,7 @@ document.addEventListener('click', e => {
       if (n && n.value.trim()) m.note = n.value.trim();
       if (u && u.value) m.until = u.value;
       $('#li-text').value = ''; if (n) n.value = ''; if (u) u.value = '';
-      sendMark(m).then(() => { render(); toast(`Добавил: ${t}`); const f = $('#li-text'); if (f && L === 'shop') f.focus(); });
+      sendMark(m).then(() => { render(); toast(`Добавил: ${t}`); const f = $('#li-text'); if (f && (L === 'shop' || L === 'task')) f.focus(); });
       break;
     }
     case 'le-cancel': listEdit = null; listDelArmed = null; render(); break;
@@ -1887,11 +1945,11 @@ document.addEventListener('click', e => {
       if (listDelArmed !== listEdit) { listDelArmed = listEdit; render(); break; }
       { const ref = listEdit; listEdit = null; listDelArmed = null; sendMark({a: 'list_del', ref}).then(() => { render(); toast('Удалил'); }); }
       break;
-    case 'lclear': (async () => { for (const it of listState('shop').filter(x => x.done)) await sendMark({a: 'list_del', ref: it.id}); render(); toast('Купленное убрал'); })(); break;
+    case 'lclear': { const L = tab; (async () => { for (const it of listState(L).filter(x => x.done)) await sendMark({a: 'list_del', ref: it.id}); render(); toast(L === 'shop' ? 'Купленное убрал' : 'Сделанное убрал'); })(); } break;
     case 'go-plan': homeDay = null; render(); { const el = $('.dayplan'); if (el) el.scrollIntoView({block: 'center', behavior: 'smooth'}); } break;
-    case 'qa-plan': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
-    case 'plan-new': planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
-    case 'plan-cancel': planOpen = null; planMoney = false; render(); break;
+    case 'qa-plan': ideaOpen = false; planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
+    case 'plan-new': ideaOpen = false; planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
+    case 'plan-cancel': closeModal(); break;
     case 'pl-money': planMoney = true; render(); { const f = $('#pl-amount'); if (f) f.focus(); } break;
     case 'plan-save': {
       const title = $('#pl-title').value.trim(), day = $('#pl-day').value, ps = $('#pl-s').value, pe = $('#pl-e').value, raw = $('#pl-amount') ? $('#pl-amount').value.trim() : '';
@@ -2093,7 +2151,7 @@ document.addEventListener('focusout', () => setTimeout(() => document.body.class
 const MAIN_TABS = NAV.map(n => n[0]);
 function noSwipe(el) {
   if (!el || !el.closest) return true;
-  if (el.closest('input,textarea,select,svg.area,.daystrip,.chips,.seg,.cal,.brushes,.rk,.tpad,nav.tabs,.toast,#rot')) return true;
+  if (el.closest('#modal,input,textarea,select,svg.area,.daystrip,.chips,.seg,.cal,.brushes,.rk,.tpad,nav.tabs,.toast,#rot')) return true;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const o = getComputedStyle(n).overflowX;
     if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
