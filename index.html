@@ -419,7 +419,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'd171936506';
+const VERSION = '88428450a4';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1260,7 +1260,7 @@ function viewMoney() {
   const ms = moneyState();
   let html = header('Деньги');
   html += `<div class="seg">${[['today', 'Обзор'], ['accs', 'Счета'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyTab === 'accs' ? accountsCard(ms) + `<div class="muted small" style="padding:4px 6px">Revolut — по выписке, которую вы сохраняете в iCloud «NEXUS — выписки». Остальные счета появятся, когда будут их данные.</div>` : moneyToday(ms);
+  html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyTab === 'accs' ? accountsCard(ms) + `<div class="muted small" style="padding:4px 6px">Revolut — по выписке (PDF или Excel): AirDrop на Mac или iCloud Drive → «NEXUS — выписки». Остальные счета появятся, когда будут их данные.</div>` : moneyToday(ms);
   return html;
 }
 function moneyToday(ms) {
@@ -1597,15 +1597,16 @@ function viewAcc() {
   if (!a.has) {
     return h + `<div class="card"><b>Как добавить ${esc(a.name)}</b><ol class="muted" style="padding-left:20px;margin:10px 0 0;line-height:1.6">
       <li>Откройте приложение ${esc(a.name)} → нажмите на счёт (баланс в лей).</li>
-      <li>«•••» (Ещё) → «Выписка» → формат <b>Excel</b>, период — например, 3 месяца → получить.</li>
-      <li>«Поделиться» → <b>AirDrop</b> → ваш Mac. (Или «Сохранить в Файлы» → iCloud Drive → папка «NEXUS — выписки», если в iCloud есть место.)</li>
+      <li>«•••» (Ещё) → «Выписка» → формат <b>PDF</b> или <b>Excel</b>, период — например, 3 месяца → получить.</li>
+      <li>«Поделиться» → <b>AirDrop</b> → ваш Mac. (Или «Сохранить в Файлы» → iCloud Drive → папка «NEXUS — выписки».)</li>
       <li>Всё. Mac сам заметит файл, и минут через 10 здесь будут баланс и все операции.</li></ol>
       <div class="muted small" style="margin-top:10px">Доступа к банку у приложения нет: только то, что вы сохранили сами.</div></div>`;
   }
   const P = Object.entries(a.pockets || {});
   h += `<div class="card money-hero"><div class="label">Баланс</div>${P.map(([c, v], i) => `<div class="${i ? 'v' : 'bignum'}" style="${i ? 'font-size:20px;font-weight:600;margin-top:4px' : ''}">${fmtCur(v, c.split(' ')[0])}${c.includes('·') ? ` <small class="muted">${esc(c.split('· ')[1])}</small>` : ''}</div>`).join('')}</div>`;
   const ops = a.ops || [], mon = todayISO().slice(0, 7);
-  const thisM = ops.filter(o => o.d.slice(0, 7) === mon && !o.pending && o.c === (P[0] ? P[0][0].split(' ')[0] : o.c));
+  const MOVE = ['SAVE', 'INVEST', 'EXCHANGE']; // own money moved between pockets: not spent, not earned
+  const thisM = ops.filter(o => o.d.slice(0, 7) === mon && !o.pending && !MOVE.includes(o.k) && o.c === (P[0] ? P[0][0].split(' ')[0] : o.c));
   const out = thisM.filter(o => o.a < 0).reduce((x, o) => x - o.a, 0), inc = thisM.filter(o => o.a > 0).reduce((x, o) => x + o.a, 0);
   const cur = P[0] ? P[0][0].split(' ')[0] : 'RON';
   h += `<div class="tiles"><div class="tile"><span class="k">Потрачено в ${MONTHS_GEN[+mon.slice(5) - 1].replace(/я$/, 'е').replace(/а$/, 'е')}</span><span class="v neg">${fmtCur(out, cur)}</span></div><div class="tile"><span class="k">Пришло</span><span class="v pos">${fmtCur(inc, cur)}</span></div></div>`;
