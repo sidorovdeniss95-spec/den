@@ -332,6 +332,51 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .io .o.in{background:rgba(98,210,162,.14);color:var(--ok)}
 .sheet{display:flex;flex-direction:column;gap:0}.sheet .btn{margin-top:8px}.sheet .btn:first-child{margin-top:0}
 .mact button.on{border-color:rgba(165,138,216,.5);color:#fff;box-shadow:0 0 14px rgba(119,116,248,.3)}
+/* ---- NEXUS v3: the mockup's proportions (smaller type, tighter cards) ---- */
+html,body{font-size:15px}
+main{padding:6px 16px 24px}
+.top{align-items:center;margin:14px 0 10px;gap:10px}
+.top .back{padding:0;margin:0;min-height:36px;width:30px;justify-content:flex-start}
+.top .back svg{width:22px;height:22px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:15px;font-weight:600;margin:18px 2px 8px}
+.card{border-radius:20px;padding:15px 16px;margin:10px 0}
+.tile{border-radius:18px;padding:13px 14px}
+.tile .v{font-size:19px}
+.bignum{font-size:30px}
+.label,.now .label{font-size:12.5px}
+.row{padding:9px 0;font-size:14.5px}
+.item{padding:10px 0}.item .t{font-size:15px}
+.seg{margin:6px 0 10px}.seg button{min-height:32px;font-size:13.5px;padding:7px 6px}
+.btn{min-height:46px;font-size:15.5px}
+.qas{gap:8px}.qa{border-radius:16px;padding:12px 2px 9px;font-size:11.5px;gap:6px}.qa span.o svg{width:21px;height:21px}
+.mact button{border-radius:16px;font-size:11.5px;padding:11px 2px 8px}
+.daystrip{gap:7px}.dayc{border-radius:15px;padding:7px 0 6px;font-size:11.5px}.dayc b{font-size:17px}
+.ring{width:96px;height:96px}.ringcard .ring{width:92px;height:92px}.ringcard .ring .c,.ring .c{font-size:20px}
+.ringlist div{font-size:13.5px;padding:6px 0}
+.io b{font-size:16px}.io small{font-size:12px}.io .o{width:32px;height:32px}
+.donut{width:112px;height:112px}.donut .c{font-size:16px}
+.legend2{font-size:13px;gap:6px}
+.area{height:120px}
+.icon-btn{width:40px;height:40px}
+.avatar{width:40px;height:40px;font-size:15px}
+.hello{margin:4px 2px 10px}.hello h1{font-size:23px!important}.hello .d{font-size:13.5px;margin-top:2px}
+.wordmark{font-size:22px;font-weight:400;letter-spacing:.12em;background:linear-gradient(90deg,#B9A6F0,#9C8FEA);-webkit-background-clip:text;background-clip:text}
+.hdr{margin:12px 0 10px}
+nav.tabs{padding:6px 6px;border-radius:26px}
+nav.tabs button{min-height:50px;font-size:10.5px;border-radius:18px;padding:5px 0 3px}
+nav.tabs svg.ic{width:21px;height:21px}
+.acc{padding:11px 0}.brand{width:38px;height:38px;border-radius:12px;font-size:15px}
+.accl{display:flex;flex-direction:column;gap:8px}
+.accl .acc{border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--glass),var(--card);box-shadow:var(--rim)}
+.devc{padding:12px;border-radius:20px;margin:8px 0}.devc .o{width:58px;height:58px;border-radius:16px}.devc b{font-size:15px}
+.airow{padding:11px 12px;border-radius:18px;margin:7px 0}.airow b{font-size:14.5px}.airow .o{width:36px;height:36px}
+.aihero svg{width:150px;height:92px}.aihero b{font-size:18px}
+.hubc{min-height:112px;border-radius:20px;padding:14px}.hubc b{font-size:15px}
+.weather{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.weather .t{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.weather .wi{font-size:30px;line-height:1}
+.weather .r{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -341,7 +386,7 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '7721693456';
+const VERSION = '2fab5fc9c6';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -394,6 +439,7 @@ const IC = {
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
   cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.8 8a4.3 4.3 0 0 1-.3 10.5z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
@@ -662,9 +708,8 @@ function render() {
   renderBanners();
   renderQueueBadge();
 }
-function header(title, sub, back) {
-  return (back ? `<button class="back" data-tab="${back}">${ic('back')}${back === 'money' ? 'Деньги' : 'Разделы'}</button>` : '')
-    + `<div class="top"><div><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:4px">${sub}</div>` : ''}</div><button class="icon-btn${loading ? ' spin' : ''}" id="reload" aria-label="Обновить">${ic('refresh')}</button></div><div id="banners"></div>`;
+function header(title, sub, back, right = '') {  // like the mockups: a bold title, no subtitle clutter, no refresh button (it lives in settings)
+  return `<div class="top">${back ? `<button class="back" data-tab="${back}" aria-label="Назад: ${back === 'money' ? 'Деньги' : 'Разделы'}">${ic('back')}</button>` : ''}<div style="flex:1;min-width:0"><h1>${esc(title)}</h1>${sub ? `<div class="muted small" style="margin-top:3px">${sub}</div>` : ''}</div>${right}</div><div id="banners"></div>`;
 }
 function renderBanners() {
   const el = $('#banners');
@@ -837,7 +882,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
+const OPT_A = new Set(['spend', 'spend_del', 'income', 'income_del', 'cash', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -1120,7 +1165,7 @@ const lei = (a, c) => c === '€' ? a * rate() : a;
 const fmtLei = v => money(Math.round(v)) + ' лей';
 function moneyState() {
   const M = data.money || {};
-  const st = {spends: (M.spends || []).slice(), jars: (M.jars || []).map(j => ({...j})), cash: M.cash ? {...M.cash} : null, cats: M.cats || {}};
+  const st = {spends: (M.spends || []).slice(), incomes: (M.incomes || []).slice(), jars: (M.jars || []).map(j => ({...j})), cash: M.cash ? {...M.cash} : null, cats: M.cats || {}};
   let delta = 0;
   for (const p of pending()) {
     if (p.a === 'spend') { st.spends.push({...p, pending: true}); if (p.wallet === 'cash' && st.cash && p.ts > st.cash.at) delta -= lei(p.amount, p.cur); }
@@ -1128,6 +1173,8 @@ function moneyState() {
       const s = st.spends.find(x => x.id === p.ref);
       if (s) { st.spends = st.spends.filter(x => x.id !== p.ref); if (s.wallet === 'cash' && st.cash && s.ts > st.cash.at) delta += lei(s.amount, s.cur); }
     }
+    if (p.a === 'income') { st.incomes.push({...p, day: todayISO(new Date(p.ts)), pending: true}); if (st.cash && p.ts > st.cash.at) delta += lei(p.amount, p.cur); }
+    if (p.a === 'income_del') { const x = st.incomes.find(i => i.id === p.ref); if (x) { st.incomes = st.incomes.filter(i => i.id !== p.ref); if (st.cash && x.ts > st.cash.at) delta -= lei(x.amount, x.cur); } }
     if (p.a === 'cash') { st.cash = {amount: p.amount, at: p.ts, free: p.amount}; delta = 0; }
     if (p.a === 'jar_move') { const j = st.jars.find(x => x.id === p.jar); if (j) { j.saved = Math.round((j.saved + p.n) * 100) / 100; if (st.cash && p.ts > st.cash.at) delta -= p.n; } }
     if (p.a === 'jar_new') st.jars.push({id: 'j-' + p.id.slice(0, 10), name: p.name, emoji: p.emoji || '🐷', goal: p.goal, until: p.until, why: p.why, saved: 0, pending: true});
@@ -1157,7 +1204,7 @@ function moneyMini() {
 function viewMoney() {
   if (!data.money || !data.money.cats) return header('Деньги') + '<div class="card">Раздел появится после следующего обновления с компьютера.</div>';
   const ms = moneyState();
-  let html = header('Деньги', `1 € = ${money(rate())} лей${data.money.eur_date ? ' · курс ЕЦБ на ' + esc(dmy(data.money.eur_date)) : ' · примерно'}`);
+  let html = header('Деньги');
   html += `<div class="seg">${[['today', 'Обзор'], ['accs', 'Счета'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   html += moneyTab === 'list' ? moneyList(ms) : moneyTab === 'jars' ? moneyJars(ms) : moneyTab === 'accs' ? accountsCard(ms) + `<div class="muted small" style="padding:4px 6px">Revolut — по выписке, которую вы сохраняете в iCloud «NEXUS — выписки». Остальные счета появятся, когда будут их данные.</div>` : moneyToday(ms);
   return html;
@@ -1181,6 +1228,7 @@ function moneyToday(ms) {
   }
   if (incomeOpen && ms.cash) h += `<div class="card"><b>Пришли деньги</b><div class="muted small" style="margin:6px 0 10px">Зарплата, перевод, возврат — прибавлю к «на руках». Сейчас на руках ${fmtLei(ms.cash.free)}.</div>
     <div class="amountrow" style="margin:0"><input type="text" inputmode="decimal" id="inc-in" placeholder="Сумма" autocomplete="off"><div class="seg small">${['лей', '€'].map(c => `<button data-icur="${c}" class="${incomeCur === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>
+    <input type="text" id="inc-note" maxlength="80" placeholder="Откуда (необязательно): зарплата, перевод…" style="margin-top:8px">
     <button class="btn" id="inc-save">Добавить доход</button><button class="btn ghost" id="inc-cancel">Отмена</button></div>`;
   h += accountsCard(ms);
   if (moreOpen || !ms.cash) h += `<div class="card"><b>🤔 Потяну трату?</b><div class="muted small" style="margin:6px 0 10px">Впишите сумму — скажу, хватит ли сегодня и что останется до зарплаты. Ничего не записывается.</div>
@@ -1281,11 +1329,11 @@ function jarFields(j) {
 
 /* ---------- Новости ---------- */
 function ago(ts) { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return `${Math.max(1, m)} мин назад`; const h = Math.round(m / 60); return h < 24 ? `${h} ч назад` : `${Math.round(h / 24)} дн назад`; }
-let newsT = 'all', newsQ = '';
+let newsT = 'all', newsQ = '', newsSearch = false;
 function viewNews() {
   const N = data.news || {};
-  let html = header('Новости', 'обновляются раз в час, пока Mac включён', 'hub');
-  html += `<input type="text" id="news-q" placeholder="Поиск по новостям" autocomplete="off" value="${esc(newsQ)}" style="margin:8px 0 0">`;
+  let html = header('Новости', '', 'hub', `<button class="icon-btn" id="news-search" aria-label="Поиск">${ic('search')}</button>`);
+  if (newsSearch || newsQ) html += `<input type="text" id="news-q" placeholder="Поиск по новостям" autocomplete="off" value="${esc(newsQ)}" style="margin:4px 0 0">`;
   const keys = Object.keys(N);
   if (!keys.length) return html + '<div class="card empty">Новостей пока нет — компьютер пришлёт их со следующим обновлением.</div>';
   if (newsT !== 'all' && !N[newsT]) newsT = 'all';
@@ -1313,8 +1361,8 @@ async function sendNow(payload) {
 }
 function viewHome() {
   const tv = (data.home && data.home.tv) || {};
-  let html = header('Мой дом', tv.ready ? `${esc(tv.name || 'Телевизор Samsung')} · подключён` : 'пульт для телевизора Samsung', 'hub');
-  html += homeTop() + `<h2>Пульт телевизора</h2>`;
+  let html = header('Мой дом', '', 'hub');
+  html += homeTop() + `<h2>Пульт · ${esc(tv.ready ? (tv.name || 'Samsung') : 'не подключён')}</h2>`;
   if (!tv.ready) html += `<div class="card"><b>📺 Телевизор ещё не подключён</b><div class="muted" style="margin-top:6px">Нужно один раз, когда вы дома: включите телевизор и напишите Claude «телевизор включён». На экране телевизора появится окно — нажмите пультом «Разрешить».</div></div>`;
   const b = (cmd, label, cls = '') => `<button class="rk ${cls}" data-tv="${cmd}" ${tv.ready ? '' : 'disabled'} aria-label="${esc(label)}">${label}</button>`;
   html += `<div class="card remote">
@@ -1361,7 +1409,7 @@ function viewChat() {
   const waiting = items.filter(i => !i.a).length;
   const left = C.left != null ? Math.max(0, C.left - waiting) : null;
   const off = (Date.now() - aliveTs()) / 60e3 > STALE_MIN;
-  let html = header('Claude', 'спросите что угодно — ответит Claude на вашем Mac');
+  let html = header('Claude');
   html += `<div class="chatstat">${macStatus()}<span class="status${off || left === 0 ? ' off' : ''}"><i></i>${off ? 'Claude ответит, когда Mac проснётся' : left === 0 ? 'лимит на сегодня исчерпан' : 'Claude доступен'}</span>${left != null ? `<span class="status q">${left} из ${C.limit || 40} сегодня</span>` : ''}</div>`;
   html += `<div class="aihero"><svg viewBox="0 0 150 96" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#E4DAFF"/><stop offset=".55" stop-color="#9C86E8"/><stop offset="1" stop-color="#4B3FA8"/></radialGradient><filter id="cb"><feGaussianBlur stdDeviation="9"/></filter></defs><ellipse cx="75" cy="70" rx="58" ry="16" fill="#7774F8" opacity=".55" filter="url(#cb)"/><path d="M42 78a20 20 0 0 1-2-39.9A27 27 0 0 1 92 30a22 22 0 0 1 20 22 13 13 0 0 1-1 26z" fill="url(#cg)"/></svg><b>AI-помощник NEXUS</b><span class="muted small">ответы, разбор трат, советы и идеи</span></div>`;
   const AI = [['spark', 'Спросить', 'ответ на любой вопрос', ''], ['chart', 'Анализ', 'траты, смены, зарплата', 'Разбери мои траты за этот месяц: на что уходит больше всего и где можно сэкономить без боли?'], ['help', 'Помощь', 'советы, решения, инструкции', 'Помоги разобраться: '], ['bulb', 'Идеи', 'планы, проекты, оптимизация', 'Дай 3 конкретные идеи, как ']];
@@ -1396,7 +1444,7 @@ function viewHub() {
     ['shop', 'bag', 'Покупки', 'пока пусто'],
     ['proj', 'folder', 'Проекты', 'пока пусто'],
   ];
-  return header('Разделы', 'всё остальное — в одном месте') + `<div class="hub">${cards.map(([t, i, n, s]) => `<button class="hubc${s === 'пока пусто' ? ' soon' : ''}" data-tab="${t}"><span class="o">${ic(i)}</span><span><b>${n}</b><br><small>${s}</small></span></button>`).join('')}</div>`;
+  return header('Разделы') + `<div class="hub">${cards.map(([t, i, n, s]) => `<button class="hubc${s === 'пока пусто' ? ' soon' : ''}" data-tab="${t}"><span class="o">${ic(i)}</span><span><b>${n}</b><br><small>${s}</small></span></button>`).join('')}</div>`;
 }
 let techF = 'all';
 function viewTech() {
@@ -1409,7 +1457,7 @@ function viewTech() {
     {g: 'other', i: 'monitor', n: 'ASUS XG27ACS', s: 'Монитор у Mac', st: 'не управляется', on: null},
     {g: 'games', i: 'game', n: 'PlayStation', s: 'Решили пока не подключать', st: 'не подключена', on: false},
   ];
-  let h = header('Техника', 'что есть дома и что с чем связано', 'hub');
+  let h = header('Техника', '', 'hub');
   h += `<div class="pills">${[['all', 'Все'], ['apple', 'Apple'], ['games', 'Игры'], ['home', 'Дом'], ['other', 'Другое']].map(([k, v]) => `<button data-techf="${k}" class="${techF === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   for (const d of D.filter(d => techF === 'all' || d.g === techF)) {
     const inner = `<span class="o">${ic(d.i)}</span><span style="flex:1"><b>${d.n}</b><small>${d.s}</small><span class="st${d.on ? ' on' : ''}">${d.on === null ? '' : '<i></i>'}${d.st}</span></span>${d.link ? ic('back').replace('class="ic"', 'class="ic" style="transform:rotate(180deg);color:var(--muted)"') : ''}`;
@@ -1426,7 +1474,7 @@ function catSpends(cat, months) {
 }
 function viewSubs() {
   const {ms, keys, list, sum} = catSpends('subs', 3);
-  let h = header('Подписки', 'траты с категорией «Связь и подписки»', 'hub');
+  let h = header('Подписки', '', 'hub');
   if (!list.length) return h + `<div class="card empty">За 3 месяца таких трат нет. Когда запишете трату в «Деньгах» с категорией «📱 Связь и подписки» (телефон, интернет, Spotify…), она появится здесь.</div>`;
   h += `<div class="tiles">${keys.slice(0, 2).map(k => `<div class="tile"><span class="k">${MONTHS_NOM[+k.slice(5) - 1]}</span><span class="v">${fmtLei(sum(k))}</span></div>`).join('')}</div>`;
   const by = {};
@@ -1551,6 +1599,7 @@ document.addEventListener('click', e => {
   if (b.id === 'qa-income2') { incomeOpen = true; moreOpen = false; render(); const f = $('#inc-in'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } return; }
   if (b.dataset.fxcur) { fxCur = b.dataset.fxcur; render(); return; }
   if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.scrollIntoView({block: 'center'}); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
+  if (b.id === 'news-search') { newsSearch = !newsSearch; if (!newsSearch) newsQ = ''; render(); const f = $('#news-q'); if (f) f.focus(); return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
   if (b.dataset.icur) { incomeCur = b.dataset.icur; render(); return; }
@@ -1584,9 +1633,9 @@ document.addEventListener('click', e => {
       const v = num($('#inc-in').value), ms = moneyState();
       if (!(v > 0)) { toast('Напишите сумму числом, например 1200.'); return; }
       if (!ms.cash) { toast('Сначала впишите, сколько у вас денег сейчас.'); return; }
-      const nv = Math.round((ms.cash.free + lei(v, incomeCur)) * 100) / 100;
+      const note = ($('#inc-note') ? $('#inc-note').value : '').trim().slice(0, 80);
       $('#inc-in').value = '';
-      sendMark({a: 'cash', amount: nv}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur}: на руках ${fmtLei(nv)}`); });
+      sendMark({a: 'income', amount: v, cur: incomeCur, note}).then(() => { incomeOpen = false; render(); toast(`Доход +${money(v)} ${incomeCur} записан`); });
       break;
     }
     case 'qa-note': setTab('chat'); { const f = $('#note'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
