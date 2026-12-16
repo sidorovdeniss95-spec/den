@@ -1,7 +1,7 @@
 /* Service worker «День»: сначала сеть, нет сети — последнее сохранённое; уведомления. */
 'use strict';
-const CACHE = 'den-3676da25b4';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'den-a9c822e30c';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'nexus-180.png', 'nexus-192.png', 'nexus-512.png', 'nexus-icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -54,12 +54,12 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = {body: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'БАЗА', {
+  e.waitUntil(self.registration.showNotification(d.title || 'NEXUS', {
     body: d.body || '',
     tag: d.tag || undefined,
     data: {tab: d.tab || 'today'},
-    icon: 'icon-180.png',
-    badge: 'icon-180.png',
+    icon: 'nexus-192.png',
+    badge: 'nexus-192.png',
   }));
 });
 

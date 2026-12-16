@@ -6,15 +6,16 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#090A0E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="БАЗА">
+<meta name="apple-mobile-web-app-title" content="NEXUS">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
-<title>БАЗА</title>
+<link rel="apple-touch-icon" href="nexus-180.png">
+<link rel="icon" href="nexus-icon.svg" type="image/svg+xml">
+<link rel="icon" href="nexus-192.png" sizes="192x192">
+<title>NEXUS</title>
 <style>
 :root{--bg:#090A0E;--bg2:#11141B;--card:#171B24;--card2:#1E2330;--line:#282E3A;--line2:#323949;--text:#E8EAF0;--muted:#8992A3;--lav:#A58AD8;--acc:#7774F8;--ok:#62D2A2;--warn:#E5C07B;--neg:#F08C8C;--spend:#E5C07B;--glass:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -235,7 +236,7 @@ button.dev{width:100%;background:none;border:0;border-top:1px solid var(--line);
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3676da25b4';
+const VERSION = 'a9c822e30c';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -485,7 +486,7 @@ function pushState() {
 async function enablePush() {
   if (pushState() === 'unsupported') { toast(isIOS && !standalone() ? 'Сначала добавьте приложение на экран «Домой» и откройте его оттуда.' : 'Этот браузер не умеет уведомления.'); return; }
   const perm = await Notification.requestPermission();  // first line of the tap: iPhone allows the question only here
-  if (perm !== 'granted') { toast('Уведомления не разрешены. Включить можно: Настройки → Уведомления → БАЗА.'); render(); return; }
+  if (perm !== 'granted') { toast('Уведомления не разрешены. Включить можно: Настройки → Уведомления → NEXUS.'); render(); return; }
   try {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
@@ -666,7 +667,7 @@ function viewMore() {
   html += `<h2>Уведомления</h2><div class="card"><div class="row"><span>Сейчас</span><span>${pushLine}</span></div>`;
   if (ps === 'off') html += `<button class="btn" id="push-on">🔔 Включить уведомления</button>`;
   if (ps === 'on') html += `<button class="btn ghost" id="push-test">Прислать пробное</button>`;
-  if (ps === 'denied') html += `<div class="muted small" style="margin-top:6px">Включить: Настройки iPhone → Уведомления → День → Допуск уведомлений.</div>`;
+  if (ps === 'denied') html += `<div class="muted small" style="margin-top:6px">Включить: Настройки iPhone → Уведомления → NEXUS → Допуск уведомлений.</div>`;
   html += `</div><h2>Связь</h2><div class="card">
     <div class="row"><span>День собран</span><span>${data.built ? esc(when(Date.parse(data.built))) : '—'}</span></div>
     <div class="row"><span>Компьютер на связи</span><span>${aliveTs() ? esc(when(aliveTs())) : '—'}</span></div>
@@ -675,7 +676,7 @@ function viewMore() {
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
   html += `<h2>📝 Записка для Claude на Mac</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Без ответа: попадёт в файл на Mac, Claude прочитает, когда вы к нему обратитесь.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу…"></textarea><button class="btn ghost" id="note-send">Записать</button>${noteHistory()}</div>`;
-  html += `<p class="muted small center" style="padding:10px">БАЗА · версия ${esc(VERSION)}</p>`;
+  html += `<p class="muted small center" style="padding:10px">NEXUS · версия ${esc(VERSION)}</p>`;
   return html;
 }
 
@@ -1232,10 +1233,9 @@ function viewAcc() {
     return h + `<div class="card"><b>Как добавить ${esc(a.name)}</b><ol class="muted" style="padding-left:20px;margin:10px 0 0;line-height:1.6">
       <li>Откройте приложение ${esc(a.name)} → нажмите на счёт (баланс в лей).</li>
       <li>«•••» (Ещё) → «Выписка» → формат <b>Excel</b>, период — например, 3 месяца → получить.</li>
-      <li>«Поделиться» → AirDrop → ваш Mac.</li>
-      <li>Напишите Claude: «выписка». Через пару минут здесь будут баланс и все операции.</li></ol>
-      <div class="muted small" style="margin-top:10px">Доступа к банку у приложения нет: только то, что вы прислали сами.</div>
-      <button class="btn ghost" data-tab="chat">${ic('chat')}Написать Claude</button></div>`;
+      <li>«Поделиться» → «Сохранить в Файлы» → iCloud Drive → папка <b>«NEXUS — выписки»</b> → «Сохранить».</li>
+      <li>Всё. Mac сам заметит файл, и минут через 10 здесь будут баланс и все операции.</li></ol>
+      <div class="muted small" style="margin-top:10px">Доступа к банку у приложения нет: только то, что вы сохранили сами.</div></div>`;
   }
   const P = Object.entries(a.pockets || {});
   h += `<div class="card money-hero"><div class="label">Баланс</div>${P.map(([c, v], i) => `<div class="${i ? 'v' : 'bignum'}" style="${i ? 'font-size:20px;font-weight:600;margin-top:4px' : ''}">${fmtCur(v, c.split(' ')[0])}${c.includes('·') ? ` <small class="muted">${esc(c.split('· ')[1])}</small>` : ''}</div>`).join('')}</div>`;
@@ -1250,7 +1250,7 @@ function viewAcc() {
     lastDay = d;
     return head + `<div class="row"><span>${esc(o.t || o.k)}${o.pending ? ' <small class="muted">· в обработке</small>' : ''}</span><span class="${o.a > 0 ? 'pos' : ''}" style="white-space:nowrap">${o.a > 0 ? '+' : ''}${fmtCur(o.a, o.c)}</span></div>`;
   }).join('') : '<div class="empty">В выписке нет операций.</div>') + `</div>`;
-  h += `<div class="muted small" style="padding:0 4px">Обновить: пришлите новую выписку по AirDrop и напишите Claude «выписка».</div>`;
+  h += `<div class="muted small" style="padding:0 4px">Обновить: сохраните новую выписку в iCloud Drive → «NEXUS — выписки». Mac подхватит сам.</div>`;
   return h;
 }
 
