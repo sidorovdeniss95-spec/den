@@ -508,7 +508,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '57f00439ae';
+const VERSION = 'd05df312af';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -846,7 +846,8 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  t = {week: 'sched', note: 'more', chat: 'more'}[t] || t;
+  if (t === 'budget') moneyTab = 'list';  // the payday notification opens «Бюджет»
+  t = {week: 'sched', note: 'more', chat: 'more', budget: 'money'}[t] || t;
   if (t !== tab) flushPaint();
   tab = ['today', 'sched', 'money', 'hub', ...SUBS].includes(t) ? t : 'today';
   const u = new URL(location.href); u.searchParams.set('tab', tab);
@@ -2440,6 +2441,7 @@ try { screen.orientation && screen.orientation.lock && screen.orientation.lock('
 $('#mic').innerHTML = ic('mic');
 $('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'today' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
+if (tab === 'budget') { tab = 'money'; moneyTab = 'list'; }
 if (tab === 'chat') tab = 'more';
 if (!['today', 'sched', 'money', 'hub', ...SUBS].includes(tab)) tab = 'today';
 render();
