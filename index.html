@@ -175,6 +175,14 @@ a.news.big .nn{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-i
 a.news.big .nb{display:flex;flex-direction:column;gap:6px;min-width:0}
 a.news.big .nw{font-size:15.5px;line-height:1.4;color:#C9B6F5}
 .remote{display:flex;flex-direction:column;gap:12px;padding:18px}
+.tpad{position:relative;height:250px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(70% 60% at 50% 40%,rgba(119,116,248,.16),transparent 70%),var(--card2);display:grid;place-items:center;text-align:center;color:var(--muted);font-size:15px;line-height:1.5;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.tpad.off{opacity:.45}
+.tpad span{pointer-events:none}
+#tpad-dot{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(165,138,216,.55);opacity:0;pointer-events:none}
+#tpad-dot.on{animation:tpd .32s ease-out}
+#tpad-dot.go-up.on{--tx:0;--ty:-60px}#tpad-dot.go-down.on{--tx:0;--ty:60px}#tpad-dot.go-left.on{--tx:-60px;--ty:0}#tpad-dot.go-right.on{--tx:60px;--ty:0}#tpad-dot.tap.on{--tx:0;--ty:0}
+@keyframes tpd{0%{opacity:.9;transform:translate(0,0) scale(.7)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.3)}}
+.tvmode{margin:0}
 .rrow{display:flex;gap:10px}
 .rk{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--card2);font-size:16px;font-weight:600;transition:background .15s,transform .12s}
 .rk:disabled{opacity:.35}.rk.flash{background:rgba(165,138,216,.28)}
@@ -433,7 +441,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'd1542a29cf';
+const VERSION = 'd9e25b5ff5';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1387,6 +1395,36 @@ async function sendNow(payload) {
     return true;
   } catch { toast('Нет интернета — команда не ушла.'); return false; }
 }
+/* TV touchpad (17 Dec): a swipe = arrows (one per 45 px, sent together as {cmd, n}), a short tap = OK.
+   Same way as the buttons: phone → ntfy → Mac → TV, so it works away from home too; steps are batched for 220 ms. */
+let tvMode = localStorage.getItem('den:tvmode') || 'pad';
+const TP = {x: 0, y: 0, x0: 0, y0: 0, t: 0, moved: false, buf: null, timer: null};
+function tpadFlush() {
+  if (TP.buf) { sendNow({a: 'tv', cmd: TP.buf.cmd, n: Math.min(10, TP.buf.n)}); TP.buf = null; }
+}
+function tpadStep(cmd) {
+  if (TP.buf && TP.buf.cmd !== cmd) tpadFlush();
+  TP.buf = TP.buf ? {cmd, n: TP.buf.n + 1} : {cmd, n: 1};
+  clearTimeout(TP.timer); TP.timer = setTimeout(tpadFlush, 220);
+  const dot = $('#tpad-dot'); if (dot) { dot.className = 'go-' + cmd; void dot.offsetWidth; dot.className = 'go-' + cmd + ' on'; }
+}
+document.addEventListener('touchstart', e => {
+  const pad = e.target.closest && e.target.closest('#tpad'); if (!pad || pad.classList.contains('off')) return;
+  const t = e.touches[0]; Object.assign(TP, {x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t: Date.now(), moved: false});
+}, {passive: true});
+document.addEventListener('touchmove', e => {
+  const pad = e.target.closest && e.target.closest('#tpad'); if (!pad) return;
+  e.preventDefault();  // no page scroll while on the pad
+  if (pad.classList.contains('off')) return;
+  const t = e.touches[0], dx = t.clientX - TP.x, dy = t.clientY - TP.y, STEP = 45;
+  if (Math.abs(t.clientX - TP.x0) > 12 || Math.abs(t.clientY - TP.y0) > 12) TP.moved = true;
+  if (Math.abs(dx) >= STEP && Math.abs(dx) > Math.abs(dy)) { tpadStep(dx > 0 ? 'right' : 'left'); TP.x = t.clientX; TP.y = t.clientY; }
+  else if (Math.abs(dy) >= STEP && Math.abs(dy) >= Math.abs(dx)) { tpadStep(dy > 0 ? 'down' : 'up'); TP.x = t.clientX; TP.y = t.clientY; }
+}, {passive: false});
+document.addEventListener('touchend', e => {
+  const pad = e.target.closest && e.target.closest('#tpad'); if (!pad || pad.classList.contains('off')) return;
+  if (!TP.moved && Date.now() - TP.t < 400) { tpadFlush(); sendNow({a: 'tv', cmd: 'ok'}); const dot = $('#tpad-dot'); if (dot) { dot.className = ''; void dot.offsetWidth; dot.className = 'tap on'; } }
+});
 function viewHome() {
   const tv = (data.home && data.home.tv) || {};
   let html = header('Мой дом', '', 'hub');
@@ -1396,12 +1434,14 @@ function viewHome() {
   html += `<div class="card remote">
     <div class="rrow">${b('power', '⏻', 'power')}${b('source', '⇄ Вход')}</div>
     <div class="rrow">${b('vol_down', '🔉 −')}${b('mute', '🔇')}${b('vol_up', '🔊 +')}</div>
-    <div class="dpad">${b('up', '▲', 'u')}${b('left', '◀', 'l')}${b('ok', 'OK', 'ok')}${b('right', '▶', 'r')}${b('down', '▼', 'd')}</div>
+    <div class="seg tvmode">${[['pad', 'Тачпад'], ['keys', 'Стрелки']].map(([k, v]) => `<button data-tvmode="${k}" class="${tvMode === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+    ${tvMode === 'pad' ? `<div class="tpad${tv.ready ? '' : ' off'}" id="tpad" role="application" aria-label="Тачпад: проведите пальцем — стрелки, нажмите — OK"><i id="tpad-dot"></i><span>Проведите пальцем — стрелки<br>Нажмите — OK</span></div>`
+      : `<div class="dpad">${b('up', '▲', 'u')}${b('left', '◀', 'l')}${b('ok', 'OK', 'ok')}${b('right', '▶', 'r')}${b('down', '▼', 'd')}</div>`}
     <div class="rrow">${b('back', '↩ Назад')}${b('home', '⌂ Меню')}</div>
     <div class="rrow">${b('ch_down', 'Канал −')}${b('ch_up', 'Канал +')}</div>
     <div class="rrow">${b('play', '▶ Пуск')}${b('pause', '⏸ Пауза')}</div>
     <div class="rrow">${b('youtube', 'YouTube', 'app yt')}${b('netflix', 'Netflix', 'app nf')}</div></div>
-    <div class="muted small" style="padding:0 6px">Работает откуда угодно: команду принимает Mac дома и передаёт телевизору. Если Mac выключен — пульт не работает. Между нажатием и действием — около секунды.</div>`;
+    <div class="muted small" style="padding:0 6px">Работает откуда угодно: команду принимает Mac дома и передаёт телевизору. Если Mac выключен — пульт не работает. Между нажатием и действием — около секунды, поэтому на тачпаде ведите спокойно: длинное движение = несколько шагов.</div>`;
   return html + homeSpends();
 }
 
@@ -1644,6 +1684,7 @@ document.addEventListener('click', e => {
   if (b.dataset.aiq != null) { const f = $('#ask'); if (f) { if (b.dataset.aiq) f.value = b.dataset.aiq; f.scrollIntoView({block: 'center'}); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if (b.id === 'news-search') { newsSearch = !newsSearch; if (!newsSearch) newsQ = ''; render(); const f = $('#news-q'); if (f) f.focus(); return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
+  if (b.dataset.tvmode) { tvMode = b.dataset.tvmode; localStorage.setItem('den:tvmode', tvMode); render(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
   if (b.dataset.icur) { incomeCur = b.dataset.icur; render(); return; }
   if (b.dataset.acc) { accId = b.dataset.acc; setTab('acc'); return; }
@@ -1894,7 +1935,7 @@ document.addEventListener('focusout', () => setTimeout(() => document.body.class
 const MAIN_TABS = NAV.map(n => n[0]);
 function noSwipe(el) {
   if (!el || !el.closest) return true;
-  if (el.closest('input,textarea,select,svg.area,.daystrip,.chips,.seg,.cal,.brushes,.rk,nav.tabs,.toast,#rot')) return true;
+  if (el.closest('input,textarea,select,svg.area,.daystrip,.chips,.seg,.cal,.brushes,.rk,.tpad,nav.tabs,.toast,#rot')) return true;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const o = getComputedStyle(n).overflowX;
     if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
