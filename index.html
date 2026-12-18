@@ -380,6 +380,7 @@ body.has-mic nav.tabs{right:80px;margin:0}
 #mic svg{width:26px;height:26px}#mic[hidden],body.typing #mic,body.modal-open #mic{display:none}body.typing.has-mic nav.tabs{right:12px}#mic:active{transform:scale(.94)}
 .vc-afford{margin-top:8px;font-size:15px;line-height:1.45}.vc-afford .ok{color:#4ade80;font-weight:700}.vc-afford .mid{color:#fbbf24;font-weight:700}.vc-afford .bad{color:#f87171;font-weight:700}
 .vc-item{position:relative}.vc-item+.vc-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vc-n{position:absolute;right:0;top:0;width:24px;height:24px;border-radius:50%;background:rgba(236,72,153,.25);color:#F9A8D4;font-size:13px;font-weight:700;display:grid;place-items:center}.vc-item+.vc-item .vc-n{top:12px}
+.zm-out{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(150deg,rgba(167,139,250,.16),rgba(236,72,153,.12));border:1px solid rgba(236,72,153,.35)}.zm-q{color:var(--muted);font-size:14px;margin-bottom:6px}.zm-a{font-size:16px;line-height:1.45;white-space:pre-wrap}.zm-a.muted{display:flex;align-items:center;gap:10px}.zm-dot{width:10px;height:10px;border-radius:50%;background:#EC4899;animation:pulse 1s infinite}.zm-out .two .btn{margin-top:10px;flex:1}.zm-tts{margin-top:10px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;padding:4px 0}
 .vc-out{margin-top:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.vc-out .r{display:flex;gap:10px;padding:4px 0;font-size:15px}.vc-out .r span{color:var(--muted);min-width:74px}
 .rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:15px;border:1px solid rgba(236,72,153,.5);background:rgba(236,72,153,.14);color:var(--text);font:inherit;font-size:16px;font-weight:600;margin-top:10px}.rec.on{background:rgba(236,72,153,.32)}.rec.on i{width:10px;height:10px;border-radius:50%;background:#EC4899;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
@@ -504,12 +505,12 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>NEXUS работает только вертикально.<br>Поверните телефон.</div>
 <main id="view"><div class="splash"><img src="nexus-192.png" alt=""><div class="w">NEXUS</div><div class="s">Personal Hub</div></div></main>
 <div id="modal" hidden></div>
-<button id="mic" hidden aria-label="Сказать голосом: план, трата, идея">MIC</button>
+<button id="mic" hidden aria-label="Сказать голосом: план, трата, идея или вопрос Зёме">MIC</button>
 <nav class="tabs" id="tabs" hidden></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'dcfd9da63b';
+const VERSION = 'e4b1a814f1';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1028,7 +1029,7 @@ function viewMore() {
     ${(() => { const ne = readJSON(NET_ERR, null); return ne ? `<div class="row"><span>Ошибка отправки</span><span style="text-align:right">${esc(ne.why)} · ${esc(when(ne.at))}</span></div>` : ''; })()}
     <button class="btn ghost" id="net-test">📡 Проверить связь с компьютером</button>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
-  if (data.zema && data.zema.url) html += `<h2>🗣 Зёма</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Голосовой помощник: «Зёма» или «Siri, Зёма» на iPhone. Для быстрой команды в «Командах» нужны адрес и ключ — скопируйте по очереди и вставьте, как в инструкции.</div><button class="btn ghost" id="zema-url">📋 Скопировать адрес</button><button class="btn ghost" id="zema-key">🔑 Скопировать ключ</button><div class="muted small" style="margin-top:8px">Ключ — только для вашей команды «Зёма». Никому не пересылайте.</div></div>`;
+  if (data.zema && data.zema.url) html += `<h2>🗣 Зёма</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Голосовой помощник: кнопка 🎙 здесь в приложении → «Спросить Зёму», или «Siri, Зёма» на iPhone. Для быстрой команды в «Командах» нужны адрес и ключ — скопируйте по очереди и вставьте, как в инструкции.</div><button class="btn ghost" id="zema-url">📋 Скопировать адрес</button><button class="btn ghost" id="zema-key">🔑 Скопировать ключ</button><div class="muted small" style="margin-top:8px">Ключ — только для вашей команды «Зёма». Никому не пересылайте.</div></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
   html += `<h2>📝 Записка для Claude на Mac</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Без ответа: попадёт в файл на Mac, Claude прочитает, когда вы к нему обратитесь.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу…"></textarea><button class="btn ghost" id="note-send">Записать</button>${noteHistory()}</div>`;
   html += `<p class="muted small center" style="padding:10px">NEXUS · версия ${esc(VERSION)}</p>`;
@@ -1108,7 +1109,7 @@ function renderModal() {
   m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'voice' ? voiceForm() : kind === 'afford' ? affordForm(ms) : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
-function closeModal() { stopListen(); planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceTypes = {}; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
+function closeModal() { stopListen(); zemaQ = ''; zemaAns = ''; zemaWait = false; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {} planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceTypes = {}; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1559,12 +1560,62 @@ function voiceCard(r, i) {
 }
 function voiceForm() {
   const canSR = SR && !voiceNoSR;
-  return `<div class="card"><div class="mh">🎙 Скажите, что добавить<button class="mx" id="vc-close" aria-label="Закрыть">×</button></div>
+  return `<div class="card"><div class="mh">${zemaOn() ? '🎙 Скажите или спросите Зёму' : '🎙 Скажите, что добавить'}<button class="mx" id="vc-close" aria-label="Закрыть">×</button></div>
     <div class="muted small" style="margin-top:4px">Например: «завтра в 15:30 встреча с Костей», «потратил 45 лей на такси», «идея канал про ИИ», «купить молоко». Можно и так: «потяну 200 лей?», «удали последнюю трату», «исправь последнюю трату на 60 лей», «перенеси встречу на завтра в 18».</div>
     ${canSR ? `<button class="rec${listening ? ' on' : ''}" id="vc-rec">${listening ? '<i></i>Слушаю… нажмите, чтобы остановить' : ic('mic') + 'Говорить'}</button>` : `<div class="muted small" style="margin-top:8px">Нажмите 🎤 на клавиатуре и говорите.</div>`}
     <textarea id="vc-text" rows="3" maxlength="300" placeholder="Или впишите текстом">${esc(voiceText)}</textarea>
     <div class="vc-out" id="vc-out">${voicePreview()}</div>
-    <button class="btn" id="vc-save">Сохранить</button></div>`;
+    <button class="btn" id="vc-save">Сохранить</button>
+    ${zemaOn() ? `<button class="btn ghost" id="vc-zema"${zemaBusy ? ' disabled' : ''}>🗣 Спросить Зёму</button><div id="zm-box">${zemaBlock()}</div>` : ''}</div>`;
+}
+/* ---------- 🗣 Зёма в NEXUS (19 Dec, stage 3: «чтобы я обращался только к одному») ----------
+   The same brain and the same conversation as the iPhone shortcut: the text goes to our Worker (/zema/ask, the Zema key from the
+   encrypted data) → the Mac answers. «Сохранить» above still works without the Mac or the internet; Зёма needs the Mac on. */
+let zemaBusy = false, zemaQ = '', zemaAns = '', zemaWait = false, zemaTts = localStorage.getItem('den:tts') !== '0';
+const zemaOn = () => !!(data && data.zema && data.zema.url && data.zema.key);
+function zemaBlock() {
+  if (!zemaBusy && !zemaAns) return '';
+  const q = zemaQ ? `<div class="zm-q">Вы: ${esc(zemaQ)}</div>` : '';
+  if (zemaBusy) return `<div class="zm-out">${q}<div class="zm-a muted"><i class="zm-dot"></i>Зёма думает…</div></div>`;
+  return `<div class="zm-out">${q}<div class="zm-a">${esc(zemaAns)}</div>
+    ${zemaWait ? '<div class="two"><button class="btn" id="zm-yes">Да</button><button class="btn ghost" id="zm-no">Нет</button></div>' : ''}
+    <button class="zm-tts" id="zm-tts">${zemaTts ? '🔊 Отвечает голосом' : '🔇 Без голоса'}</button></div>`;
+}
+function zemaPaint() { const b = $('#zm-box'); if (b) b.innerHTML = zemaBlock(); const k = $('#vc-zema'); if (k) k.disabled = zemaBusy; }
+function zemaSpeak(t) {
+  const S = window.speechSynthesis;
+  if (!S) return;
+  try {
+    S.cancel();
+    if (!zemaTts || !t) return;
+    const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '')), v = S.getVoices().find(x => /^ru/i.test(x.lang));
+    u.lang = 'ru-RU'; if (v) u.voice = v;
+    S.speak(u);
+  } catch {}
+}
+async function zemaAsk(text) {
+  text = String(text || '').trim().slice(0, 300);
+  if (zemaBusy || !zemaOn()) return;
+  if (!text) { toast('Скажите или впишите, что спросить у Зёмы.'); return; }
+  stopListen();
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch {}  // iOS speaks later only if the first one was started by a tap
+  zemaBusy = true; zemaQ = text; zemaAns = ''; zemaWait = false;
+  if (text === voiceText.trim()) { voiceText = ''; voiceTypes = {}; const ta = $('#vc-text'); if (ta) ta.value = ''; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); }
+  zemaPaint();
+  let ok = false;
+  try {
+    const r = await fetchT(data.zema.url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.zema.key}, body: JSON.stringify({text, from: 'nexus'})}, 55000);
+    const t = (await r.text()).trim();
+    ok = r.ok;
+    zemaWait = r.ok && r.headers.get('X-Zema-Wait') === '1';
+    zemaAns = r.ok ? t || 'Готово.' : r.status === 503 ? 'Мак сейчас не на связи — Зёма не слышит. Запись кнопкой «Сохранить» дойдёт, когда Мак включится.' : r.status === 403 ? 'Ключ Зёмы не подошёл. Обновите приложение.' : 'Зёма не ответил. Попробуйте ещё раз.';
+  } catch {
+    zemaAns = navigator.onLine === false ? 'Нет интернета — Зёма не слышит. «Сохранить» запишет и без сети.' : 'Не достучался до Зёмы. Попробуйте ещё раз.';
+  }
+  zemaBusy = false;
+  if (!voiceOpen) return;  // the window was closed while waiting
+  zemaPaint(); zemaSpeak(zemaAns);
+  if (ok && !zemaWait) setTimeout(pollState, 20000);  // something may have been saved on the Mac: pick up the new data sooner
 }
 function startListen() {
   if (!SR || voiceNoSR) return false;
@@ -2191,6 +2242,10 @@ document.addEventListener('click', e => {
     case 'mic': voiceOpen = true; voiceText = ''; voiceTypes = {}; render(); if (startListen()) renderModal(); else { const f = $('#vc-text'); if (f) f.focus(); } break;
     case 'vc-rec': if (listening) { stopListen(); renderModal(); } else if (startListen()) renderModal(); break;
     case 'vc-save': voiceSave(); break;
+    case 'vc-zema': zemaAsk(voiceText); break;
+    case 'zm-yes': zemaAsk('да'); break;
+    case 'zm-no': zemaAsk('нет'); break;
+    case 'zm-tts': zemaTts = !zemaTts; localStorage.setItem('den:tts', zemaTts ? '1' : '0'); if (!zemaTts) zemaSpeak(''); zemaPaint(); break;
     case 'idea-save': {
       const t = ($('#id-text').value || '').trim(), n = ($('#id-note').value || '').trim();
       if (!t) { toast('Напишите идею хотя бы парой слов.'); $('#id-text').focus(); return; }
