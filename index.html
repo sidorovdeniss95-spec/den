@@ -509,7 +509,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '46cf0c30dc';
+const VERSION = 'a046d3ba85';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1067,6 +1067,7 @@ function viewMore() {
     ${(() => { const ne = readJSON(NET_ERR, null); return ne ? `<div class="row"><span>Ошибка отправки</span><span style="text-align:right">${esc(ne.why)} · ${esc(when(ne.at))}</span></div>` : ''; })()}
     <button class="btn ghost" id="net-test">📡 Проверить связь с компьютером</button>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
+  if (data.zema && data.zema.url) html += `<h2>🗣 Зёма</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Голосовой помощник: «Зёма» или «Siri, Зёма» на iPhone. Для быстрой команды в «Командах» нужны адрес и ключ — скопируйте по очереди и вставьте, как в инструкции.</div><button class="btn ghost" id="zema-url">📋 Скопировать адрес</button><button class="btn ghost" id="zema-key">🔑 Скопировать ключ</button><div class="muted small" style="margin-top:8px">Ключ — только для вашей команды «Зёма». Никому не пересылайте.</div></div>`;
   html += `<h2>Ключ</h2><div class="card"><div class="muted small">Ключ хранится только в этом телефоне. Без него день не прочитать никому — даже GitHub.</div><button class="btn ghost" id="forget">${forgetArmed ? 'Точно забыть? Нажмите ещё раз' : 'Забыть ключ на этом телефоне'}</button></div>`;
   html += `<h2>📝 Записка для Claude на Mac</h2><div class="card"><div class="muted small" style="margin-bottom:8px">Без ответа: попадёт в файл на Mac, Claude прочитает, когда вы к нему обратитесь.</div><textarea id="note" maxlength="1000" placeholder="Например: перенеси созвон на пятницу…"></textarea><button class="btn ghost" id="note-send">Записать</button>${noteHistory()}</div>`;
   html += `<p class="muted small center" style="padding:10px">NEXUS · версия ${esc(VERSION)}</p>`;
@@ -2197,6 +2198,11 @@ document.addEventListener('click', e => {
   if (b.dataset.tv) { b.classList.remove('sent', 'bad'); b.classList.add('flash'); sendNow({a: 'tv', cmd: b.dataset.tv}).then(ok => { b.classList.remove('flash'); b.classList.add(ok ? 'sent' : 'bad'); setTimeout(() => b.classList.remove('sent', 'bad'), 700); }); return; }
   switch (b.id) {
     case 'reload': case 'reload2': load(); pollAlive(); break;
+    case 'zema-url': case 'zema-key': {
+      const v = b.id === 'zema-url' ? data.zema.url : 'Bearer ' + data.zema.key, what = b.id === 'zema-url' ? 'Адрес' : 'Ключ';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => toast(`✅ ${what} скопирован — вставьте в команду «Зёма».`), () => toast('Не получилось скопировать. Попробуйте ещё раз.'));
+      else toast('Копирование не поддерживается на этом телефоне.');
+    } break;
     case 'net-test': sendNow({a: 'ping'}).then(ok => { if (ok) { toast('✅ Отправка работает — компьютер получит.'); flush(); } render(); }); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
