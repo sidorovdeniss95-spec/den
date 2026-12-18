@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ntfy.sh https://*.workers.dev; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#08090D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -509,11 +509,11 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'a046d3ba85';
+const VERSION = 'dcfd9da63b';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
-const STALE_MIN = 45;           // the Mac sends a pulse every 20 min: 45 min of silence = asleep / no internet
+const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
-const RESEND = 10 * 3600e3;     // ntfy keeps messages ~12 h: unconfirmed taps are sent again every 10 h…
+const RESEND = 2 * 3600e3;      // the server keeps a tap until the Mac takes it; unconfirmed ones are sent again every 2 h…
 const GIVE_UP = 7 * 86400e3;    // …for up to 7 days
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -578,7 +578,7 @@ const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 
-let data = null, cryptoKey = null, tab = 'today', loading = false, offline = false, problem = null, flushing = false, es = null, loadTimer = null, forgetArmed = false;
+let data = null, cryptoKey = null, tab = 'today', loading = false, offline = false, problem = null, flushing = false, loadTimer = null, forgetArmed = false;
 
 /* ---------- key: comes once with the QR link (#k=…) ---------- */
 (function takeKey() {
@@ -595,7 +595,6 @@ function b64uEnc(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 const AAD_DATA = new TextEncoder().encode('den:data:v1');
 const AAD_MARK = new TextEncoder().encode('den:mark:v1');
-const AAD_REPLY = new TextEncoder().encode('den:reply:v1');
 async function getKey() {
   if (cryptoKey) return cryptoKey;
   const k = localStorage.getItem(LS.key);
@@ -608,11 +607,6 @@ async function getKey() {
 async function decryptData(text) {
   const e = JSON.parse(text);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64uDec(e.iv), additionalData: AAD_DATA}, await getKey(), b64uDec(e.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-async function decryptReply(text) {
-  const e = JSON.parse(text);
-  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64uDec(e.iv), additionalData: AAD_REPLY}, await getKey(), b64uDec(e.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function encryptMark(obj) {
@@ -640,37 +634,22 @@ const money = v => Number(v).toLocaleString('ru-RU', {maximumFractionDigits: 2})
 // `flushing`/`loading` stayed true for good: taps (a question to Claude) waited in the queue until the app was killed.
 const NET_ERR = 'den:neterr';
 function netErr(e, r) {  // remember why sending failed, in plain words (17 Dec: «нет интернета» was a guess and was wrong)
-  const why = r ? (r.status === 429 ? '«почтовый ящик» ntfy не пускает: лимит с вашего адреса (429)' : `«почтовый ящик» ntfy ответил ошибкой ${r.status}`)
-    : e && e.name === 'AbortError' ? '«почтовый ящик» ntfy не ответил за 15 секунд' : navigator.onLine ? `ntfy недоступен с телефона (${(e && e.message) || 'ошибка сети'})` : 'нет интернета';
+  const why = r ? `сервер ответил ошибкой ${r.status}` : e && e.name === 'AbortError' ? 'сервер не ответил за 15 секунд'
+    : navigator.onLine ? `сервер недоступен (${(e && e.message) || 'ошибка сети'})` : 'нет интернета';
   writeJSON(NET_ERR, {at: Date.now(), why});
   return why;
 }
-/* 17 Dec: ntfy.sh stopped taking taps from the phone's address (the Mac's still go), and its refusals carry no CORS header,
-   so Safari sees only «Load failed». Reserve way: our Cloudflare Worker (data.relay) passes the sealed tap on to the same topic.
-   Once ntfy fails, the reserve goes first for 6 hours. Same tap twice is harmless: the Mac skips a repeated id. */
-const RELAY_FIRST = 'den:relayfirst';
+/* 18 Dec evening: taps go only to our Cloudflare Worker (data.relay = …/m). It keeps each tap until the Mac takes it,
+   so a tap made while the Mac is off (no power) arrives when it is back. ntfy.sh is gone: it refused the phone's address.
+   Same tap twice is harmless: the Mac skips a repeated id. */
+const linkBase = () => ((data && data.relay) || '').replace(/\/m$/, '');
 async function postMark(body, ms = 15000) {
-  const relay = data && data.relay;
-  const viaRelay = async () => {
-    const r = await fetchT(relay, {method: 'POST', body, cache: 'no-store'}, ms);
-    if (!r.ok) throw new Error('запасной сервер ответил ' + r.status);
-    localStorage.setItem('den:via', JSON.stringify({at: Date.now(), via: 'relay'}));
-    return r;
-  };
-  if (relay && Number(localStorage.getItem(RELAY_FIRST) || 0) > Date.now()) {
-    try { return await viaRelay(); } catch {}
-  }
-  let err = null, resp = null;
-  try {
-    resp = await fetchT('https://ntfy.sh/' + encodeURIComponent(data.topic), {method: 'POST', body, cache: 'no-store'}, ms);
-    if (resp.ok) { localStorage.removeItem(RELAY_FIRST); localStorage.setItem('den:via', JSON.stringify({at: Date.now(), via: 'ntfy'})); return resp; }
-  } catch (e) { err = e; }
-  if (relay) {
-    try { const r = await viaRelay(); localStorage.setItem(RELAY_FIRST, String(Date.now() + 6 * 3600e3)); return r; }
-    catch (e2) { const why = (err || !resp ? netErr(err) : netErr(null, resp)) + '; запасной путь тоже не прошёл (' + (e2.name === 'AbortError' ? 'нет ответа' : e2.message) + ')'; writeJSON(NET_ERR, {at: Date.now(), why}); throw e2; }
-  }
-  if (err) { netErr(err); throw err; }
-  netErr(null, resp); throw new Error('http ' + resp.status);
+  let r;
+  try { r = await fetchT(data.relay, {method: 'POST', body, cache: 'no-store'}, ms); }
+  catch (e) { netErr(e); throw e; }
+  if (!r.ok) { netErr(null, r); throw new Error('http ' + r.status); }
+  localStorage.setItem('den:via', JSON.stringify({at: Date.now()}));
+  return r;
 }
 function fetchT(url, opts = {}, ms = 15000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -724,46 +703,28 @@ function afterData() {
     if (got.has(v.id) || (!queued.has(v.id) && Date.now() - v.ts > LOCAL_HOLD)) delete local[k];
   }
   writeJSON(LS.local, local);
-  connectLive();
+  pollState();
   flush();
   ptMigrate();
 }
 
-/* ---------- is the Mac alive? (pulse in ntfy «<topic>-v») ---------- */
+/* ---------- is the Mac alive? (our server knows: the Mac keeps a live link to it) ---------- */
 function aliveTs() { return Math.max(Date.parse(data && data.built) || 0, Number(localStorage.getItem(LS.alive) || 0)); }
-function onPulse(ev) {
-  if (!ev || ev.event !== 'message') return;
-  if (ev.attachment && ev.attachment.url && ev.attachment.url.startsWith('https://ntfy.sh/') && (ev.attachment.size || 0) < 200000) {
-    fetchT(ev.attachment.url, {cache: 'no-store'}).then(r => r.text()).then(t => onPulse({...ev, attachment: null, message: t})).catch(() => {});
-    return;
-  }
-  let m = {}; try { m = JSON.parse(ev.message); } catch {}
-  if (m.r) { gotReply(m.r); return; }
-  const t = (ev.time || 0) * 1000;
-  if (m.tv) {  // the Mac tells how a TV button went (only when it did not simply work)
-    if (Date.now() - t < 90e3 && readJSON('den:tvsent', []).includes(m.id)) toast(TV_MSG[m.tv] || '📺 Телевизор не ответил. Попробуйте ещё раз.');
-    return;
-  }
-  if (t > Number(localStorage.getItem(LS.alive) || 0)) localStorage.setItem(LS.alive, String(t));
-  if (m.h && data && m.h !== data.hash) scheduleLoad(800);
-  else renderBanners();
-}
-async function pollAlive() {
-  if (!data || !data.topic) return;
+let macOn = null;
+async function pollState() {
+  const base = linkBase(); if (!base) return;
   try {
-    const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/json?poll=1&since=3h`, {cache: 'no-store'});
-    const t = await r.text();
-    t.trim().split('\n').filter(Boolean).forEach(line => { try { onPulse(JSON.parse(line)); } catch {} });
+    const r = await fetchT(base + '/state', {cache: 'no-store'}, 10000);
+    if (!r.ok) return;
+    const st = await r.json();
+    macOn = !!st.on;
+    const t = st.on ? Date.now() : Number(st.at || 0);
+    if (t > Number(localStorage.getItem(LS.alive) || 0)) localStorage.setItem(LS.alive, String(t));
+    if (st.h && data && st.h !== data.hash) scheduleLoad(800); else renderBanners();
   } catch {}
 }
-function connectLive() {
-  if (es || !data || !data.topic || !('EventSource' in window)) return;
-  es = new EventSource(`https://ntfy.sh/${encodeURIComponent(data.topic)}-v/sse`);
-  es.onmessage = e => { try { onPulse(JSON.parse(e.data)); } catch {} };
-  pollAlive();
-}
 
-/* ---------- taps: shown at once, queued, sent through ntfy ---------- */
+/* ---------- taps: shown at once, queued, sent to our server (it keeps them for the Mac) ---------- */
 async function sendMark(payload, id = rid()) {
   const m = {id, ts: Date.now(), ...payload};
   const q = readJSON(LS.queue, []);
@@ -774,7 +735,7 @@ async function sendMark(payload, id = rid()) {
 }
 let flushAgain = false;
 async function flush() {
-  if (!data || !data.topic) return;
+  if (!data || !data.relay) return;
   if (flushing) { flushAgain = true; return; }  // a tap made while sending goes right after, not a minute later
   flushing = true; flushAgain = false;
   let failed = false;
@@ -1063,7 +1024,7 @@ function viewMore() {
     <div class="row"><span>Компьютер на связи</span><span>${aliveTs() ? esc(when(aliveTs())) : '—'}</span></div>
     <div class="row"><span>Календарь</span><span>${data.calendar && data.calendar.source === 'google' ? 'Google' : 'файл смен (Google не подключён)'}</span></div>
     <div class="row"><span>Отметки в очереди</span><span>${unsent ? `⏳ ${unsent} ждут сети` : 'все отправлены'}${unconfirmed ? ` · ${unconfirmed} ждут компьютер` : ''}</span></div>
-    ${(() => { const v = readJSON('den:via', null); return v ? `<div class="row"><span>Нажатия уходят</span><span style="text-align:right">${v.via === 'relay' ? 'через запасной сервер (Cloudflare)' : 'напрямую'} · ${esc(when(v.at))}</span></div>` : ''; })()}
+    ${(() => { const v = readJSON('den:via', null); return v ? `<div class="row"><span>Нажатия уходят</span><span style="text-align:right">на ваш сервер (Cloudflare) · ${esc(when(v.at))}</span></div>` : ''; })()}
     ${(() => { const ne = readJSON(NET_ERR, null); return ne ? `<div class="row"><span>Ошибка отправки</span><span style="text-align:right">${esc(ne.why)} · ${esc(when(ne.at))}</span></div>` : ''; })()}
     <button class="btn ghost" id="net-test">📡 Проверить связь с компьютером</button>
     <button class="btn ghost" id="reload2">↻ Обновить сейчас</button></div>`;
@@ -1825,17 +1786,26 @@ function viewNews() {
 
 /* ---------- Дом: Samsung TV remote ---------- */
 const TV_MSG = {woke: '📺 Включаю телевизор… Через 5–10 секунд он проснётся.', 'fail:off': '📺 Mac не достучался до телевизора. Выключен — нажмите кнопку включения. Включён — на Mac нужна одна галочка «Локальная сеть» (Claude подскажет).', 'fail:not_paired': '📺 Телевизор ещё не подключён — нужна настройка дома (один раз).'};
-async function sendNow(payload) {
-  if (!data || !data.topic) return false;
+async function sendNow(payload) {  // a TV button: straight to the Mac (never stored; Mac away = it is simply lost)
+  const base = linkBase(); if (!base) return false;
   const m = {id: rid(), ts: Date.now(), ...payload};
-  const sent = readJSON('den:tvsent', []); sent.push(m.id); writeJSON('den:tvsent', sent.slice(-30));
-  try { await postMark(await encryptMark(m), 10000); }
-  catch { toast('📡 Не ушло: ' + ((readJSON(NET_ERR, null) || {}).why || 'ошибка сети')); return false; }
+  let r, res = '';
+  try { r = await fetchT(base + '/tv', {method: 'POST', body: await encryptMark(m), cache: 'no-store'}, 12000); res = (await r.text()).trim(); }
+  catch (e) { toast('📡 Не ушло: ' + netErr(e)); return false; }
   localStorage.removeItem(NET_ERR);
-  return true;
+  if (res === 'ok') return true;
+  toast(res === 'mac:off' ? '📺 Mac сейчас не на связи — команда не ушла.' : TV_MSG[res] || '📺 Телевизор не ответил. Попробуйте ещё раз.');
+  return res === 'woke';
+}
+async function netTest() {  // «📡 Проверить связь»: a ping tap (kept for the Mac) + is the Mac there right now
+  try { await postMark(await encryptMark({id: rid(), ts: Date.now(), a: 'ping'}), 15000); } catch { render(); toast('📡 Не ушло: ' + ((readJSON(NET_ERR, null) || {}).why || 'ошибка сети')); return; }
+  localStorage.removeItem(NET_ERR);
+  await pollState();
+  toast(macOn ? '✅ Отправка работает — Mac на связи.' : '✅ Отправка работает. Mac сейчас не на связи — нажатия подождут его на сервере.');
+  flush(); render();
 }
 /* TV touchpad (17 Dec): a swipe = arrows (one per 45 px, sent together as {cmd, n}), a short tap = OK.
-   Same way as the buttons: phone → ntfy → Mac → TV, so it works away from home too; steps are batched for 220 ms. */
+   Same way as the buttons: phone → our server → Mac → TV, so it works away from home too; steps are batched for 220 ms. */
 let tvMode = localStorage.getItem('den:tvmode') || 'pad';
 const TP = {x: 0, y: 0, x0: 0, y0: 0, t: 0, moved: false, buf: null, timer: null};
 function tpadFlush() {
@@ -1890,18 +1860,6 @@ function viewHome() {
 /* ---------- 💬 Claude: questions answered by Claude Code on the Mac ---------- */
 let chatConv = localStorage.getItem('den:conv') || '';
 if (!chatConv) { chatConv = 'c' + Date.now().toString(36); localStorage.setItem('den:conv', chatConv); }
-async function gotReply(env) {
-  try {
-    const r = await decryptReply(env);
-    const ans = readJSON('den:answers', {});
-    if (!ans[r.id]) {
-      ans[r.id] = {a: r.a, at: r.at};
-      const keys = Object.keys(ans); for (const k of keys.slice(0, -40)) delete ans[k];
-      writeJSON('den:answers', ans);
-      if (tab === 'chat') { render(); window.scrollTo(0, document.body.scrollHeight); } else toast('💬 Claude ответил');
-    }
-  } catch {}
-}
 function chatItems() {
   const C = data.chat || {};
   const items = (C.items || []).map(i => ({...i}));
@@ -2197,13 +2155,13 @@ document.addEventListener('click', e => {
   /* Дом */
   if (b.dataset.tv) { b.classList.remove('sent', 'bad'); b.classList.add('flash'); sendNow({a: 'tv', cmd: b.dataset.tv}).then(ok => { b.classList.remove('flash'); b.classList.add(ok ? 'sent' : 'bad'); setTimeout(() => b.classList.remove('sent', 'bad'), 700); }); return; }
   switch (b.id) {
-    case 'reload': case 'reload2': load(); pollAlive(); break;
+    case 'reload': case 'reload2': load(); pollState(); break;
     case 'zema-url': case 'zema-key': {
       const v = b.id === 'zema-url' ? data.zema.url : 'Bearer ' + data.zema.key, what = b.id === 'zema-url' ? 'Адрес' : 'Ключ';
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => toast(`✅ ${what} скопирован — вставьте в команду «Зёма».`), () => toast('Не получилось скопировать. Попробуйте ещё раз.'));
       else toast('Копирование не поддерживается на этом телефоне.');
     } break;
-    case 'net-test': sendNow({a: 'ping'}).then(ok => { if (ok) { toast('✅ Отправка работает — компьютер получит.'); flush(); } render(); }); break;
+    case 'net-test': netTest(); break;
     case 'push-on': enablePush(); break;
     case 'qa-spend': moneyTab = 'today'; spendEdit = null; setTab('money'); { const f = $('#sp-amount'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } } break;
     case 'me': setTab('more'); break;
@@ -2453,10 +2411,10 @@ document.addEventListener('input', e => {
   if (e.target.id === 'vc-text') { voiceText = e.target.value; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); }
   if (e.target.id === 'afford-in') { affordVal = e.target.value; const o = $('#afford-out'); if (o) o.innerHTML = affordText(moneyState(), num(affordVal)); }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (es && es.readyState === 2) { es = null; connectLive(); } load(); pollAlive(); flush(); } else flushPaint(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); pollState(); flush(); } else flushPaint(); });
 window.addEventListener('online', () => { flush(); load(); });
 window.addEventListener('offline', () => { offline = true; renderBanners(); });
-setInterval(() => { if (document.visibilityState === 'visible') { load(); flush(); } }, 60e3);
+setInterval(() => { if (document.visibilityState === 'visible') { load(); pollState(); flush(); } }, 60e3);
 setInterval(() => { if (document.visibilityState === 'visible' && tab === 'today') render(); }, 30e3); // «сейчас / через N мин» stays honest
 
 if ('serviceWorker' in navigator) {
