@@ -554,7 +554,7 @@ body.jv-open{overflow:hidden}body.jv-open #mic,body.jv-open nav.tabs{display:non
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'ed5c18c462';
+const VERSION = 'b6f630c1d3';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1395,7 +1395,7 @@ function viewMoney() {
   const ms = moneyState();
   let html = header('Деньги');
   if (moneyTab === 'accs') moneyTab = 'today';  // «Счета» removed (17 Dec): card, cash and Edenred are on «Обзор»
-  html += `<div class="seg">${[['today', 'Обзор'], ['list', 'Бюджет'], ['jars', 'Цели']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  html += `<div class="seg">${[['today', 'Обзор'], ['list', 'Конверты'], ['jars', 'Банк']].map(([k, v]) => `<button data-mtab="${k}" class="${moneyTab === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   html += moneyTab === 'list' ? budgetPlan() : moneyTab === 'jars' ? moneyJars(ms) : moneyToday(ms);
   return html;
 }
@@ -1972,9 +1972,10 @@ function ptRow(key, r, kind, ticks) {
 }
 function stopBody(s, next) {
   const ticks = ptTicks();
-  const sec = (title, kind, rows) => rows.length ? `<div class="pth">${title}</div><div class="card lcard">${rows.map(r => ptRow(`${s.d}|${kind}|${r.n}`, r, kind, ticks)).join('')}</div>` : '';
   const sum = rows => rows.reduce((a, r) => a + r.v, 0), lifeCard = s.life.filter(r => !r.ed);
-  let h = sec('🐷 Отложить в копилки', 'save', s.save) + sec('💳 Оплатить сразу', 'spend', s.spend) + sec(`🍲 На жизнь${next ? ' до ' + esc(next.label) : ''}`, 'life', s.life);
+  let secN = 0;
+  const sec = (title, kind, rows) => rows.length ? (secN++, `<div class="pth" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span>${secN}. ${title}</span><b class="money-num">${fmtLei(sum(rows))}</b></div><div class="card lcard">${rows.map(r => ptRow(`${s.d}|${kind}|${r.n}`, r, kind, ticks)).join('')}</div>`) : '';
+  let h = sec('Сразу в копилки', 'save', s.save) + sec('Оплатить', 'spend', s.spend) + sec(`На жизнь${next ? ' до ' + esc(next.label) : ''}`, 'life', s.life);
   h += `<div class="card ptsum"><div class="row"><span>Копилки</span><b>${fmtLei(sum(s.save))}</b></div>${s.spend.length ? `<div class="row"><span>Оплатить</span><b>${fmtLei(sum(s.spend))}</b></div>` : ''}<div class="row"><span>На жизнь (с карты)</span><b>${fmtLei(sum(lifeCard))}</b></div><div class="row tot"><span>Зарплата</span><b>${fmtLei(s.income)}</b></div>${Math.abs(s.left) >= 1 ? `<div class="row"><span>${s.left > 0 ? 'Остаётся свободным' : 'Не хватает'}</span><b class="${s.left > 0 ? '' : 'neg'}">${fmtLei(Math.abs(s.left))}</b></div>` : `<div class="muted small" style="margin-top:6px">✓ Сходится до лея: вся зарплата разложена.</div>`}</div>`;
   return h;
 }
@@ -1988,8 +1989,8 @@ function budgetPlan() {
   const nRows = cur.save.length + cur.spend.length + cur.life.length;
   const done = [...ptTicks()].filter(k => k.startsWith(cur.d + '|')).length;
   const days = daysBetween(today, cur.d);
-  let h = `<div class="card money-hero"><div class="label">Следующая зарплата · ${cur.d === today ? 'сегодня' : esc(dmy(cur.d)) + ` · через ${days} ${plural(days, 'день', 'дня', 'дней')}`}</div><div class="bignum">${fmtLei(cur.income)}</div><div class="muted small">≈ ${money(Math.round(cur.income / rate()))} € · ${esc(cur.what)}${cur.note ? ' · ' + esc(cur.note) : ''}</div>${done ? `<div class="muted small" style="margin-top:6px">Отмечено: ${done} из ${nRows}</div>` : ''}</div>`;
-  h += `<div class="muted small" style="padding:0 6px 4px">Получили зарплату — разложите по списку и отмечайте кружком.</div>`;
+  let h = `<div class="card money-hero"><div class="label">Следующая зарплата · ${cur.d === today ? 'сегодня' : esc(dmy(cur.d)) + ` · через ${days} ${plural(days, 'день', 'дня', 'дней')}`}</div><div class="bignum">${fmtLei(cur.income)}</div><div class="muted small">≈ ${money(Math.round(cur.income / rate()))} € · ${esc(cur.what)}${cur.note ? ' · ' + esc(cur.note) : ''}</div><div class="bar big" style="margin-top:12px"><i style="width:${nRows ? Math.round(done / nRows * 100) : 0}%"></i></div><div class="muted small" style="margin-top:5px">Разложено ${done} из ${nRows}</div></div>`;
+  h += `<div class="muted small" style="padding:0 6px 4px">Пришла зарплата — разложите по списку и отмечайте кружком.</div>`;
   h += stopBody(cur, nextOf(cur)) + evRows(evs(cur, nextOf(cur)));
   const rest = pays.slice(1);
   if (rest.length) {
@@ -2005,7 +2006,8 @@ function budgetPlan() {
 function moneyJars(ms) {
   const today = todayISO();
   const total = ms.jars.reduce((a, j) => a + (Number(j.saved) || 0), 0);
-  let h = `<div class="card money-hero"><div class="label">Всего в копилках</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} €</div></div>`;
+  const goalSum = ms.jars.reduce((a, j) => a + (Number(j.goal) || 0), 0);
+  let h = `<div class="card money-hero"><div class="label">Всего отложено</div><div class="bignum">${fmtLei(total)}</div><div class="muted small">≈ ${money(Math.round(total / rate()))} €${goalSum ? ` · цели на ${fmtLei(goalSum)}` : ''}</div></div>`;
   for (const j of ms.jars) {
     const pct = j.goal ? Math.min(100, Math.round(j.saved / j.goal * 100)) : 0;
     const rest = Math.max(0, (j.goal || 0) - j.saved);
@@ -2019,11 +2021,11 @@ function moneyJars(ms) {
       <div class="bar big"><i style="width:${pct}%"></i></div><div class="muted small">${pct}% · осталось ${fmtLei(rest)}${plan ? ' · ' + plan : ''}</div>
       ${j.why ? `<div class="why">${esc(j.why)}</div>` : ''}`;
     if (jarForm && jarForm.id === j.id && (jarForm.mode === 'in' || jarForm.mode === 'out')) {
-      h += `<div class="amountrow" style="margin-top:10px"><input type="text" inputmode="decimal" id="jar-amount" placeholder="Сколько, лей"><button class="btn inline" id="jar-move-save">${jarForm.mode === 'in' ? 'Положить' : 'Взять'}</button></div><div class="muted small">${jarForm.mode === 'in' ? 'Эти деньги вычтутся из «на руках».' : 'Эти деньги добавятся к «на руках».'}</div><button class="linkbtn" id="jar-cancel">Отмена</button>`;
+      h += `<div class="amountrow" style="margin-top:10px"><input type="text" inputmode="decimal" id="jar-amount" placeholder="Сколько, лей"><button class="btn inline" id="jar-move-save">${jarForm.mode === 'in' ? 'Положить' : 'Забрать'}</button></div><div class="muted small">${jarForm.mode === 'in' ? 'Эти деньги вычтутся из «на руках».' : 'Эти деньги добавятся к «на руках».'}</div><button class="linkbtn" id="jar-cancel">Отмена</button>`;
     } else if (jarForm && jarForm.id === j.id && jarForm.mode === 'edit') {
       h += jarFields(j) + `<button class="btn" id="jar-save">Сохранить</button><button class="btn ghost" id="jar-del">${jarDelArmed ? 'Точно удалить копилку? Нажмите ещё раз' : 'Удалить копилку'}</button><button class="btn ghost" id="jar-cancel">Отмена</button>`;
     } else if (!j.pending) {
-      h += `<div class="acts3"><button data-jar="${esc(j.id)}" data-jar-act="in">＋ Положить</button><button data-jar="${esc(j.id)}" data-jar-act="out">－ Взять</button><button data-jar="${esc(j.id)}" data-jar-act="edit" aria-label="Изменить копилку">${ic('pencil')}</button></div>`;
+      h += `<div class="acts3"><button data-jar="${esc(j.id)}" data-jar-act="in">＋ Положить</button><button data-jar="${esc(j.id)}" data-jar-act="out">－ Забрать</button><button data-jar="${esc(j.id)}" data-jar-act="edit" aria-label="Изменить копилку">${ic('pencil')}</button></div>`;
     }
     h += '</div>';
   }
@@ -2036,7 +2038,7 @@ function jarFields(j) {
     <div class="two"><div><label class="lbl">Цель, лей</label><input type="text" inputmode="decimal" id="jf-goal" value="${esc(j.goal ?? '')}"></div><div><label class="lbl">К какой дате</label><input type="date" id="jf-until" value="${esc(j.until || '')}"></div></div>
     <label class="lbl">На что и зачем</label><input type="text" id="jf-why" maxlength="200" value="${esc(j.why || '')}" placeholder="Например: поездка в августе">
     <label class="lbl">Сейчас в копилке, лей</label><input type="text" inputmode="decimal" id="jf-saved" value="${esc(String(j.saved ?? 0))}">
-    <div class="muted small" style="margin-top:4px">Это поправка, а не пополнение: «на руках» не изменится. Положить или взять деньги — кнопками «＋ Положить» и «－ Взять».</div>`;
+    <div class="muted small" style="margin-top:4px">Это поправка, а не пополнение: «на руках» не изменится. Положить или взять деньги — кнопками «＋ Положить» и «－ Забрать».</div>`;
 }
 
 /* ---------- Новости ---------- */
