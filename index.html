@@ -91,7 +91,7 @@ nav.tabs .badge{position:absolute;top:2px;left:calc(50% + 10px);min-width:17px;h
 .center{text-align:center;padding:40px 10px}
 .center .big{font-size:46px}
 .empty{color:var(--muted);padding:6px 0}
-.c-blue{--c:#5B74F2}.c-violet{--c:#8E6CEB}.c-green{--c:#3FB98A}.c-orange{--c:#E0A24A}.c-red{--c:#E06666}.c-teal{--c:#3BA9A0}.c-gray{--c:#66708A}.c-none{--c:#2A3040}.c-add{--c:#2A3040}
+.c-blue{--c:#5B74F2}.c-violet{--c:#7C9AC4}.c-green{--c:#3FB98A}.c-orange{--c:#E0A24A}.c-red{--c:#E06666}.c-teal{--c:#3BA9A0}.c-gray{--c:#66708A}.c-none{--c:#2A3040}.c-add{--c:#2A3040}
 .brushes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .brush{text-align:left;border-radius:14px;border:1.5px solid transparent;background:color-mix(in srgb,var(--c) 16%,var(--card));padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-height:58px}
 .brush b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brush small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -267,7 +267,7 @@ nav.tabs button.active svg{filter:drop-shadow(0 0 6px rgba(201,169,106,.7))}
 .seg{border-radius:999px;padding:4px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .seg button{border-radius:999px;min-height:36px;font-size:14.5px}
 .seg button.on{background:linear-gradient(180deg,rgba(132,129,249,.38),rgba(67,178,164,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(201,169,106,.45),0 0 16px rgba(67,178,164,.3)}
-.btn{border-radius:999px;background:linear-gradient(180deg,#8C89FA,#6E6BF0);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px rgba(67,178,164,.35)}
+.btn{border-radius:999px;background:var(--acc);box-shadow:0 4px 14px rgba(67,178,164,.22)}
 .btn.ghost{border-radius:999px;background:var(--glass),var(--card2);box-shadow:var(--rim)}
 textarea,input[type=text],input[type=date],input[type=time],select{background:rgba(255,255,255,.035);border-color:var(--line);border-radius:16px}
 .chipbtn,.radio{background:rgba(255,255,255,.04)}
@@ -275,7 +275,7 @@ textarea,input[type=text],input[type=date],input[type=time],select{background:rg
 .qa{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--rim),var(--sh);padding:14px 4px 11px;gap:8px;font-size:12.5px;color:#D9DCE6}
 .qa span.o{width:auto;height:auto;background:none;border:0;color:#D6F3EE}
 .qa span.o svg{width:24px;height:24px}
-.wordmark{font-size:26px;font-weight:600;letter-spacing:.06em;background:linear-gradient(90deg,#D7F2EC,#8E8BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wordmark{font-size:26px;font-weight:600;letter-spacing:.06em;background:linear-gradient(90deg,#E9EBF0,#C9A96A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hdr{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px}
 .hdr .r{display:flex;gap:8px}
 .daystrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 6px}
@@ -359,10 +359,10 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 .ht .k{font-size:13px;color:rgba(255,255,255,.62)}
 .ht .v{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ht .s{font-size:13px;color:rgba(var(--c),1);filter:brightness(1.35);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.ht.work{--c:139,92,246}.ht.idea{--c:236,72,153}.ht.ev{--c:251,113,133}.ht.pay{--c:251,146,60}
-/* 17 Dec, Denis: «тусклые… хочется ярче» → «Закат»: saturated fill, white text */
-.ht{border-color:rgba(var(--c),.65);background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(150deg,rgba(var(--c),.78),rgba(var(--c),.30) 75%),var(--card);box-shadow:0 12px 30px rgba(var(--c),.30)}
-.ht .o{background:rgba(255,255,255,.2);color:#fff}.ht .k{color:rgba(255,255,255,.85)}.ht .s{color:rgba(255,255,255,.9);filter:none}
+.ht.work{--c:67,178,164}.ht.idea{--c:201,169,106}.ht.ev{--c:124,154,196}.ht.pay{--c:91,199,154}
+/* 21 Dec: премиум-минимализм — спокойные плитки, графит + лёгкий акцент */
+.ht{border-color:rgba(var(--c),.22);background:linear-gradient(160deg,rgba(var(--c),.12),rgba(var(--c),.03)),var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.ht .o{background:rgba(var(--c),.16);color:rgb(var(--c))}.ht .k{color:var(--muted)}.ht .s{color:rgb(var(--c));filter:none;opacity:.92}
 .ht .hr{position:absolute;top:12px;right:12px;width:50px;height:50px}.ht .hr svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ht .hr b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
 .ht .hr .arc{filter:drop-shadow(0 0 4px rgba(255,255,255,.7))}.ht .hr.anim .arc{animation:hrfill 1.1s cubic-bezier(.3,.7,.2,1) both}
@@ -373,7 +373,7 @@ body.typing nav.tabs{display:none}body.typing .toast{bottom:calc(14px + env(safe
 @keyframes mpop{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
 body.modal-open{overflow:hidden}.toast{z-index:30}
 .ht:active{transform:scale(.97)}
-#qa-spend .o{color:#FB7185}#qa-income .o{color:#FB923C}#qa-plan .o{color:#A78BFA}#qa-idea .o{color:#F472B6}#qa-afford .o{color:#38BDF8}
+#qa-spend .o{color:#E88583}#qa-income .o{color:#5BC79A}#qa-plan .o{color:#43B2A4}#qa-idea .o{color:#C9A96A}#qa-afford .o{color:#6FB0C9}
 #spform:not(.has) .spmore{display:none}#spform.has .sphint{display:none}.sphint{margin-top:8px}
 body.has-mic nav.tabs{right:80px;margin:0}
 #mic{position:fixed;right:12px;bottom:calc(13px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#4CBBAD,#2E8C82);box-shadow:0 8px 20px rgba(67,178,164,.35),0 0 0 1px rgba(255,255,255,.08) inset}
@@ -404,12 +404,12 @@ body.has-mic nav.tabs{right:80px;margin:0}
 .hubc{--c:67,178,164;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
 .hubc .o{background:rgba(var(--ic,var(--c)),.30)!important;color:rgb(var(--ic,var(--c)))!important;box-shadow:0 0 16px rgba(var(--ic,var(--c)),.35)}
 /* 17 Dec: brighter icons only, the cards stay as they are */
-.hubc[data-tab=news]{--ic:56,189,248}.hubc[data-tab=home]{--ic:251,191,36}.hubc[data-tab=tech]{--ic:167,139,250}.hubc[data-tab=subs]{--ic:251,113,133}.hubc[data-tab=shop]{--ic:52,211,153}.hubc[data-tab=docs]{--ic:34,211,238}.hubc[data-tab=proj]{--ic:251,146,60}.hubc[data-tab=idea]{--ic:244,114,182}.hubc[data-tab=task]{--ic:167,139,250}
+.hubc[data-tab=news]{--ic:56,189,248}.hubc[data-tab=home]{--ic:251,191,36}.hubc[data-tab=tech]{--ic:67,178,164}.hubc[data-tab=subs]{--ic:124,154,196}.hubc[data-tab=shop]{--ic:52,211,153}.hubc[data-tab=docs]{--ic:34,211,238}.hubc[data-tab=proj]{--ic:251,146,60}.hubc[data-tab=idea]{--ic:201,169,106}.hubc[data-tab=task]{--ic:143,147,163}
 .pth{font-size:15px;font-weight:650;margin:16px 4px 8px}.pt .lt{flex:1;min-width:0}.ptv{font-weight:650;white-space:nowrap;padding-left:8px}.ptv.neg,.ptsum .neg{color:var(--ok)}
 .edtag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;background:rgba(240,138,138,.18);color:#F08A8A;vertical-align:middle}
 .ptsum .row.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
 .ptstop{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;color:var(--text);font:inherit;padding:14px 16px;margin:0 0 8px}.ptstop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.ptstop .money-num{white-space:nowrap;font-weight:650}.ptstop i{font-style:normal;color:var(--muted);margin-left:8px}.ptstop.on{border-color:rgba(67,178,164,.45)}
-.hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:67,178,164}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}.hubc[data-tab=idea]{--c:236,72,153}.hubc[data-tab=task]{--c:139,92,246}
+.hubc[data-tab=news]{--c:91,164,242}.hubc[data-tab=home]{--c:229,192,123}.hubc[data-tab=tech]{--c:67,178,164}.hubc[data-tab=subs]{--c:240,138,138}.hubc[data-tab=shop]{--c:98,210,162}.hubc[data-tab=docs]{--c:120,200,230}.hubc[data-tab=proj]{--c:255,170,110}.hubc[data-tab=idea]{--c:236,72,153}.hubc[data-tab=task]{--c:124,154,196}
 .editnum.eden{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(240,138,138,.08);border:1px solid rgba(240,138,138,.22);color:var(--text);text-align:left}
 .editnum.eden .ek{font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}
 .editnum.eden .es{font-size:12px;color:var(--muted)}
@@ -450,7 +450,7 @@ h2{font-size:15px;font-weight:600;margin:18px 2px 8px}
 .icon-btn{width:40px;height:40px}
 .avatar{width:40px;height:40px;font-size:15px}
 .hello{margin:4px 2px 10px}.hello h1{font-size:23px!important}.hello .d{font-size:13.5px;margin-top:2px}
-.wordmark{font-size:22px;font-weight:400;letter-spacing:.12em;background:linear-gradient(90deg,#B9A6F0,#9C8FEA);-webkit-background-clip:text;background-clip:text}
+.wordmark{font-size:22px;font-weight:400;letter-spacing:.12em;background:linear-gradient(90deg,#E9EBF0,#C9A96A);-webkit-background-clip:text;background-clip:text}
 .hdr{margin:12px 0 10px}
 nav.tabs{padding:6px 6px;border-radius:26px}
 nav.tabs button{min-height:50px;font-size:10.5px;border-radius:18px;padding:5px 0 3px}
@@ -554,7 +554,7 @@ body.jv-open{overflow:hidden}body.jv-open #mic,body.jv-open nav.tabs{display:non
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'f17a03dea8';
+const VERSION = '23776a652d';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
