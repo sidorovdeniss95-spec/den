@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; img-src 'self' data:; media-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#08090D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -551,7 +551,7 @@ body.jv-open{overflow:hidden}body.jv-open #mic,body.jv-open nav.tabs{display:non
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '61f87a1136';
+const VERSION = 'b7e42e2f26';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1150,7 +1150,7 @@ function renderModal() {
   m.innerHTML = !key ? '' : kind === 'plan' ? planForm(planOpen) : kind === 'idea' ? ideaForm() : kind === 'voice' ? voiceForm() : kind === 'afford' ? affordForm(ms) : kind === 'spend' ? spendForm(ms, true) : kind === 'cash' ? cashForm(ms) : kind === 'income' ? incomeForm(ms) : moveForm(ms);
   for (const [id, val] of Object.entries(keep)) { const el = document.getElementById(id); if (el && m.contains(el)) el.value = val; }
 }
-function closeModal() { stopListen(); zemaQ = ''; zemaAns = ''; zemaWait = false; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {} planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceTypes = {}; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
+function closeModal() { stopListen(); zemaQ = ''; zemaAns = ''; zemaWait = false; voiceStop(); planOpen = null; planMoney = false; ideaOpen = false; affordOpen = false; affordVal = ''; voiceOpen = false; voiceText = ''; voiceTypes = {}; spendEdit = null; cashEdit = false; incomeOpen = false; moveOpen = false; render(); }
 function planDelBtn(it) {
   if (!it.ref) return '';
   return `<button class="linkbtn small" data-plan-del="${esc(it.ref)}">${planDelArmed === it.ref ? 'Точно удалить? Нажмите ещё раз' : '🗑 удалить'}</button>`;
@@ -1623,7 +1623,36 @@ function zemaBlock() {
     <button class="zm-tts" id="zm-tts">${zemaTts ? '🔊 Отвечает голосом' : '🔇 Без голоса'}</button></div>`;
 }
 function zemaPaint() { const b = $('#zm-box'); if (b) b.innerHTML = zemaBlock(); const k = $('#vc-zema'); if (k) k.disabled = zemaBusy; }
-function zemaSpeak(t) {
+/* 🗣 21 Dec: the voice «Евгений» on the phone. The Mac voices the answer (POST /zema/say → m4a through the Worker); the phone
+   plays it in one <audio> that was started by a tap (iOS plays later only so). No Mac / no voice → the iPhone's own voice. */
+const JV_SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let jvAudio = null, jvVoiceN = 0;
+function voiceUnlock() {
+  try { if (!jvAudio) jvAudio = new Audio(); jvAudio.src = JV_SILENT; const p = jvAudio.play(); if (p) p.catch(() => {}); } catch {}
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch {}
+}
+function voiceStop() { jvVoiceN++; try { if (jvAudio) jvAudio.pause(); } catch {} try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {} jvSpeaking = false; }
+async function voiceSay(t, fallback) {  // fallback: the iPhone's own voice
+  voiceStop();
+  if (!t || !zemaTts) return;
+  const n = jvVoiceN;
+  try {
+    if (!zemaOn() || !jvAudio) throw new Error('no link');
+    const r = await fetchT(data.zema.url.replace(/\/zema\/ask$/, '/zema/say'), {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.zema.key}, body: JSON.stringify({text: t})}, 25000);
+    if (!r.ok) throw new Error('voice ' + r.status);
+    const blob = await r.blob();
+    if (n !== jvVoiceN) return;  // closed or a new question meanwhile
+    if (blob.size < 500) throw new Error('voice empty');
+    const old = jvAudio.src; jvAudio.src = URL.createObjectURL(blob); if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+    jvAudio.onplay = () => { jvSpeaking = true; }; jvAudio.onended = jvAudio.onpause = () => { jvSpeaking = false; };
+    jvAudio.onerror = () => { jvSpeaking = false; if (n === jvVoiceN) fallback(t); };
+    await jvAudio.play();
+  } catch (e) {
+    if (n === jvVoiceN) fallback(t);
+  }
+}
+function zemaSpeak(t) { if (!t) { voiceStop(); return; } voiceSay(t, zemaSpeakLocal); }
+function zemaSpeakLocal(t) {
   const S = window.speechSynthesis;
   if (!S) return;
   try {
@@ -1639,7 +1668,7 @@ async function zemaAsk(text) {
   if (zemaBusy || !zemaOn()) return;
   if (!text) { toast('Скажите или впишите, что спросить у Джарвиса.'); return; }
   stopListen();
-  try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch {}  // iOS speaks later only if the first one was started by a tap
+  voiceUnlock();  // iOS speaks later only if the first one was started by a tap
   zemaBusy = true; zemaQ = text; zemaAns = ''; zemaWait = false;
   if (text === voiceText.trim()) { voiceText = ''; voiceTypes = {}; const ta = $('#vc-text'); if (ta) ta.value = ''; const o = $('#vc-out'); if (o) o.innerHTML = voicePreview(); }
   zemaPaint();
@@ -1683,8 +1712,7 @@ function jvShow() {
 }
 function jvHide() {
   jvStopListen(); jvOpen = false; jvTyping = false;
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
-  jvSpeaking = false;
+  voiceStop();
   const el = $('#jv'); if (el) { el.hidden = true; el.innerHTML = ''; }
   document.body.classList.remove('jv-open');
 }
@@ -1702,8 +1730,9 @@ function jvPaint() {
   if (f) f.hidden = !jvTyping;
   if (m) m.classList.toggle('on', jvListening);
 }
-function jvUnlockVoice() { try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch {} }  // iOS: the first one must start on a tap
-function jvSpeak(t) {
+function jvUnlockVoice() { voiceUnlock(); }  // iOS: the first one must start on a tap
+function jvSpeak(t) { voiceSay(t, jvSpeakLocal); }
+function jvSpeakLocal(t) {
   const S = window.speechSynthesis;
   if (!S || !zemaTts || !t) return;
   try {
