@@ -554,7 +554,7 @@ body.jv-open{overflow:hidden}body.jv-open #mic,body.jv-open nav.tabs{display:non
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'bd807e4373';
+const VERSION = 'ed5c18c462';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -853,7 +853,7 @@ async function enablePush() {
 
 /* ---------- views ---------- */
 function setTab(t) {
-  if (t === 'call') { setTab('today'); jvRing(); return; }  // 📞 «Джарвис звонит»
+  if (t === 'call') { setTab('today'); if (JV_CALLS) jvRing(); return; }  // 📞 «Джарвис звонит» (off for now)
   if (t === 'budget') moneyTab = 'list';  // the payday notification opens «Бюджет»
   t = {week: 'sched', note: 'more', chat: 'more', budget: 'money'}[t] || t;
   if (t !== tab) flushPaint();
@@ -1695,6 +1695,7 @@ async function zemaAsk(text) {
 /* ---------- 🔵 Джарвис — свой экран (21 Dec, Denis's template: the ring, «Слушаю вас, Болгар», tiles, keyboard / mic / +) ----------
    Opens from the capsule on Home. The same brain as the shortcut and the Mac (/zema/ask, from: 'nexus'). «+» opens the old
    «Скажите, что добавить» window: it saves even without the Mac. */
+const JV_CALLS = false;  // 21 Dec, Denis: «звонки пока убираем» — the call button and «Джарвис звонит» are off (code kept)
 let jvCall = '', jvSilent = 0;  // 📞 '' | 'ring' (Джарвис звонит) | 'on' (a hands-free talk: listen → answer → listen)
 let jvOpen = false, jvBusy = false, jvQ = '', jvAns = '', jvWait = false, jvTyping = false, jvListening = false, jvHeard = '', jvRec = null, jvSpeaking = false, jvRAF = 0;
 const JV_TILES = [['plan', 'cal', 'План', 'Что у меня сегодня и завтра?'], ['proj', 'folder', 'Проекты', 'Какие у меня сейчас проекты и что по каждому следующий шаг?'],
@@ -1704,7 +1705,7 @@ function jvShow() {
   const el = $('#jv'); if (!el) return;
   stopListen();
   jvOpen = true; jvQ = ''; jvAns = ''; jvWait = false; jvTyping = false;
-  el.innerHTML = `<div class="jv-top"><button class="jv-ph" id="jv-call" aria-label="Разговор без кнопок, как по телефону"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button><span class="jv-grab"></span><button class="jv-x" id="jv-close" aria-label="Закрыть">×</button></div>
+  el.innerHTML = `<div class="jv-top">${JV_CALLS ? `<button class="jv-ph" id="jv-call" aria-label="Разговор без кнопок, как по телефону"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>` : ''}<span class="jv-grab"></span><button class="jv-x" id="jv-close" aria-label="Закрыть">×</button></div>
     <div class="jv-brand">JARVIS</div><canvas id="jv-orb"></canvas>
     <div class="jv-h" id="jv-h"></div><div class="jv-s" id="jv-s"></div><div class="jv-yn" id="jv-yn"></div>
     <div class="jv-tiles">${JV_TILES.map(t => `<button id="jv-t-${t[0]}">${ic(t[1])}${t[2]}</button>`).join('')}</div>
@@ -2764,7 +2765,7 @@ try { screen.orientation && screen.orientation.lock && screen.orientation.lock('
 $('#mic').innerHTML = ic('mic');
 $('#tabs').innerHTML = NAV.map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${t === 'today' ? `<span>${l}</span><span id="qbadge"></span>` : l}</button>`).join('');
 tab = new URLSearchParams(location.search).get('tab') || 'today';
-if (tab === 'call') { tab = 'today'; setTimeout(jvRing, 0); }
+if (tab === 'call') { tab = 'today'; if (JV_CALLS) setTimeout(jvRing, 0); }
 if (tab === 'budget') { tab = 'money'; moneyTab = 'list'; }
 if (tab === 'chat') tab = 'more';
 if (!['today', 'sched', 'money', 'hub', ...SUBS].includes(tab)) tab = 'today';
