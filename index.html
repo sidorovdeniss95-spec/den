@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; img-src 'self' data:; media-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; img-src 'self' https: data:; media-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#08090D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -181,6 +181,7 @@ a.news.big .nw{font-size:15.5px;line-height:1.4;color:#D7F2EC}
 .nbtn svg{width:16px;height:16px}
 .nbtn.on{color:var(--acc);border-color:rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.12)}
 .nbtn:active{transform:scale(.96)}
+.nimg{width:100%;height:172px;object-fit:cover;border-radius:12px;background:var(--card2);display:block}
 .remote{display:flex;flex-direction:column;gap:12px;padding:18px}
 .tpad{position:relative;height:250px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(70% 60% at 50% 40%,rgba(67,178,164,.16),transparent 70%),var(--card2);display:grid;place-items:center;text-align:center;color:var(--muted);font-size:15px;line-height:1.5;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .tpad.off{opacity:.45}
@@ -518,7 +519,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3f5c25ea5b';
+const VERSION = 'd268d74c76';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1861,10 +1862,10 @@ function jarFields(j) {
 function ago(ts) { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return `${Math.max(1, m)} мин назад`; const h = Math.round(m / 60); return h < 24 ? `${h} ч назад` : `${Math.round(h / 24)} дн назад`; }
 let newsT = 'all', newsQ = '', newsSearch = false, newsTab = 'feed', newsRendered = [];
 const NSAVED = 'den:news:saved', NHIST = 'den:news:hist';
-const newsMin = x => ({link: x.link, title: x.title, source: x.source, ts: x.ts, d: x.d || '', topic: x.topic || ''});
+const newsMin = x => ({link: x.link, title: x.title, source: x.source, ts: x.ts, d: x.d || '', topic: x.topic || '', img: x.img || ''});
 function newsCard(x, savedSet) {
   const i = newsRendered.push(x) - 1, on = savedSet.has(x.link);
-  return `<div class="news"><a class="nlink" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" data-nopen="${i}"><span class="nt">${esc(x.title)}</span>${x.d ? `<span class="nd">${esc(x.d)}</span>` : ''}<span class="nm">${esc(x.source)} · ${esc(ago(x.ts))}</span></a><div class="nact"><button class="nbtn${on ? ' on' : ''}" data-nsave="${i}" aria-label="${on ? 'Убрать из сохранённого' : 'Сохранить'}">${ic('bookmark')}<span>${on ? 'Сохранено' : 'Сохранить'}</span></button><button class="nbtn" data-nshare="${i}" aria-label="Поделиться">${ic('share')}<span>Поделиться</span></button></div></div>`;
+  return `<div class="news"><a class="nlink" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" data-nopen="${i}">${x.img ? `<img class="nimg" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="nt">${esc(x.title)}</span>${x.d ? `<span class="nd">${esc(x.d)}</span>` : ''}<span class="nm">${esc(x.source)} · ${esc(ago(x.ts))}</span></a><div class="nact"><button class="nbtn${on ? ' on' : ''}" data-nsave="${i}" aria-label="${on ? 'Убрать из сохранённого' : 'Сохранить'}">${ic('bookmark')}<span>${on ? 'Сохранено' : 'Сохранить'}</span></button><button class="nbtn" data-nshare="${i}" aria-label="Поделиться">${ic('share')}<span>Поделиться</span></button></div></div>`;
 }
 function newsSavedView(saved) {
   if (!saved.length) return `<div class="card empty">🔖 Здесь появятся новости, которые вы сохраните кнопкой «Сохранить».</div>`;
