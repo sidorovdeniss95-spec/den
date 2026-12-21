@@ -1,6 +1,6 @@
 /* Service worker «День»: сначала сеть, нет сети — последнее сохранённое; уведомления. */
 'use strict';
-const CACHE = 'den-b6f630c1d3';
+const CACHE = 'den-f17a03dea8';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'nexus-180.png', 'nexus-192.png', 'nexus-512.png'];
 
 self.addEventListener('install', e => {
