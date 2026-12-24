@@ -408,6 +408,7 @@ body.has-mic nav.tabs{right:80px;margin:0}
 .lt b{font-size:17px;font-weight:600;line-height:1.35}
 .li.done .lt b{text-decoration:line-through;color:var(--muted)}
 .lt small{font-size:14.5px;color:var(--muted);line-height:1.4;white-space:pre-wrap}
+.llater{flex:0 0 auto;align-self:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;color:var(--muted);font:inherit;font-size:13.5px;padding:6px 10px;white-space:nowrap}
 .due{font-size:13.5px;color:var(--muted)}.due.warn{color:#E5C07B}.due.bad{color:#F08A8A}
 .hubc{--c:67,178,164;background:radial-gradient(110% 80% at 100% 0%,rgba(var(--c),.22),transparent 62%),var(--card)}
 .hubc .o{background:rgba(var(--ic,var(--c)),.30)!important;color:rgb(var(--ic,var(--c)))!important;box-shadow:0 0 16px rgba(var(--ic,var(--c)),.35)}
@@ -519,7 +520,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'd268d74c76';
+const VERSION = '3053194a0b';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -1063,7 +1064,7 @@ function viewOffline() {
 }
 
 /* ---------- shared helpers for График / Деньги / Новости / Дом ---------- */
-const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del', 'list_add', 'list_edit', 'list_done', 'list_del', 'ptick']);
+const OPT_A = new Set(['spend', 'spend_del', 'spend_edit', 'income', 'income_del', 'cash', 'cash_move', 'cash_move_del', 'jar_move', 'jar_new', 'jar_edit', 'jar_del', 'shift_set', 'shift_fill', 'shift_type', 'shift_type_del', 'plan_add', 'plan_del', 'list_add', 'list_edit', 'list_done', 'list_later', 'list_del', 'ptick']);
 const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -2115,6 +2116,7 @@ function listState(L) {
     if (!it) continue;
     if (p.a === 'list_edit') for (const k of ['text', 'note', 'until']) if (k in p) { if (p[k]) it[k] = p[k]; else delete it[k]; }
     if (p.a === 'list_done') it.done = !!p.done;
+    if (p.a === 'list_later') { if (p.day) it.later = p.day; else delete it.later; }
     if (p.a === 'list_del') items = items.filter(x => x.id !== p.ref);
   }
   return items;
@@ -2136,7 +2138,15 @@ function listForm(L, it) {
 }
 function listRow(L, it) {
   if (listEdit === it.id) return `<div class="li editing">${listForm(L, it)}</div>`;
-  return `<div class="li${it.done ? ' done' : ''}"><button class="lchk" data-lchk="${esc(it.id)}" aria-label="${it.done ? 'Вернуть' : 'Отметить'}">${it.done ? ic('check') : ''}</button><button class="lt" data-ledit="${esc(it.id)}"><b>${esc(it.text)}${it.pending ? ' <small class="muted">⏳</small>' : ''}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}${L !== 'shop' ? dueTag(it.until) : ''}</button></div>`;
+  return `<div class="li${it.done ? ' done' : ''}"><button class="lchk" data-lchk="${esc(it.id)}" aria-label="${it.done ? 'Вернуть' : 'Отметить'}">${it.done ? ic('check') : ''}</button><button class="lt" data-ledit="${esc(it.id)}"><b>${esc(it.text)}${it.pending ? ' <small class="muted">⏳</small>' : ''}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}${L !== 'shop' ? dueTag(it.until) : ''}${L === 'task' && !it.done ? taskAge(it) : ''}</button>${L === 'task' && !it.done && !taskLater(it) ? `<button class="llater" data-llater="${esc(it.id)}">⏭ Завтра</button>` : ''}</div>`;
+}
+function taskLater(it) { return it.later && it.later > todayISO() ? it.later : ''; }
+function taskAge(it) {
+  const l = taskLater(it);
+  if (l) return `<span class="due">⏭ отложено до ${dmy(l)}</span>`;
+  if (!it.ts) return '';
+  const n = Math.max(0, daysBetween(todayISO(new Date(it.ts)), todayISO()));
+  return `<span class="due${n > 3 ? ' warn' : ''}">${n ? `висит ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'добавлено сегодня'}</span>`;
 }
 function viewList() {
   const L = tab, M = LIST_META[L], items = listState(L);
@@ -2268,6 +2278,7 @@ document.addEventListener('click', e => {
   if (b.id === 'news-search') { newsSearch = !newsSearch; if (!newsSearch) newsQ = ''; render(); const f = $('#news-q'); if (f) f.focus(); return; }
   if (b.dataset.techf) { techF = b.dataset.techf; render(); return; }
   if (b.dataset.tvmode) { tvMode = b.dataset.tvmode; localStorage.setItem('den:tvmode', tvMode); render(); return; }
+  if (b.dataset.llater) { sendMark({a: 'list_later', ref: b.dataset.llater, day: todayISO(new Date(Date.now() + 864e5))}).then(render); return; }
   if (b.dataset.lchk) { const it = listState(tab).find(x => x.id === b.dataset.lchk); if (it) sendMark({a: 'list_done', ref: it.id, done: !it.done}).then(render); return; }
   if (b.dataset.ledit) { listEdit = b.dataset.ledit; listDelArmed = null; render(); const f = $('#le-text'); if (f) f.focus(); return; }
   if (b.dataset.newst) { newsT = b.dataset.newst; render(); return; }
