@@ -522,7 +522,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'eed1d876c1';
+const VERSION = 'bd9ffb72f5';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -2389,7 +2389,7 @@ document.addEventListener('click', e => {
       break;
     case 'lclear': { const L = tab; (async () => { for (const it of listState(L).filter(x => x.done)) await sendMark({a: 'list_del', ref: it.id}); render(); toast(L === 'shop' ? 'Купленное убрал' : 'Сделанное убрал'); })(); } break;
     case 'go-plan': homeDay = null; render(); { const el = $('.dayplan'); if (el) el.scrollIntoView({block: 'center', behavior: 'smooth'}); } break;
-    case 'qa-plan': ideaOpen = false; planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
+    case 'qa-plan': { const y = scrollY; ideaOpen = false; planOpen = homeDay || todayISO(); render(); const f = $('#pl-title'); if (f) f.focus({preventScroll: true}); if (scrollY !== y) scrollTo(0, y); } break;   // 25 Dec: the page under the window stays put
     case 'plan-new': ideaOpen = false; planOpen = homeDay || todayISO(); render(); { const f = $('#pl-title'); if (f) f.focus(); } break;
     case 'plan-cancel': closeModal(); break;
     case 'pl-money': planMoney = true; render(); { const f = $('#pl-amount'); if (f) f.focus(); } break;
