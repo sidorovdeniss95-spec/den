@@ -398,6 +398,7 @@ body.has-mic nav.tabs{right:80px;margin:0}
 .lform .btn{margin:0}
 .btn.danger{color:#F08A8A}
 .lcard{padding:6px 16px}
+.rhome{display:block;width:100%;text-align:left;font:inherit;color:var(--text)}.rhome .rv{margin:6px 0}
 .radar b{display:block;font-size:17px;margin-bottom:8px}.radar .rl{font-size:15px;line-height:1.45;margin:4px 0}.radar .rv{margin-top:10px;color:#62D2A2;font-weight:600;font-size:15px}
 .li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .li:first-child{border-top:0}
@@ -521,7 +522,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '3c4a0e21a2';
+const VERSION = 'eed1d876c1';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -983,6 +984,8 @@ function viewToday() {
   const W = data.weather || {};
   if (W.t != null) html += `<div class="card weather"><span class="wi">${esc(W.icon || '')}</span><div><div class="t">${W.t > 0 ? '+' : ''}${esc(W.t)}°</div><div class="muted small">${esc(W.city || '')}</div></div><div class="r">${esc(W.text || '')}<br>Влажность ${esc(W.hum)}%</div></div>`;
   html += todayTiles(today);
+  const RD = data.radar;   // 📡 25 Dec, Denis: «почему нету радара?» — today's verdict on «Дом», the whole card in «Идеи»
+  if (RD && RD.date === todayISO() && RD.verdict) html += `<button class="card radar rhome" data-goto="idea"><b>📡 Радар</b><div class="rv">${esc(RD.verdict)}</div><span class="muted small">Подробнее — нажмите →</span></button>`;
   if (data.money) {
     const ms = moneyState(), b = todayBudget(ms);
     const inc = (ms.incomes || []).filter(x => x.day === iso).reduce((a, x) => a + lei(x.amount, x.cur), 0);
