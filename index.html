@@ -522,7 +522,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = 'bd9ffb72f5';
+const VERSION = '747952eaea';
 const LS = {key: 'den:key', last: 'den:last', queue: 'den:queue', local: 'den:local', alive: 'den:alive', hidden: 'den:hidden', push: 'den:push'};
 const STALE_MIN = 45;           // the server sees the Mac's live link (and a pulse every 20 min): 45 min away = asleep / no power
 const LOCAL_HOLD = 15 * 60e3;   // a tap is shown at once and kept up to 15 min until the Mac confirms it
@@ -691,6 +691,7 @@ async function load() {
       localStorage.setItem(LS.last, txt);
       problem = null;
       afterData();
+      if (navigator.serviceWorker && 'PushManager' in window) pushHeal();
     } else if (!problem) problem = 'nodata';
   } catch (e) {
     problem = 'badkey';
@@ -819,6 +820,29 @@ async function enablePush() {
     toast('Не получилось включить: ' + (e.message || e));
   }
   render();
+}
+
+// 25 Dec: on 24 Dec Apple dropped two subscriptions (410) and nobody noticed. Each fresh load (at most once a day, or
+// at once when the Mac has no subscription at all) the app re-sends its subscription quietly; a dead one is replaced.
+// Fails (iPhone wants a tap) → the state becomes «off»: the red dot on 🔔 and one hint.
+async function pushHeal() {
+  if (offline || pushState() !== 'on' || !data.vapid) return;
+  const last = +localStorage.getItem('den:pushheal') || 0;
+  if (data.push_count > 0 && Date.now() - last < 86400e3) return;
+  localStorage.setItem('den:pushheal', String(Date.now()));
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && !data.push_count) { await sub.unsubscribe(); sub = null; }   // the Mac threw it away: Apple said it is dead
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64uDec(data.vapid)});
+    const j = sub.toJSON();
+    await sendMark({a: 'push', sub: {endpoint: j.endpoint, keys: j.keys}, quiet: true});
+    localStorage.setItem(LS.push, j.endpoint);
+  } catch (e) {
+    localStorage.removeItem(LS.push);
+    toast('🔕 Уведомления отключились. Нажмите 🔔 вверху, чтобы включить снова.');
+    render();
+  }
 }
 
 /* ---------- views ---------- */
